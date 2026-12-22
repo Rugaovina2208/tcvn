@@ -9,7 +9,7 @@ import { getProgress, recentlyRead, summary, STATUS, exportBackup, importBackup,
 import { tokenize, matches, highlight } from '../search.js';
 
 const docHref = (doc) => `#/doc/${encodeURIComponent(doc.id)}`;
-const MOBILE = '(max-width: 699px)';
+const MOBILE = '(max-width: 899px)'; // điện thoại + máy tính bảng dựng đứng
 const isMobile = () => matchMedia(MOBILE).matches;
 const BACKUP_EVERY_DAYS = 14; // nhắc sao lưu nếu lâu hơn
 const SNOOZE_DAYS = 7; // "Để sau"
@@ -65,8 +65,16 @@ function hashFromState(s) {
 }
 
 /** Địa chỉ Thư viện gần nhất (kèm bộ lọc) — để nút "← Thư viện" quay về đúng chỗ. */
-let lastLibraryHash = '#/';
+// Nhớ trong phiên (sessionStorage) để F5 trong Trình đọc rồi quay lại vẫn giữ bộ lọc.
+const LIB_HASH_KEY = 'tcvn.ui.libraryHash';
+let lastLibraryHash = (() => {
+  try { return sessionStorage.getItem(LIB_HASH_KEY) || '#/'; } catch { return '#/'; }
+})();
 export const getLibraryHash = () => lastLibraryHash;
+function rememberLibraryHash(h) {
+  lastLibraryHash = h;
+  try { sessionStorage.setItem(LIB_HASH_KEY, h); } catch { /* bỏ qua */ }
+}
 
 const hasFilters = (s) => Boolean(s.q.trim() || s.st !== 'all' || s.loai.length || s.nhom.length || s.nam.length);
 
@@ -323,7 +331,7 @@ export function renderLibrary(root, cat) {
     $('#sheetShow').textContent = `Xem ${shown.length} kết quả`;
 
     // Ghi trạng thái lên URL (không tạo thêm bước "Quay lại" trong trình duyệt)
-    lastLibraryHash = hashFromState(s);
+    rememberLibraryHash(hashFromState(s));
     if (pushUrl && location.hash !== lastLibraryHash) history.replaceState(null, '', lastLibraryHash);
   }
 

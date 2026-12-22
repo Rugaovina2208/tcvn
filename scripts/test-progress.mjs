@@ -63,6 +63,10 @@ check('file sai định dạng → báo lỗi', err.includes('không phải file
 try { P.importBackup('không phải json'); err = ''; } catch (e) { err = e.message; }
 check('file không phải JSON → báo lỗi', err.includes('JSON'), err);
 
+const long = { id: 'tcvn-5574-2018', soTrang: 193 };
+P.markSeen(long.id, 1);
+check('tài liệu 193 trang, xem 1 trang → hiện 1% (không phải 0%)', P.getProgress(long).percent === 1);
+
 const s = P.summary([doc, doc2, { id: 'x', soTrang: 10 }]);
 check('tổng quan: 1 xong, 1 đang đọc, 1 chưa đọc', s.done === 1 && s.reading === 1 && s.unread === 1, JSON.stringify(s));
 

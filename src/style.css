@@ -267,8 +267,8 @@ a.ib { text-decoration: none; gap: 6px; }
 body.no-scroll { overflow: hidden; }
 .chip[aria-pressed='true'] .nsel { color: #fff; }
 
-/* P6 — Thư viện trên điện thoại (wireframe bảng 3) */
-@media (max-width: 699px) {
+/* P6 — Thư viện trên điện thoại & máy tính bảng dựng đứng (wireframe bảng 3) */
+@media (max-width: 899px) {
   .topbar { padding: 12px 16px; gap: 10px 12px; justify-content: space-between; }
   .brand { font-size: 17px; }
   .logo { width: 32px; height: 32px; font-size: 13px; }

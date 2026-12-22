@@ -117,7 +117,8 @@ export function getProgress(doc) {
   if (!r) return { currentPage: 1, seenCount: 0, total, percent: 0, status: 'unread', lastRead: null, finished: false, suggestDone: false, bookmarks: [] };
   const seenCount = r.seen.filter((p) => p >= 1 && p <= total).length;
   const ratio = seenCount / total;
-  const percent = r.finished ? 100 : Math.min(100, Math.floor(ratio * 100));
+  // Đã xem ít nhất 1 trang thì hiện tối thiểu 1% (tài liệu dài: 1/193 trang không hiện "0%" khi đang đọc)
+  const percent = r.finished ? 100 : seenCount === 0 ? 0 : Math.min(100, Math.max(1, Math.floor(ratio * 100)));
   // Chỉ mở rồi đóng ngay (chưa xem trang nào đủ 5 giây) thì vẫn là "Chưa đọc".
   const status = r.finished ? 'done' : seenCount > 0 ? 'reading' : 'unread';
   return {

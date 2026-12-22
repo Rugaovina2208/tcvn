@@ -226,7 +226,7 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Commit.
 
 **P7 — Kiểm thử**
-- ☐ Bạn dùng thử trên máy tính + điện thoại theo kịch bản 6 bước.
+- ☐ Bạn dùng thử trên máy tính + điện thoại theo kịch bản 6 bước — phiếu thử: `KIEM_THU_V01.md` (Claude đã tự chạy trước 1 lượt, sửa 3 lỗi).
 - ☐ Ghi lỗi vào mục 5 dưới đây; Claude sửa.
 - ☐ Commit.
 
@@ -273,3 +273,7 @@ Giả định: làm 1 phần mỗi ngày làm việc, mỗi ngày 1 phiên Claud
 | 22/12/2026 | P2 | Sửa checklist: lệnh tick "Commit" ở P1 đã tick nhầm mục Commit của P3–P7 → đã bỏ tick lại | Xong |
 | 22/12/2026 | P6 | Thư viện & Trình đọc gắn thêm bộ xử lý bấm mỗi lần mở lại màn hình (không gỡ khi rời đi) → sau vài lần qua lại, bấm chip năm bị bật rồi tắt ngay. Đã sửa: rời màn hình là gỡ hết | Xong |
 | 22/12/2026 | P6 | Chưa thử được trên điện thoại thật (chỉ giả lập khổ 375 px, giả lập chụm 2 ngón). Cần thử ở P7: chụm phóng to, thanh dưới, khung lọc, mẹo chụm ngón, tải file 35 MB qua 4G | Chờ P7 |
+| 22/12/2026 | P7 | Claude tự thử 6 bước (giả lập 1366/800/741/375 px). Khổ máy tính bảng dựng đứng 700–899 px: cột lọc chiếm hết đầu trang → dùng bố cục điện thoại cho khổ này | Xong |
+| 22/12/2026 | P7 | Tài liệu dài xem 1/193 trang: "Đang đọc" nhưng hiện 0% → đã xem ≥ 1 trang thì tối thiểu 1% (thêm 1 kiểm thử) | Xong |
+| 22/12/2026 | P7 | F5 khi đang đọc thì nút "← Thư viện" mất bộ lọc → nhớ bộ lọc trong phiên (sessionStorage) | Xong |
+| 22/12/2026 | P7 | Phiếu thử cho người dùng: `KIEM_THU_V01.md`; lệnh `npm run dev:lan` để mở trên điện thoại cùng Wi-Fi (cần thêm địa chỉ IP vào giới hạn API key) | Chờ người dùng thử |
