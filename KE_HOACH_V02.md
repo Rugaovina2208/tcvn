@@ -165,10 +165,10 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 - ☑ Cập nhật hướng dẫn "Thêm tài liệu mới" trong README: chạy thêm `npm run text`.
 - ☑ Commit + push.
 
-**P4 — Lớp chữ + tìm trong tài liệu**
-- ☐ Lớp chữ trên các trang đang hiện (bôi chọn, chép được); không làm chậm lật trang trên iPhone.
-- ☐ Ô tìm trong tài liệu, tô vàng kết quả, nút trước / sau, đếm "3 / 17"; mở từ kết quả của P3 thì tự tô từ khoá.
-- ☐ Commit + push.
+**P4 — Lớp chữ + tìm trong tài liệu** — ✔ **XONG 22/12/2026**
+- ☑ Lớp chữ trên các trang đang hiện (bôi chọn, chép được); không làm chậm lật trang trên iPhone.
+- ☑ Ô tìm trong tài liệu, tô vàng kết quả, nút trước / sau, đếm "3 / 17"; mở từ kết quả của P3 thì tự tô từ khoá.
+- ☑ Commit + push.
 
 **P5 — OCR bản scan** (bỏ qua nếu báo cáo P3 ghi 0 trang scan)
 - ☐ Script `npm run ocr`: Tesseract tiếng Việt cho các trang scan, chạy trên máy anh, làm tiếp được nếu bị ngắt giữa chừng; ghi thời gian ước tính.
@@ -243,3 +243,4 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | 22/12/2026 | P1 | Dữ liệu v2 (`tcvn.progress.v2`) + tự chuyển từ V01 + hàm khớp `mergeData` (20 kiểm thử mới, tổng 38). Quyết định: nhập file sao lưu = **khôi phục** (thắng cả lần "Đặt lại" / "Xoá dấu trang" làm sau khi xuất file — giữ như V01); còn khớp giữa 2 máy (P2) thì lần sửa sau cùng thắng. Thử thật: dữ liệu V01 trong trình duyệt chuyển sang v2 không mất; file `tien-do-doc-tcvn-2026-12-22.json` nhập được 2 tài liệu | Xong |
 | 22/12/2026 | P2 | Người dùng thử trên iPhone: bấm Đăng nhập Google thì cửa sổ "Sign In - Google Accounts" trắng trơn. Nguyên nhân: link mở trong trình duyệt nhúng của ứng dụng chat (Zalo…) — Google chặn đăng nhập trong các trình duyệt này. Sửa: webapp tự nhận ra trình duyệt nhúng (Zalo, Messenger/Facebook, Instagram, TikTok, Line, WebView không có chữ "Safari") và thay nút đăng nhập bằng hướng dẫn "⋯ → Mở bằng trình duyệt" + nút Chép link. Lưu ý: tiến độ trong trình duyệt của Zalo và trong Safari là 2 nơi lưu riêng | Xong (người dùng thử bằng Safari: đồng bộ máy tính ↔ iPhone đúng) |
 | 22/12/2026 | P3 | `npm run text` trích chữ 40 PDF (≈7 giây, 2,4 MB). Kết quả: **21 tài liệu có chữ** (952 trang); **16 tài liệu là bản scan** (không có lớp chữ, 849 trang); **3 tài liệu chữ bị mã hoá lạ** (TCVN 9395, 9393, 9361 — font tự mã hoá, chữ trích ra vô nghĩa → coi như scan); 9 tài liệu có vài trang scan (bìa, hình). Sửa trong script: ghép các ký tự rời theo toạ độ (nhiều PDF lưu từng chữ cái riêng); đổi font cũ TCVN3 (.VnTime) sang Unicode (TCVN 4453, 5637). Claude chỉ xem số liệu thống kê, không đọc chữ. Thư viện: công tắc "Tìm trong nội dung", chỉ tải dữ liệu khi bật; tìm ≈6 ms/lần gõ. **→ P5 (OCR) cần làm: 19 tài liệu, ≈1.000 trang.** | Xong |
+| 22/12/2026 | P4 | Trình đọc: lớp chữ trong suốt của PDF.js trên các trang đang hiện (vẽ **sau** ảnh trang nên không làm chậm lật trang); đo bằng điểm ảnh: 99,9% chữ in nằm trong lớp chữ, lệch 0 px. Ô tìm (nút 🔍 / Ctrl+F / F3): tìm đúng cụm, không dấu, qua xuống dòng; tô vàng, chỗ đang xem tô cam, "4 / 8", Enter / Shift+Enter, Esc đóng; không có đúng cụm thì tô từng từ. Mở từ Thư viện (`&q=`) tự tô từ khoá và nhảy tới kết quả đầu từ trang đó. Tài liệu font cũ TCVN3 (4453, 5637): tìm được, chép chữ tự đổi sang Unicode. Bản scan / chữ mã hoá lạ: báo rõ lý do. Bộ ghép chữ dùng chung với `npm run text` (`src/pagetext.js`, dữ liệu chữ xuất ra không đổi); thêm 8 kiểm thử. Chưa thử trên iPhone thật | Xong |

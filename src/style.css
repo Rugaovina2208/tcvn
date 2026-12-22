@@ -346,7 +346,7 @@ body.no-scroll { overflow: hidden; }
   .rtitle { flex: 1 1 0; }
   .rtitle h1 { font-size: 14px; }
   .rtools > * { display: none; }
-  .rtools > [data-act=bm] { display: inline-flex; border: 0; }
+  .rtools > [data-act=bm], .rtools > [data-act=find] { display: inline-flex; border: 0; }
   .pages { padding: 10px; gap: 10px; }
   .rbottom {
     display: flex; align-items: center; gap: 8px; flex: none; background: #fff; border-top: 1px solid var(--line);
@@ -431,4 +431,47 @@ body.no-scroll { overflow: hidden; }
 @media (max-width: 520px) {
   .ct-doc { padding: 10px 12px; }
   .ct-hits a { flex-direction: column; gap: 0; }
+}
+
+/* ---------- Trình đọc: lớp chữ + tìm trong tài liệu (V02-P4) ---------- */
+/* Lớp chữ của PDF.js (rút gọn từ pdf_viewer.css): chữ trong suốt đè đúng chỗ chữ trên ảnh trang */
+.textLayer {
+  position: absolute; inset: 0; overflow: hidden; line-height: 1; text-align: initial; opacity: 1; z-index: 1;
+  -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; caret-color: CanvasText;
+  --scale-round-x: 1px; --scale-round-y: 1px;
+  --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer span, .textLayer br {
+  color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%;
+  -webkit-user-select: text; user-select: text;
+}
+.textLayer > span {
+  --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1; --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer span.hl { position: static; background: rgba(255, 204, 0, 0.45); border-radius: 2px; margin: -1px; padding: 1px; }
+.textLayer span.hl.sel { background: rgba(255, 120, 0, 0.55); box-shadow: 0 0 0 2px rgba(230, 90, 0, 0.8); }
+.textLayer ::selection { background: rgba(0, 90, 200, 0.28); color: transparent; }
+.textLayer br::selection { background: transparent; }
+.textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; -webkit-user-select: none; user-select: none; }
+.textLayer.selecting .endOfContent { top: 0; }
+
+.rfind {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: none;
+  padding: 6px 24px; background: #fff; border-bottom: 1px solid var(--line);
+}
+.rfind[hidden] { display: none; }
+.rfind .f-ico { color: var(--muted); flex: none; }
+.rfind input { flex: 0 1 360px; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 15px; }
+.rfind input:focus { outline: 2px solid var(--green); outline-offset: -1px; border-color: var(--green); }
+.f-count { min-width: 84px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f-hint { flex-basis: 100%; font-size: 13px; color: var(--amber-text); padding-left: 22px; }
+.rtools > [data-act=find][aria-expanded=true] { color: var(--green); }
+@media (max-width: 699px) {
+  .rfind { padding: 6px 10px; gap: 4px; }
+  .rfind .f-ico { display: none; }
+  .rfind input { flex: 1 1 0; font-size: 16px; } /* ≥16px: iPhone không tự phóng to khi gõ */
+  .f-count { min-width: 0; }
+  .f-hint { padding-left: 0; }
 }

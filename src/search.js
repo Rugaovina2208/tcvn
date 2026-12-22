@@ -8,7 +8,7 @@
 //    Ví dụ "coc khoan" khớp "Cọc khoan nhồi", "445" khớp "4453".
 
 /** Bỏ dấu 1 ký tự, luôn trả về đúng 1 ký tự (để vị trí chữ giữ nguyên khi tô sáng). */
-function foldChar(ch) {
+export function foldChar(ch) {
   if (ch === 'đ' || ch === 'Đ') return 'd';
   const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const c = base.length === 1 ? base : ch.toLowerCase();

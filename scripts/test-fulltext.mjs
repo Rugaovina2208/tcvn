@@ -3,6 +3,7 @@
 
 import { tokenize, highlight } from '../src/search.js';
 import * as FT from '../src/fulltext.js';
+import { joinItems, indexPage, phraseRegex, findInPage, fromTcvn3 } from '../src/pagetext.js';
 
 let fail = 0;
 const check = (name, cond, extra = '') => {
@@ -42,6 +43,28 @@ check('đoạn trích chứa chỗ khớp, có dấu "…" khi bị cắt', sn.i
 const html = highlight(sn, tokenize('bao ve'), esc);
 check('tô sáng đúng chữ gốc có dấu', html.includes('<mark>bảo</mark>') && html.includes('<mark>vệ</mark>'), html);
 check('đoạn trích tài liệu không có → chuỗi rỗng', FT.snippet('zzz', 1, ['a']) === '');
+
+// ---------- Tìm trong 1 trang (Trình đọc, P4) ----------
+const item = (str, x, y = 700, w = str.length * 5) => ({ str, transform: [10, 0, 0, 10, x, y], width: w, height: 10, hasEOL: false });
+// "bê tông" lưu từng chữ cái rời (như nhiều PDF), rồi 1 dòng mới
+const chars = [...'bê'].map((c, i) => item(c, 100 + i * 5, 700, 5)).concat([...'tông'].map((c, i) => item(c, 115 + i * 5, 700, 5)));
+const { raw, starts } = joinItems([...chars, item('cốt thép', 100, 680)]);
+check('ghép chữ rời theo toạ độ: "bê tông / cốt thép"', raw === 'bê tông\ncốt thép', JSON.stringify(raw));
+check('vị trí từng mẩu chữ đúng', starts[0] === 0 && starts[2] === 3 && starts[6] === 8, JSON.stringify(starts));
+const idx = indexPage(raw);
+let hits = findInPage(idx, phraseRegex(tokenize('tong cot')));
+check('tìm cụm qua xuống dòng "tong cot" → 1 chỗ, đúng vị trí chữ gốc', hits.length === 1 && raw.slice(hits[0].s, hits[0].e) === 'tông\ncốt', JSON.stringify(hits));
+hits = findInPage(idx, phraseRegex(tokenize('ong')));
+check('không khớp giữa từ ("ong" ≠ "tông")', hits.length === 0);
+const nfd = indexPage('Be\u0302 to\u0302ng be tong');
+hits = findInPage(nfd, phraseRegex(tokenize('bê tông')));
+check('chữ dạng NFD (dấu rời) vẫn tìm được, 2 chỗ', hits.length === 2 && hits[0].s === 0 && hits[0].e === 9, JSON.stringify(hits));
+const old = 'Bª t«ng cèt thÐp ph¶i ®¹t yªu cÇu. Bª t«ng b¶o vÖ.';
+const oi = indexPage(old);
+check('nhận ra font cũ TCVN3', oi.tcvn3 === true);
+check('đổi TCVN3 → Unicode', fromTcvn3('Bª t«ng cèt thÐp') === 'Bê tông cốt thép', fromTcvn3('Bª t«ng cèt thÐp'));
+hits = findInPage(oi, phraseRegex(tokenize('be tong')));
+check('tìm được trong chữ font cũ, tô đúng chỗ', hits.length === 2 && old.slice(hits[0].s, hits[0].e) === 'Bª t«ng', JSON.stringify(hits));
 
 console.log(fail ? `\n${fail} trường hợp SAI` : '\nTất cả đều đúng ✔');
 process.exit(fail ? 1 : 0);

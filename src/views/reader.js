@@ -3,7 +3,8 @@
 // cột bên Mục lục / ảnh thu nhỏ, toàn màn hình, nút mở trên Drive (P4b);
 // tự ghi nhận trang đã xem (hiện trên màn hình ≥ 5 giây), lưu trang đang đọc,
 // bảng Tiến độ, dấu trang, nút Đã đọc xong (P5);
-// điện thoại: thanh điều khiển dưới, chụm 2 ngón để phóng to, báo mất mạng (P6).
+// điện thoại: thanh điều khiển dưới, chụm 2 ngón để phóng to, báo mất mạng (P6);
+// V02-P4: lớp chữ trên trang (bôi chọn, chép chữ) + ô tìm trong tài liệu (reader-find.js).
 //
 // Mỗi khi đổi trang còn phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
@@ -18,6 +19,8 @@ import { getLibraryHash } from './library.js';
 import { downloadFile, driveViewUrl, DriveError } from '../drive.js';
 import { createSidebar } from './reader-sidebar.js';
 import { createPanel } from './reader-panel.js';
+import { createFind } from './reader-find.js';
+import { fromTcvn3 } from '../pagetext.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -47,7 +50,7 @@ function notFound(root, id) {
  * @param {HTMLElement} root
  * @param {object} cat danh mục
  * @param {string} id  id tài liệu
- * @param {{page?:number}} params
+ * @param {{page?:number, q?:string}} params  q: từ khoá cần tô (mở từ kết quả "Tìm trong nội dung")
  * @returns {() => void} hàm dọn dẹp khi rời màn hình
  */
 export function renderReader(root, cat, id, params = {}) {
@@ -85,6 +88,8 @@ export function renderReader(root, cat, id, params = {}) {
           <button type="button" class="ib wide" data-act="fit" title="Vừa chiều ngang màn hình">Vừa khổ</button>
         </div>
         <div class="rtools">
+          <button type="button" class="ib" data-act="find" aria-label="Tìm trong tài liệu" title="Tìm trong tài liệu (Ctrl+F)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
           <button type="button" class="ib" data-act="bm" aria-label="Thêm dấu trang" title="Thêm dấu trang cho trang đang đọc">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button>
           <button type="button" class="ib wide finish" data-act="finish" aria-pressed="false">✓ Đã đọc xong</button>
@@ -98,6 +103,7 @@ export function renderReader(root, cat, id, params = {}) {
         </div>
       </header>
       <div class="rprog" aria-hidden="true"><div id="posBar"></div></div>
+      <div class="rfind" id="find" role="search" hidden></div>
       <div class="rbody">
         <aside class="rside" id="side" aria-label="Mục lục và ảnh thu nhỏ"></aside>
         <div class="viewer" id="viewer" tabindex="-1">
@@ -141,6 +147,19 @@ export function renderReader(root, cat, id, params = {}) {
   let zoomMode = 'auto'; // auto: vừa khổ nhưng tối đa 150% · fit: vừa khổ · manual
   let current = startPage;
   let total = doc.soTrang;
+  const textCache = new Map(); // số trang -> Promise<textContent>
+  const getText = (n) => {
+    if (!textCache.has(n)) textCache.set(n, pdf.getPage(n).then((p) => p.getTextContent()));
+    return textCache.get(n);
+  };
+  const find = createFind($('#find'), {
+    docId: doc.id,
+    getTotal: () => (pdf ? total : 0),
+    getCurrent: () => current,
+    getText,
+    goTo: (n) => goTo(n),
+    viewer,
+  });
 
   // ---------- Thông báo tải / lỗi ----------
   function showLoading(loaded, size) {
@@ -241,6 +260,7 @@ export function renderReader(root, cat, id, params = {}) {
       unsubscribe = progress.subscribe(onProgressChange);
       onProgressChange();
       trackTimer = setInterval(trackVisiblePages, 1000);
+      if (params.q) find.open(params.q);
       viewer.focus({ preventScroll: true });
       if (isTouch() && !localStorage.getItem(PINCH_HINT_KEY)) {
         localStorage.setItem(PINCH_HINT_KEY, '1');
@@ -350,6 +370,7 @@ export function renderReader(root, cat, id, params = {}) {
       await entry.task.promise;
       pageEls[n - 1].classList.add('ready');
       pageEls[n - 1].classList.remove('failed');
+      renderTextLayer(n, entry, vp);
     } catch (e) {
       if (e?.name === 'RenderingCancelledException') return;
       console.warn(`Lỗi vẽ trang ${n}`, e);
@@ -362,10 +383,33 @@ export function renderReader(root, cat, id, params = {}) {
     }
   }
 
+  // Lớp chữ trong suốt đặt đè lên ảnh trang: bôi chọn / chép chữ được, và để tô kết quả tìm.
+  // Vẽ SAU khi ảnh trang đã hiện → không làm chậm lật trang.
+  async function renderTextLayer(n, entry, vp) {
+    try {
+      const textContent = await getText(n);
+      if (rendered.get(n) !== entry || !textContent.items.length) return;
+      const div = document.createElement('div');
+      div.className = 'textLayer';
+      div.style.setProperty('--total-scale-factor', String(vp.scale));
+      entry.textLayer = new pdfjsLib.TextLayer({ textContentSource: textContent, container: div, viewport: vp });
+      entry.textDiv = div;
+      pageEls[n - 1].append(div);
+      await entry.textLayer.render();
+      if (rendered.get(n) !== entry) return;
+      find.attach(n, { divs: entry.textLayer.textDivs, strs: entry.textLayer.textContentItemsStr, container: div, textContent });
+    } catch (e) {
+      if (e?.name !== 'AbortException') console.warn(`Lỗi lớp chữ trang ${n}`, e);
+    }
+  }
+
   function unrender(n) {
     const entry = rendered.get(n);
     if (!entry) return;
     rendered.delete(n);
+    find.detach(n);
+    entry.textLayer?.cancel();
+    entry.textDiv?.remove();
     entry.task?.cancel();
     entry.canvas.remove();
     entry.canvas.width = entry.canvas.height = 0; // trả bộ nhớ
@@ -440,6 +484,7 @@ export function renderReader(root, cat, id, params = {}) {
     else if (act === 'goto') askPage();
     else if (act === 'fs') toggleFullscreen();
     else if (act === 'panel') { if (isNarrow()) toggleSide(false); togglePanel(); }
+    else if (act === 'find') { if (find.isOpen() && document.activeElement?.id !== 'fq') find.open(); else if (find.isOpen()) find.close(); else find.open(); }
     else if (act === 'bm' && panel) { togglePanel(true); panel.openBookmarkForm(); }
     else if (act === 'finish' && panel) progress.setFinished(doc.id, !progress.getProgress(doc).finished);
   }
@@ -457,6 +502,8 @@ export function renderReader(root, cat, id, params = {}) {
   }
 
   function onKey(e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); find.open(); return; }
+    if (e.key === 'F3') { e.preventDefault(); if (!find.isOpen()) find.open(); else if (e.shiftKey) find.prev(); else find.next(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest?.('input, textarea, select')) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
@@ -464,6 +511,7 @@ export function renderReader(root, cat, id, params = {}) {
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomIn(); }
     else if (e.key === '-') { e.preventDefault(); zoomOut(); }
     else if ((e.key === 'f' || e.key === 'F') && canFullscreen) { e.preventDefault(); toggleFullscreen(); }
+    else if (e.key === 'Escape' && find.isOpen() && !document.fullscreenElement) { e.preventDefault(); find.close(); }
   }
 
   // Khung đọc đổi chiều ngang (xoay máy, mở/đóng cột bên, toàn màn hình) -> tính lại "vừa khổ"
@@ -615,7 +663,19 @@ export function renderReader(root, cat, id, params = {}) {
     btn.title = on ? 'Thoát toàn màn hình (F hoặc Esc)' : 'Toàn màn hình (F)';
   }
 
+  // Chép chữ từ trang dùng font cũ TCVN3 → đổi sang chữ Unicode chuẩn
+  function onCopy(e) {
+    const selection = document.getSelection();
+    const text = selection?.toString();
+    if (!text) return;
+    const pageEl = (selection.anchorNode?.nodeType === 1 ? selection.anchorNode : selection.anchorNode?.parentElement)?.closest?.('.page');
+    if (!pageEl || !find.isTcvn3(Number(pageEl.dataset.page))) return;
+    e.clipboardData?.setData('text/plain', fromTcvn3(text).normalize('NFC'));
+    e.preventDefault();
+  }
+
   root.addEventListener('click', onClick);
+  pagesEl.addEventListener('copy', onCopy);
   pgInput.addEventListener('keydown', onPageInput);
   pgInput.addEventListener('blur', () => { pgInput.value = current; });
   pgInput.addEventListener('focus', () => pgInput.select());
@@ -643,6 +703,7 @@ export function renderReader(root, cat, id, params = {}) {
     for (const n of [...rendered.keys()]) unrender(n);
     loadingTask?.destroy();
     loadingTask = null;
+    textCache.clear();
     pdf = null;
     pageEls = [];
     pagesEl.innerHTML = '';
@@ -652,6 +713,7 @@ export function renderReader(root, cat, id, params = {}) {
 
   return function destroy() {
     destroyed = true;
+    find.destroy();
     clearTimeout(urlTimer);
     clearTimeout(resizeTimer);
     clearTimeout(toastTimer);

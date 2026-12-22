@@ -17,8 +17,9 @@ function route(cat) {
   const hash = location.hash.replace(/^#/, '') || '/';
   const m = hash.match(/^\/doc\/([^/?]+)(?:\?(.*))?/);
   if (m) {
-    const page = parseInt(new URLSearchParams(m[2] ?? '').get('p'), 10);
-    cleanup = renderReader(app, cat, decodeURIComponent(m[1]), { page: page > 0 ? page : undefined });
+    const qs = new URLSearchParams(m[2] ?? '');
+    const page = parseInt(qs.get('p'), 10);
+    cleanup = renderReader(app, cat, decodeURIComponent(m[1]), { page: page > 0 ? page : undefined, q: qs.get('q') || undefined });
   } else {
     document.title = 'Thư viện — Đọc TCVN';
     cleanup = renderLibrary(app, cat);

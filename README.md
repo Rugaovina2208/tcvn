@@ -25,6 +25,8 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - **Mục lục / ảnh thu nhỏ:** nút bên trái (điện thoại: chữ "Mục lục").
 - **Toàn màn hình:** nút ⛶ hoặc phím **F** (máy tính).
 - **Mở trên Drive:** mở file gốc trên Google Drive (khi cần tải về hoặc in).
+- **Tìm trong tài liệu:** nút 🔍 hoặc **Ctrl+F**. Chỗ khớp được tô vàng ngay trên trang, chỗ đang xem tô cam; **Enter** / nút ⌄ sang kết quả sau, **Shift+Enter** / nút ⌃ về kết quả trước, góc ô ghi "3 / 17". Mở từ kết quả *Tìm trong nội dung* ở Thư viện thì từ khoá được tô sẵn.
+- **Bôi chọn, chép chữ:** kéo chuột (điện thoại: chạm giữ) trên chữ của trang rồi chép như bình thường. Tài liệu bản scan không có lớp chữ nên không bôi chọn / tìm được.
 
 **Tiến độ đọc được tính thế nào**
 - Một trang được tính là **đã xem** khi nằm trên màn hình liên tục **5 giây** (lật nhanh qua thì không tính).

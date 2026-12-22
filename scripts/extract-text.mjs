@@ -17,6 +17,7 @@ import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { joinItems, tidy, letters, looksTcvn3, fromTcvn3 as fromTcvn3Raw } from '../src/pagetext.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
@@ -26,60 +27,9 @@ const OUT_DIR = join(ROOT, 'public', 'data', 'text');
 const MIN_CHARS = 40;
 const ASSETS = join(ROOT, 'node_modules', 'pdfjs-dist');
 
-/**
- * Ghép các mẩu chữ của 1 trang thành dòng; gộp khoảng trắng.
- * Nhiều PDF xuất từng ký tự thành 1 mẩu riêng → chỉ chèn khoảng trắng khi giữa 2 mẩu có khoảng hở thật
- * (theo toạ độ), nếu không "bê tông" sẽ thành "b ê t ô n g" và không tìm được.
- */
-function pageText(content) {
-  let out = '';
-  let prev = null; // { x2, y, size }
-  for (const it of content.items) {
-    if (!('str' in it)) continue;
-    const [a, b, , d, x, y] = it.transform;
-    const size = Math.hypot(a, b) || Math.abs(d) || it.height || 10;
-    if (prev) {
-      const sameLine = Math.abs(y - prev.y) < Math.max(size, prev.size) * 0.5;
-      if (!sameLine) out += '\n';
-      else if (x - prev.x2 > Math.min(size, prev.size) * 0.15 && !/\s$/.test(out) && !/^\s/.test(it.str)) out += ' ';
-    }
-    out += it.str;
-    if (it.hasEOL) { out += '\n'; prev = null; continue; }
-    prev = { x2: x + (it.width || 0), y, size };
-  }
-  return out
-    .normalize('NFC')
-    .replace(/[ \t\u00a0]+/g, ' ')
-    .replace(/ *\n */g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
-// ---------- Font tiếng Việt cũ (bảng mã TCVN3 / ABC, vd .VnTime) ----------
-// PDF làm từ văn bản gõ bằng font .Vn… lưu chữ theo bảng mã TCVN3 → chữ trích ra bị "lạ" (vd "Bª t«ng").
-// Đổi lại sang Unicode theo bảng mã TCVN3.
-const TCVN3 = {
-  'µ': 'à', '¸': 'á', '¶': 'ả', '·': 'ã', '¹': 'ạ',
-  '¨': 'ă', '»': 'ằ', '¾': 'ắ', '¼': 'ẳ', '½': 'ẵ', 'Æ': 'ặ',
-  '©': 'â', 'Ç': 'ầ', 'Ê': 'ấ', 'È': 'ẩ', 'É': 'ẫ', 'Ë': 'ậ',
-  '®': 'đ', 'Ì': 'è', 'Ð': 'é', 'Î': 'ẻ', 'Ï': 'ẽ', 'Ñ': 'ẹ',
-  'ª': 'ê', 'Ò': 'ề', 'Õ': 'ế', 'Ó': 'ể', 'Ô': 'ễ', 'Ö': 'ệ',
-  '×': 'ì', 'Ý': 'í', 'Ø': 'ỉ', 'Ü': 'ĩ', 'Þ': 'ị',
-  'ß': 'ò', 'ã': 'ó', 'á': 'ỏ', 'â': 'õ', 'ä': 'ọ',
-  '«': 'ô', 'å': 'ồ', 'è': 'ố', 'æ': 'ổ', 'ç': 'ỗ', 'é': 'ộ',
-  '¬': 'ơ', 'ê': 'ờ', 'í': 'ớ', 'ë': 'ở', 'ì': 'ỡ', 'î': 'ợ',
-  'ï': 'ù', 'ó': 'ú', 'ñ': 'ủ', 'ò': 'ũ', 'ô': 'ụ',
-  '\u00ad': 'ư', 'õ': 'ừ', 'ø': 'ứ', 'ö': 'ử', '÷': 'ữ', 'ù': 'ự',
-  'ú': 'ỳ', 'ý': 'ý', 'û': 'ỷ', 'ü': 'ỹ', 'þ': 'ỵ',
-  '¡': 'Ă', '¢': 'Â', '§': 'Đ', '£': 'Ê', '¤': 'Ô', '¥': 'Ơ', '¦': 'Ư',
-};
-// Ký tự chỉ hay gặp trong chữ TCVN3 (hầu như không có trong chữ Unicode tiếng Việt bình thường)
-const TCVN3_MARK = /[µ¸¶·¹¨»¾¼½Æ©ÇÊÈÉËÐÎÏÑªÒÕÓÖ×ÝØÜÞß«åæç¬îïñøö÷ûüþ®]/g;
-function looksTcvn3(s) {
-  const n = (s.match(TCVN3_MARK) || []).length;
-  return n >= 5 && n / Math.max(1, letters(s)) > 0.03;
-}
-const fromTcvn3 = (s) => s.replace(/[\u00a0-\u00ff]/g, (c) => TCVN3[c] ?? c).normalize('NFC');
+// Ghép mẩu chữ, đổi font cũ TCVN3: dùng chung với Trình đọc (src/pagetext.js)
+const pageText = (content) => tidy(joinItems(content.items).raw);
+const fromTcvn3 = (s) => tidy(fromTcvn3Raw(s));
 
 // ---------- Chữ trích ra có dùng được không ----------
 // Một số PDF dùng font tự mã hoá (không có bảng đổi sang Unicode) → chữ trích ra là ký tự vô nghĩa.
@@ -96,7 +46,6 @@ function usable(text) {
   return vnRatio > 0.15 && hits >= 4;
 }
 
-const letters = (s) => (s.match(/[\p{L}\p{N}]/gu) || []).length;
 
 async function extract(file) {
   const data = new Uint8Array(await readFile(file));
