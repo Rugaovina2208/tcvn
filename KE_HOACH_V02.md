@@ -158,12 +158,12 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 - ☑ Anh thử: đọc trên máy tính → mở điện thoại thấy đúng trang; thêm dấu trang ở điện thoại → máy tính thấy; xoá ở máy tính → điện thoại cũng mất.
 - ☑ Commit + push.
 
-**P3 — Tìm trong nội dung**
-- ☐ Script `npm run text` (pdfjs-dist chạy bằng Node): trích chữ từng trang → `public/data/text/`; báo cáo: số trang có chữ, số trang scan, dung lượng, theo từng tài liệu.
-- ☐ Thư viện: công tắc "Tìm trong nội dung"; kết quả theo tài liệu → trang → đoạn trích tô vàng; bấm mở đúng trang.
-- ☐ Chỉ tải dữ liệu chữ khi bật chế độ này; có thanh "Đang tải dữ liệu tìm kiếm…".
-- ☐ Cập nhật hướng dẫn "Thêm tài liệu mới" trong README: chạy thêm `npm run text`.
-- ☐ Commit + push.
+**P3 — Tìm trong nội dung** — ✔ **XONG 22/12/2026**
+- ☑ Script `npm run text` (pdfjs-dist chạy bằng Node): trích chữ từng trang → `public/data/text/`; báo cáo: số trang có chữ, số trang scan, dung lượng, theo từng tài liệu.
+- ☑ Thư viện: công tắc "Tìm trong nội dung"; kết quả theo tài liệu → trang → đoạn trích tô vàng; bấm mở đúng trang.
+- ☑ Chỉ tải dữ liệu chữ khi bật chế độ này; có thanh "Đang tải dữ liệu tìm kiếm…".
+- ☑ Cập nhật hướng dẫn "Thêm tài liệu mới" trong README: chạy thêm `npm run text`.
+- ☑ Commit + push.
 
 **P4 — Lớp chữ + tìm trong tài liệu**
 - ☐ Lớp chữ trên các trang đang hiện (bôi chọn, chép được); không làm chậm lật trang trên iPhone.
@@ -242,3 +242,4 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | 22/12/2026 | P0 | Claude kiểm tra: Client ID trong `.env.local` đúng dạng; Google chấp nhận đăng nhập từ `localhost:5173` và `rugaovina2208.github.io`, chặn trang lạ; `D:\TCVN` đủ 40 PDF. Chưa kiểm được (sẽ thấy ở P2): quyền `drive.appdata`, test user, secret trên GitHub | Xong |
 | 22/12/2026 | P1 | Dữ liệu v2 (`tcvn.progress.v2`) + tự chuyển từ V01 + hàm khớp `mergeData` (20 kiểm thử mới, tổng 38). Quyết định: nhập file sao lưu = **khôi phục** (thắng cả lần "Đặt lại" / "Xoá dấu trang" làm sau khi xuất file — giữ như V01); còn khớp giữa 2 máy (P2) thì lần sửa sau cùng thắng. Thử thật: dữ liệu V01 trong trình duyệt chuyển sang v2 không mất; file `tien-do-doc-tcvn-2026-12-22.json` nhập được 2 tài liệu | Xong |
 | 22/12/2026 | P2 | Người dùng thử trên iPhone: bấm Đăng nhập Google thì cửa sổ "Sign In - Google Accounts" trắng trơn. Nguyên nhân: link mở trong trình duyệt nhúng của ứng dụng chat (Zalo…) — Google chặn đăng nhập trong các trình duyệt này. Sửa: webapp tự nhận ra trình duyệt nhúng (Zalo, Messenger/Facebook, Instagram, TikTok, Line, WebView không có chữ "Safari") và thay nút đăng nhập bằng hướng dẫn "⋯ → Mở bằng trình duyệt" + nút Chép link. Lưu ý: tiến độ trong trình duyệt của Zalo và trong Safari là 2 nơi lưu riêng | Xong (người dùng thử bằng Safari: đồng bộ máy tính ↔ iPhone đúng) |
+| 22/12/2026 | P3 | `npm run text` trích chữ 40 PDF (≈7 giây, 2,4 MB). Kết quả: **21 tài liệu có chữ** (952 trang); **16 tài liệu là bản scan** (không có lớp chữ, 849 trang); **3 tài liệu chữ bị mã hoá lạ** (TCVN 9395, 9393, 9361 — font tự mã hoá, chữ trích ra vô nghĩa → coi như scan); 9 tài liệu có vài trang scan (bìa, hình). Sửa trong script: ghép các ký tự rời theo toạ độ (nhiều PDF lưu từng chữ cái riêng); đổi font cũ TCVN3 (.VnTime) sang Unicode (TCVN 4453, 5637). Claude chỉ xem số liệu thống kê, không đọc chữ. Thư viện: công tắc "Tìm trong nội dung", chỉ tải dữ liệu khi bật; tìm ≈6 ms/lần gõ. **→ P5 (OCR) cần làm: 19 tài liệu, ≈1.000 trang.** | Xong |

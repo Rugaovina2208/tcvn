@@ -14,6 +14,8 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 **Thư viện (trang đầu)**
 - Gõ vào ô tìm: số hiệu (`4453`, `5574:2018`), tên (gõ có dấu hoặc không dấu đều được: `coc khoan nhoi`), năm.
 - Lọc theo Lĩnh vực, Loại văn bản, Năm, Trạng thái đọc (Chưa đọc / Đang đọc / Đã xong). Điện thoại: bấm các chip dưới ô tìm.
+- Bật **Tìm trong nội dung** (cạnh tiêu đề "Tất cả tài liệu") để tìm chữ *bên trong* các trang, ví dụ `lop be tong bao ve`. Kết quả xếp theo tài liệu → trang → đoạn trích tô vàng; bấm vào là mở đúng trang. Mỗi từ gõ vào phải có trong cùng một trang; trang có đúng cả cụm được xếp trước. Lần bật đầu tiên tải khoảng 2,4 MB dữ liệu chữ.
+  Tài liệu là **bản scan** (ảnh chụp, không có lớp chữ) thì chưa tìm bên trong được — hiện có 19/40 tài liệu như vậy.
 - Có thể gửi link đang lọc cho người khác — họ mở ra sẽ thấy đúng bộ lọc đó.
 - Ô **Tiếp tục đọc** hiện 3 tài liệu đọc gần nhất; bấm **Tiếp tục** để mở đúng trang đang dở.
 
@@ -53,10 +55,16 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
 3. Thêm 1 dòng *tên file → Drive ID* vào `data/drive-ids.json`
    (Drive ID là đoạn giữa `/d/` và `/view` trong link chia sẻ).
 4. Thêm số thứ tự vào đúng nhóm trong `data/groups.json`.
-5. Chạy lệnh dưới đây; báo cáo cuối lệnh phải ghi **"Lỗi: không có"**:
+5. Chạy 2 lệnh dưới đây; báo cáo cuối mỗi lệnh phải ghi **"Lỗi: không có"**:
    ```powershell
    npm run catalog
    ```
+   ```powershell
+   npm run text
+   ```
+   Lệnh `npm run text` trích chữ từng trang vào `public/data/text/` để **Tìm trong nội dung** tìm được tài liệu mới.
+   Bảng báo cáo cho biết mỗi tài liệu có bao nhiêu trang có chữ / trang scan. Dòng ghi *"bản scan"* hoặc *"chữ bị mã hoá lạ"* nghĩa là
+   tài liệu đó chưa tìm bên trong được (cần nhận dạng chữ — OCR).
 6. Thử ở máy (`npm run dev`, mở http://localhost:5173), rồi commit và đẩy lên GitHub — web tự cập nhật sau 1–2 phút:
    ```powershell
    git add -A
@@ -71,9 +79,10 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
 | `npm install` | Cài thư viện (lần đầu) |
 | `npm run dev` | Chạy ở máy: http://localhost:5173 |
 | `npm run dev:lan` | Chạy để mở trên điện thoại cùng Wi-Fi (phải thêm địa chỉ IP vào giới hạn API key) |
-| `npm test` | Kiểm thử tìm kiếm + tiến độ |
+| `npm test` | Kiểm thử tìm kiếm + tiến độ + tìm trong nội dung |
 | `npm run build` | Đóng gói ra thư mục `dist/` |
 | `npm run catalog` | Sinh lại `public/data/documents.json` từ `D:\TCVN` |
+| `npm run text` | Trích chữ từng trang các PDF trong `D:\TCVN` → `public/data/text/` (thêm `-- --src "E:\Thu muc"` để đổi thư mục, `-- --only <id>` để chạy 1 tài liệu) |
 
 - **API key:** đặt trong `.env.local` (không đưa lên GitHub): `VITE_GDRIVE_API_KEY=...`.
   Trên GitHub, key nằm ở *Settings → Secrets and variables → Actions → `VITE_GDRIVE_API_KEY`*.

@@ -14,8 +14,10 @@
     "predev:lan": "node scripts/copy-pdfjs-assets.mjs",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "test:progress": "node scripts/test-progress.mjs",
-    "test": "npm run -s test:search && npm run -s test:progress",
-    "dev:lan": "vite --host"
+    "test": "npm run -s test:search && npm run -s test:progress && npm run -s test:fulltext",
+    "dev:lan": "vite --host",
+    "text": "node scripts/extract-text.mjs",
+    "test:fulltext": "node scripts/test-fulltext.mjs"
   },
   "devDependencies": {
     "pdf-lib": "^1.17.1",

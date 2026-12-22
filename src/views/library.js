@@ -9,6 +9,7 @@ import { getProgress, recentlyRead, summary, STATUS, exportBackup, importBackup,
 import { tokenize, matches, highlight } from '../search.js';
 import * as sync from '../sync.js';
 import { mountSync } from './sync-ui.js';
+import * as FT from '../fulltext.js';
 
 const docHref = (doc) => `#/doc/${encodeURIComponent(doc.id)}`;
 const MOBILE = '(max-width: 899px)'; // điện thoại + máy tính bảng dựng đứng
@@ -38,7 +39,7 @@ const SORTS = [
 ];
 const typeName = (id) => (id === 'NĐ' ? 'Nghị định' : id);
 
-const emptyState = () => ({ q: '', st: 'all', loai: [], nhom: [], nam: [], sort: 'recent' });
+const emptyState = () => ({ q: '', inText: false, st: 'all', loai: [], nhom: [], nam: [], sort: 'recent' });
 
 function stateFromHash() {
   const qs = location.hash.split('?')[1] ?? '';
@@ -46,6 +47,7 @@ function stateFromHash() {
   const list = (k) => (p.get(k) ? p.get(k).split(',').filter(Boolean) : []);
   const s = emptyState();
   s.q = p.get('q') ?? '';
+  s.inText = p.get('in') === '1';
   if (STATUSES.some((x) => x.id === p.get('st'))) s.st = p.get('st');
   if (SORTS.some((x) => x.id === p.get('sort'))) s.sort = p.get('sort');
   s.loai = list('loai');
@@ -57,6 +59,7 @@ function stateFromHash() {
 function hashFromState(s) {
   const p = new URLSearchParams();
   if (s.q.trim()) p.set('q', s.q.trim());
+  if (s.inText) p.set('in', '1');
   if (s.st !== 'all') p.set('st', s.st);
   if (s.loai.length) p.set('loai', s.loai.join(','));
   if (s.nhom.length) p.set('nhom', s.nhom.join(','));
@@ -260,6 +263,7 @@ export function renderLibrary(root, cat) {
         <section class="all">
           <div class="all-head">
             <h2>Tất cả tài liệu</h2>
+            <label class="ctoggle" title="Tìm chữ bên trong các trang của tài liệu (không chỉ số hiệu, tên)"><input type="checkbox" id="inText" /> Tìm trong nội dung</label>
             <span class="muted" id="shown" aria-live="polite"></span>
             <div class="fchips" id="fchips"></div>
             <label class="sort">Sắp xếp
@@ -278,8 +282,10 @@ export function renderLibrary(root, cat) {
           </div>
           <div class="empty" id="empty" hidden>
             <p><b>Không tìm thấy tài liệu nào.</b> Thử gõ ít chữ hơn, hoặc bỏ bớt bộ lọc.</p>
-            <button type="button" class="btn" data-clear>Xoá lọc</button>
+            <div class="empty-acts"><button type="button" class="btn" data-intext hidden>Tìm “<span id="emptyQ"></span>” trong nội dung tài liệu</button>
+            <button type="button" class="btn" data-clear>Xoá lọc</button></div>
           </div>
+          <div class="ct" id="ct" hidden aria-live="polite"></div>
           <p class="muted">Bấm một dòng để mở tài liệu tại trang đang đọc dở (hoặc trang 1 nếu chưa đọc).</p>
           <p class="muted foot-note">${sync.info().enabled ? 'Tiến độ đọc lưu trên trình duyệt này và tự đồng bộ qua Google Drive của bạn.' : 'Tiến độ đọc lưu trên trình duyệt này (không cần đăng nhập).'} <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button> · <button type="button" class="linkbtn" data-backup="import">Nhập</button></p>
         </section>
@@ -292,13 +298,24 @@ export function renderLibrary(root, cat) {
 
   function update({ pushUrl = true } = {}) {
     const tokens = tokenize(s.q);
+    // Tìm trong nội dung: số hiệu/tên không cần khớp nữa — chữ trong trang khớp là được
+    const ct = s.inText && tokens.length > 0;
+    const metaTokens = ct ? [] : tokens;
+    let hitsAll = null;
+    if (ct && FT.isReady()) hitsAll = FT.searchPages(tokens);
+    const inHits = (list) => (hitsAll ? list.filter((x) => hitsAll.has(x.doc.id)) : list);
 
     // Kết quả
-    const shown = sortItems(applyFilters(items, s, tokens), s.sort);
-    tbody.innerHTML = rowsHtml(shown, tokens);
-    $('#results').hidden = shown.length === 0;
-    $('#empty').hidden = shown.length !== 0;
-    $('#shown').textContent = `Hiển thị ${shown.length} / ${items.length}`;
+    const shown = ct ? inHits(applyFilters(items, s, metaTokens)) : sortItems(applyFilters(items, s, metaTokens), s.sort);
+    if (!ct) tbody.innerHTML = rowsHtml(shown, tokens);
+    $('#results').hidden = ct || shown.length === 0;
+    $('#empty').hidden = ct || shown.length !== 0;
+    $('[data-intext]').hidden = s.inText || !tokens.length;
+    $('#emptyQ').textContent = s.q.trim();
+    $('#inText').checked = s.inText;
+    $('#ct').hidden = !ct;
+    if (ct) renderContent(tokens, shown, hitsAll);
+    else $('#shown').textContent = `Hiển thị ${shown.length} / ${items.length}`;
     $('#fchips').innerHTML = chipsHtml(s, cat);
     $('#overview').innerHTML = `<b class="c-done">${sum.done}</b>/${sum.total} <span class="ov-long">đã đọc </span>xong · <b class="c-reading">${sum.reading}</b> đang đọc`;
     const strip = $('#continue');
@@ -306,10 +323,10 @@ export function renderLibrary(root, cat) {
 
     // Đồng bộ ô chọn + số đếm (đếm theo các bộ lọc khác đang bật)
     const base = {
-      st: applyFilters(items, s, tokens, 'st'),
-      loai: applyFilters(items, s, tokens, 'loai'),
-      nhom: applyFilters(items, s, tokens, 'nhom'),
-      nam: applyFilters(items, s, tokens, 'nam'),
+      st: inHits(applyFilters(items, s, metaTokens, 'st')),
+      loai: inHits(applyFilters(items, s, metaTokens, 'loai')),
+      nhom: inHits(applyFilters(items, s, metaTokens, 'nhom')),
+      nam: inHits(applyFilters(items, s, metaTokens, 'nam')),
     };
     root.querySelectorAll('[data-count]').forEach((el) => {
       const [key, id] = el.dataset.count.split(/:(.*)/s);
@@ -339,6 +356,47 @@ export function renderLibrary(root, cat) {
     // Ghi trạng thái lên URL (không tạo thêm bước "Quay lại" trong trình duyệt)
     rememberLibraryHash(hashFromState(s));
     if (pushUrl && location.hash !== lastLibraryHash) history.replaceState(null, '', lastLibraryHash);
+  }
+
+  // ---------- Tìm trong nội dung (V02-P3) ----------
+  const expanded = new Set();
+  const SHOW_HITS = 3;
+  let loadMsg = '';
+  function renderContent(tokens, shown, hitsAll) {
+    const box = $('#ct');
+    if (!FT.isReady()) {
+      $('#shown').textContent = '';
+      box.innerHTML = `<div class="ct-loading" role="status"><span class="spinner" aria-hidden="true"></span>Đang tải dữ liệu tìm kiếm… ${loadMsg}</div>`;
+      FT.loadAll((d, t) => { loadMsg = `${d}/${t} tài liệu`; const el = box.querySelector('.ct-loading'); if (el) el.lastChild.textContent = `Đang tải dữ liệu tìm kiếm… ${loadMsg}`; })
+        .then(() => { if (!ac.signal.aborted) update({ pushUrl: false }); })
+        .catch((e) => { if (!ac.signal.aborted) box.innerHTML = `<div class="demo-note" role="alert">Không tải được dữ liệu tìm kiếm: ${esc(e.message)} <button type="button" class="linkbtn" data-ctretry>Thử lại</button></div>`; });
+      return;
+    }
+    const idx = FT.getIndex();
+    const withText = Object.values(idx.docs).filter((d) => d.textPages > 0).length;
+    const noText = cat.taiLieu.filter((d) => !(idx.docs[d.id]?.textPages > 0));
+    const list = shown
+      .map((x) => ({ ...x, hits: hitsAll.get(x.doc.id) }))
+      .sort((a, b) => b.hits.filter((h) => h.exact).length - a.hits.filter((h) => h.exact).length || b.hits.length - a.hits.length || a.doc.stt.localeCompare(b.doc.stt));
+    const nPages = list.reduce((n, x) => n + x.hits.length, 0);
+    $('#shown').textContent = list.length ? `${list.length} tài liệu · ${nPages} trang khớp` : '';
+    const qs = encodeURIComponent(s.q.trim());
+    const note = `<p class="muted ct-note">Tìm trong chữ của ${withText}/${cat.taiLieu.length} tài liệu. ${noText.length ? `<span title="${esc(noText.map((d) => d.soHieu).join(', '))}">${noText.length} tài liệu là bản scan (chưa có lớp chữ)</span> nên chưa tìm được bên trong — sẽ có sau khi nhận dạng chữ (OCR).` : ''} Mỗi từ gõ vào phải có trong cùng một trang.</p>`;
+    if (!list.length) {
+      box.innerHTML = `<div class="empty"><p><b>Không trang nào có đủ các từ “${esc(s.q.trim())}”.</b> Thử ít từ hơn, hoặc bỏ bớt bộ lọc.</p></div>${note}`;
+      return;
+    }
+    box.innerHTML = list.slice(0, 60).map(({ doc, hits }) => {
+      const open = expanded.has(doc.id);
+      const exact = hits.filter((h) => h.exact).length;
+      return `<article class="ct-doc">
+        <div class="ct-head"><a class="ct-code" href="${docHref(doc)}?p=${hits[0].page}&q=${qs}">${esc(doc.soHieu)}</a>
+          <span class="ct-name">${esc(doc.ten)}</span>
+          <span class="muted">${hits.length} trang khớp${exact && exact < hits.length ? ` (${exact} trang đúng cả cụm)` : ''}</span></div>
+        <ol class="ct-hits">${(open ? hits : hits.slice(0, SHOW_HITS)).map((h) => `<li><a href="${docHref(doc)}?p=${h.page}&q=${qs}"><b class="ct-pg">Tr. ${h.page}</b><span>${highlight(FT.snippet(doc.id, h.page, tokens), tokens, esc)}</span></a></li>`).join('')}</ol>
+        ${hits.length > SHOW_HITS ? `<button type="button" class="linkbtn" data-ctmore="${esc(doc.id)}">${open ? 'Thu gọn' : `Xem thêm ${hits.length - SHOW_HITS} trang`}</button>` : ''}
+      </article>`;
+    }).join('') + (list.length > 60 ? `<p class="muted">Còn ${list.length - 60} tài liệu nữa — gõ thêm từ để thu hẹp.</p>` : '') + note;
   }
 
   // ---------- Khung lọc trượt lên (điện thoại) ----------
@@ -375,7 +433,7 @@ export function renderLibrary(root, cat) {
     update();
   };
 
-  input.addEventListener('input', () => { s.q = input.value; update(); });
+  input.addEventListener('input', () => { s.q = input.value; expanded.clear(); update(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; s.q = ''; update(); }
   });
@@ -387,7 +445,12 @@ export function renderLibrary(root, cat) {
     update();
   });
   $('#sort').addEventListener('change', (e) => { s.sort = e.target.value; update(); });
+  $('#inText').addEventListener('change', (e) => { s.inText = e.target.checked; expanded.clear(); update(); });
   root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-intext]')) { s.inText = true; update(); return; }
+    if (e.target.closest('[data-ctretry]')) { update(); return; }
+    const more = e.target.closest('[data-ctmore]');
+    if (more) { const id = more.dataset.ctmore; expanded.has(id) ? expanded.delete(id) : expanded.add(id); update({ pushUrl: false }); return; }
     const quick = e.target.closest('[data-quick]');
     if (quick) { s.st = s.st === quick.dataset.quick ? 'all' : quick.dataset.quick; update(); return; }
     const sheetBtn = e.target.closest('[data-sheet]');
