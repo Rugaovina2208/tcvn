@@ -79,6 +79,6 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
   Trên GitHub, key nằm ở *Settings → Secrets and variables → Actions → `VITE_GDRIVE_API_KEY`*.
 - Key được giới hạn trong Google Cloud Console: chỉ dùng cho **Google Drive API**, chỉ chạy từ
   `http://localhost:5173/*`, `http://127.0.0.1:5173/*` và địa chỉ web ở trên.
-- Triển khai: GitHub Actions (`.github/workflows/deploy.yml`) tự build và đưa lên GitHub Pages mỗi lần `git push` lên nhánh `master`.
+- Triển khai: GitHub Actions (`.github/workflows/deploy.yml`) tự build và đưa lên GitHub Pages mỗi lần `git push` lên nhánh `main`.
 - Mã nguồn: `src/` (Vite + JavaScript thuần), PDF.js bản *legacy* (chạy được cả trên iPhone / trình duyệt trong Zalo).
 - Kế hoạch và nhật ký lỗi: `KE_HOACH_V01.md`; phiếu thử: `KIEM_THU_V01.md`.

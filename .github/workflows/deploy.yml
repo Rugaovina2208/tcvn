@@ -1,10 +1,10 @@
-# Tự đưa webapp lên GitHub Pages mỗi khi đẩy code lên nhánh master.
+# Tự đưa webapp lên GitHub Pages mỗi khi đẩy code lên nhánh main.
 # API key KHÔNG nằm trong mã nguồn: GitHub lấy từ Settings → Secrets and variables → Actions → VITE_GDRIVE_API_KEY.
 name: Triển khai GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
