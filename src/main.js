@@ -6,6 +6,7 @@ import { loadCatalog } from './catalog.js';
 import { renderLibrary } from './views/library.js';
 import { renderReader } from './views/reader.js';
 import { esc } from './util.js';
+import { initSync } from './sync.js';
 
 const app = document.getElementById('app');
 let cleanup = null; // hàm dọn dẹp của màn hình đang hiện
@@ -30,6 +31,13 @@ async function start() {
   try {
     const cat = await loadCatalog();
     window.addEventListener('hashchange', () => route(cat));
+    // Đồng bộ (V02-P2) vừa nhận tiến độ mới từ máy khác → vẽ lại Thư viện (Trình đọc tự cập nhật bảng tiến độ).
+    window.addEventListener('tcvn:synced', () => {
+      if (location.hash.startsWith('#/doc/')) return;
+      const y = window.scrollY;
+      route(cat);
+      window.scrollTo(0, y); // giữ chỗ đang xem
+    });
     route(cat);
   } catch (e) {
     console.error(e);
@@ -43,3 +51,4 @@ async function start() {
 }
 
 start();
+initSync();

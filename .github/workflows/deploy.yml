@@ -30,14 +30,19 @@ jobs:
       - name: Kiểm tra đã khai báo API key
         env:
           VITE_GDRIVE_API_KEY: ${{ secrets.VITE_GDRIVE_API_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
         run: |
           if [ -z "$VITE_GDRIVE_API_KEY" ]; then
             echo "::error::Chưa khai báo secret VITE_GDRIVE_API_KEY (Settings → Secrets and variables → Actions)."
             exit 1
           fi
+          if [ -z "$VITE_GOOGLE_CLIENT_ID" ]; then
+            echo "::warning::Chưa khai báo secret VITE_GOOGLE_CLIENT_ID → web chạy được nhưng không có nút Đồng bộ."
+          fi
       - run: npm run build
         env:
           VITE_GDRIVE_API_KEY: ${{ secrets.VITE_GDRIVE_API_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

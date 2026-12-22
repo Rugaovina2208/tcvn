@@ -7,6 +7,8 @@
 import { esc, timeAgo } from '../util.js';
 import { getProgress, recentlyRead, summary, STATUS, exportBackup, importBackup, storageIsPersistent, saveError, getSettings, setSetting } from '../progress.js';
 import { tokenize, matches, highlight } from '../search.js';
+import * as sync from '../sync.js';
+import { mountSync } from './sync-ui.js';
 
 const docHref = (doc) => `#/doc/${encodeURIComponent(doc.id)}`;
 const MOBILE = '(max-width: 899px)'; // điện thoại + máy tính bảng dựng đứng
@@ -122,6 +124,7 @@ function header(s) {
       <kbd title="Phím tắt: bấm / để tìm">/</kbd>
     </label>
     <div class="overview" id="overview"></div>
+    <div class="sync" id="sync"></div>
     <div class="mbar" role="group" aria-label="Lọc nhanh">
       <button type="button" class="chip" data-quick="reading" aria-pressed="false">Đang đọc <span class="count" data-count="st:reading"></span></button>
       <button type="button" class="chip" data-sheet="f-nhom" aria-haspopup="dialog">Lĩnh vực<span class="nsel" data-nsel="nhom"></span> ▾</button>
@@ -223,13 +226,16 @@ function storageNotice(sum) {
   if (saveError())
     return '<div class="demo-note" role="alert">Không ghi được tiến độ vào trình duyệt (bộ nhớ trình duyệt có thể đã đầy). Hãy xuất file sao lưu ngay. <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button></div>';
   if (sum.done + sum.reading === 0) return '';
-  const st = getSettings();
+  const si = sync.info();
   const now = Date.now();
+  // Đang đồng bộ qua Google Drive (và mới khớp gần đây) thì không cần nhắc xuất file
+  if (si.enabled && si.lastSyncAt && now - Date.parse(si.lastSyncAt) < BACKUP_EVERY_DAYS * DAY) return '';
+  const st = getSettings();
   if (st.backupSnoozeUntil && Date.parse(st.backupSnoozeUntil) > now) return '';
   if (st.lastBackupAt && now - Date.parse(st.lastBackupAt) < BACKUP_EVERY_DAYS * DAY) return '';
   const when = st.lastBackupAt ? `Lần sao lưu gần nhất: ${timeAgo(st.lastBackupAt)}.` : 'Bạn chưa sao lưu lần nào.';
   return `<div class="demo-note backup-note" role="note" id="bk-note">
-    <span>Tiến độ đọc chỉ lưu trên trình duyệt này — xoá dữ liệu trình duyệt hoặc đổi máy sẽ mất. ${when}</span>
+    <span>Tiến độ đọc chỉ lưu trên trình duyệt này — xoá dữ liệu trình duyệt hoặc đổi máy sẽ mất. ${when}${sync.available() && !si.enabled ? ' Hoặc bấm nút <b>☁ Đồng bộ</b> ở góc trên để lưu vào Google Drive của bạn.' : ''}</span>
     <span class="bk-note-actions"><button type="button" class="btn" data-backup="export">Xuất file sao lưu</button>
     <button type="button" class="linkbtn" data-backup="snooze">Để sau</button></span></div>`;
 }
@@ -275,7 +281,7 @@ export function renderLibrary(root, cat) {
             <button type="button" class="btn" data-clear>Xoá lọc</button>
           </div>
           <p class="muted">Bấm một dòng để mở tài liệu tại trang đang đọc dở (hoặc trang 1 nếu chưa đọc).</p>
-          <p class="muted foot-note">Tiến độ đọc lưu trên trình duyệt này (không cần đăng nhập). <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button> · <button type="button" class="linkbtn" data-backup="import">Nhập</button></p>
+          <p class="muted foot-note">${sync.info().enabled ? 'Tiến độ đọc lưu trên trình duyệt này và tự đồng bộ qua Google Drive của bạn.' : 'Tiến độ đọc lưu trên trình duyệt này (không cần đăng nhập).'} <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button> · <button type="button" class="linkbtn" data-backup="import">Nhập</button></p>
         </section>
       </main>
     </div>`;
@@ -448,10 +454,12 @@ export function renderLibrary(root, cat) {
   });
 
   update({ pushUrl: false });
+  const unmountSync = mountSync($('#sync'));
 
   return () => {
     closeSheet();
     ac.abort();
+    unmountSync();
   };
 }
 

@@ -152,9 +152,9 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 - ☑ Commit + push.
 
 **P2 — Đồng bộ qua Google Drive**
-- ☐ Nút đăng nhập / đăng xuất, tên tài khoản; không đăng nhập thì chạy như V01.
-- ☐ Đọc / ghi file tiến độ trong `appDataFolder`; tự đồng bộ khi mở, khi ẩn tab, mỗi vài phút; dùng hàm khớp của P1.
-- ☐ Biểu tượng trạng thái đồng bộ; mất mạng thì chờ, có mạng tự gửi.
+- ☑ Nút đăng nhập / đăng xuất, tên tài khoản; không đăng nhập thì chạy như V01.
+- ☑ Đọc / ghi file tiến độ trong `appDataFolder`; tự đồng bộ khi mở, khi ẩn tab, mỗi vài phút; dùng hàm khớp của P1.
+- ☑ Biểu tượng trạng thái đồng bộ; mất mạng thì chờ, có mạng tự gửi.
 - ☐ Anh thử: đọc trên máy tính → mở điện thoại thấy đúng trang; thêm dấu trang ở điện thoại → máy tính thấy; xoá ở máy tính → điện thoại cũng mất.
 - ☐ Commit + push.
 

@@ -35,7 +35,7 @@ a { color: var(--green); }
 .brand { display: flex; align-items: center; gap: 10px; font-family: Montserrat; font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; }
 .logo { width: 36px; height: 36px; border-radius: 8px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; }
 .search {
-  flex: 1 1 420px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px;
+  flex: 1 1 300px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px;
   border: 2px solid var(--green); border-radius: 10px; background: #fff; color: var(--muted);
 }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 15px; background: transparent; color: var(--ink); }
@@ -363,4 +363,47 @@ body.no-scroll { overflow: hidden; }
   .rpanel { width: min(340px, 92vw); padding: 16px; }
   .scard { padding: 18px; }
   .rstatus { padding: 32px 12px; }
+}
+
+/* V02-P2 — Đồng bộ qua Google Drive */
+.sync { position: relative; }
+.sync[hidden] { display: none; }
+.sync-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
+  font: inherit; font-size: 14px; cursor: pointer; position: relative;
+}
+.sync-btn:hover { border-color: var(--green); }
+.sync-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.sync-btn.warn { border-color: #e0b44a; background: var(--amber-soft); color: var(--amber-text); }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8c0bb; flex: none; }
+.sync-synced .sync-dot { background: var(--green); }
+.sync-pending .sync-dot, .sync-syncing .sync-dot { background: #e0b44a; }
+.sync-syncing .sync-dot { animation: sync-pulse 1s ease-in-out infinite; }
+.sync-offline .sync-dot, .sync-login .sync-dot, .sync-error .sync-dot { background: #c8553d; }
+.sync-off .sync-dot { display: none; }
+@keyframes sync-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .sync-syncing .sync-dot { animation: none; } }
+.sync-pop {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: min(340px, calc(100vw - 32px));
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45;
+}
+.sync-pop[hidden] { display: none; }
+.sync-pop p { margin: 0; }
+.sync-acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sync-acts .btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
+.sync-small { font-size: 12px; }
+.sync-err { color: #a40e26; }
+@media (max-width: 899px) {
+  .sync-btn { min-height: 36px; padding: 0 10px; font-size: 13px; }
+  /* khung đồng bộ trải ngang màn hình, ngay dưới thanh trên */
+  .sync { position: static; }
+  .sync-pop { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; }
+}
+@media (max-width: 520px) {
+  /* điện thoại: chỉ hiện biểu tượng ☁ + chấm màu (chữ vẫn có cho trình đọc màn hình) */
+  .sync-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sync-btn { width: 40px; padding: 0; justify-content: center; }
+  .sync-dot { position: absolute; right: 6px; top: 6px; }
 }
