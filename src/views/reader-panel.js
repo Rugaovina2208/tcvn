@@ -4,6 +4,7 @@
 
 import { esc, timeAgo } from '../util.js';
 import * as progress from '../progress.js';
+import { driveViewUrl } from '../drive.js';
 
 const dateTime = (iso) =>
   iso ? `${timeAgo(iso)} ${new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : 'chưa đọc';
@@ -44,6 +45,8 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick }) {
     <section class="psec pfoot">
       <label class="pcheck"><input type="checkbox" id="p-auto" /> Tự động ghi nhận trang đã xem</label>
       <p class="muted">Trang hiện trên màn hình từ 5 giây trở lên được tính là đã xem.</p>
+      <p class="muted">Tiến độ lưu trên trình duyệt này — nhớ xuất file sao lưu ở Thư viện.</p>
+      ${doc.driveId ? `<a class="linkbtn drive-link" href="${driveViewUrl(doc.driveId)}" target="_blank" rel="noopener">Mở file trên Google Drive ↗</a>` : ''}
       <button type="button" class="linkbtn danger" data-pact="reset">Đặt lại tiến độ tài liệu này</button>
     </section>`;
 

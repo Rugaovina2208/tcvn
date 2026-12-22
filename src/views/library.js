@@ -2,12 +2,18 @@
 // P3: tìm tức thì + tô sáng, lọc (trạng thái, loại, lĩnh vực, năm) có đếm số,
 // chip bộ lọc, Xoá lọc, sắp xếp, giữ trạng thái trên URL, phím tắt "/".
 // P5: tiến độ thật (localStorage) + Xuất/Nhập file sao lưu.
+// P6: bố cục điện thoại (chip lọc nhanh, khung lọc trượt lên, dòng → thẻ), nhắc sao lưu.
 
 import { esc, timeAgo } from '../util.js';
-import { getProgress, recentlyRead, summary, STATUS, exportBackup, importBackup, storageIsPersistent } from '../progress.js';
+import { getProgress, recentlyRead, summary, STATUS, exportBackup, importBackup, storageIsPersistent, saveError, getSettings, setSetting } from '../progress.js';
 import { tokenize, matches, highlight } from '../search.js';
 
 const docHref = (doc) => `#/doc/${encodeURIComponent(doc.id)}`;
+const MOBILE = '(max-width: 699px)';
+const isMobile = () => matchMedia(MOBILE).matches;
+const BACKUP_EVERY_DAYS = 14; // nhắc sao lưu nếu lâu hơn
+const SNOOZE_DAYS = 7; // "Để sau"
+const DAY = 86_400_000;
 
 // ---------- Trạng thái bộ lọc <-> URL ----------
 
@@ -104,10 +110,17 @@ function header(s) {
     <label class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
       <input type="search" id="q" value="${esc(s.q)}" autocomplete="off" aria-label="Tìm tài liệu" aria-keyshortcuts="/"
-        placeholder="Tìm theo số hiệu, năm, tên… (gõ không dấu cũng được: “coc khoan nhoi”, “4453”)" />
+        placeholder="${isMobile() ? 'Tìm số hiệu, tên, năm…' : 'Tìm theo số hiệu, năm, tên… (gõ không dấu cũng được: “coc khoan nhoi”, “4453”)'}" />
       <kbd title="Phím tắt: bấm / để tìm">/</kbd>
     </label>
     <div class="overview" id="overview"></div>
+    <div class="mbar" role="group" aria-label="Lọc nhanh">
+      <button type="button" class="chip" data-quick="reading" aria-pressed="false">Đang đọc <span class="count" data-count="st:reading"></span></button>
+      <button type="button" class="chip" data-sheet="f-nhom" aria-haspopup="dialog">Lĩnh vực<span class="nsel" data-nsel="nhom"></span> ▾</button>
+      <button type="button" class="chip" data-sheet="f-loai" aria-haspopup="dialog">Loại<span class="nsel" data-nsel="loai"></span> ▾</button>
+      <button type="button" class="chip" data-sheet="f-nam" aria-haspopup="dialog">Năm<span class="nsel" data-nsel="nam"></span> ▾</button>
+      <button type="button" class="chip" data-sheet="f-st" aria-haspopup="dialog">Trạng thái ▾</button>
+    </div>
   </header>`;
 }
 
@@ -118,15 +131,16 @@ function optionRow(type, name, id, label) {
 
 function sidebar(cat) {
   return `
-  <aside class="filters" aria-label="Bộ lọc">
-    <div class="filters-head"><h2>Bộ lọc</h2><button type="button" class="linkbtn" data-clear>Xoá lọc</button></div>
-    <fieldset class="fgroup"><legend>Trạng thái đọc</legend>
+  <aside class="filters" id="filters" aria-label="Bộ lọc">
+    <div class="filters-head"><h2>Bộ lọc</h2><button type="button" class="linkbtn" data-clear>Xoá lọc</button>
+      <button type="button" class="ib sheet-x" data-sheet-close aria-label="Đóng bộ lọc">✕</button></div>
+    <fieldset class="fgroup" id="f-st"><legend>Trạng thái đọc</legend>
       ${STATUSES.map((x) => optionRow('radio', 'st', x.id, x.name)).join('')}</fieldset>
-    <fieldset class="fgroup"><legend>Loại văn bản</legend>
+    <fieldset class="fgroup" id="f-loai"><legend>Loại văn bản</legend>
       ${cat.loai.map((l) => optionRow('checkbox', 'loai', l.id, typeName(l.id))).join('')}</fieldset>
-    <fieldset class="fgroup"><legend>Lĩnh vực</legend>
+    <fieldset class="fgroup" id="f-nhom"><legend>Lĩnh vực</legend>
       ${cat.nhom.map((g) => optionRow('checkbox', 'nhom', g.id, g.name)).join('')}</fieldset>
-    <fieldset class="fgroup"><legend>Năm ban hành</legend>
+    <fieldset class="fgroup" id="f-nam"><legend>Năm ban hành</legend>
       <div class="chips">${YEARS.map(
         (y) => `<button type="button" class="chip" data-year="${y.id}" aria-pressed="false">${y.name} <span class="count" data-count="nam:${y.id}"></span></button>`,
       ).join('')}</div>
@@ -139,8 +153,11 @@ function sidebar(cat) {
         <button type="button" class="btn ghost" data-backup="import">Nhập file sao lưu</button>
         <input type="file" id="bk-file" accept=".json,application/json" hidden />
       </div>
+      <p class="muted" id="bk-last"></p>
     </section>
-  </aside>`;
+    <div class="sheet-foot"><button type="button" class="btn" data-sheet-close id="sheetShow">Xem kết quả</button></div>
+  </aside>
+  <div class="sheet-backdrop" data-sheet-close hidden></div>`;
 }
 
 function continueStrip(docs) {
@@ -191,16 +208,37 @@ function chipsHtml(s, cat) {
   return chips.join('');
 }
 
+/** Thông báo về nơi lưu tiến độ (F-52): chế độ ẩn danh, lỗi ghi, hoặc nhắc sao lưu. */
+function storageNotice(sum) {
+  if (!storageIsPersistent())
+    return '<div class="demo-note" role="note">Trình duyệt đang chặn lưu dữ liệu (có thể do chế độ ẩn danh). Tiến độ sẽ <b>mất khi đóng trang</b> — hãy xuất file sao lưu trước khi đóng. <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button></div>';
+  if (saveError())
+    return '<div class="demo-note" role="alert">Không ghi được tiến độ vào trình duyệt (bộ nhớ trình duyệt có thể đã đầy). Hãy xuất file sao lưu ngay. <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button></div>';
+  if (sum.done + sum.reading === 0) return '';
+  const st = getSettings();
+  const now = Date.now();
+  if (st.backupSnoozeUntil && Date.parse(st.backupSnoozeUntil) > now) return '';
+  if (st.lastBackupAt && now - Date.parse(st.lastBackupAt) < BACKUP_EVERY_DAYS * DAY) return '';
+  const when = st.lastBackupAt ? `Lần sao lưu gần nhất: ${timeAgo(st.lastBackupAt)}.` : 'Bạn chưa sao lưu lần nào.';
+  return `<div class="demo-note backup-note" role="note" id="bk-note">
+    <span>Tiến độ đọc chỉ lưu trên trình duyệt này — xoá dữ liệu trình duyệt hoặc đổi máy sẽ mất. ${when}</span>
+    <span class="bk-note-actions"><button type="button" class="btn" data-backup="export">Xuất file sao lưu</button>
+    <button type="button" class="linkbtn" data-backup="snooze">Để sau</button></span></div>`;
+}
+
 // ---------- Màn hình ----------
 
+/** @returns {() => void} hàm dọn dẹp khi rời màn hình */
 export function renderLibrary(root, cat) {
+  const ac = new AbortController();
+  const on = { signal: ac.signal };
   const s = stateFromHash();
   const items = cat.taiLieu.map((doc) => ({ doc, p: getProgress(doc) }));
   const sum = summary(cat.taiLieu);
 
   root.innerHTML = `
     ${header(s)}
-    ${storageIsPersistent() ? '' : '<div class="demo-note" role="note">Trình duyệt đang chặn lưu dữ liệu (có thể do chế độ ẩn danh). Tiến độ sẽ <b>mất khi đóng trang</b> — hãy xuất file sao lưu trước khi đóng.</div>'}
+    ${storageNotice(sum)}
     <div class="layout">
       ${sidebar(cat)}
       <main class="main">
@@ -229,6 +267,7 @@ export function renderLibrary(root, cat) {
             <button type="button" class="btn" data-clear>Xoá lọc</button>
           </div>
           <p class="muted">Bấm một dòng để mở tài liệu tại trang đang đọc dở (hoặc trang 1 nếu chưa đọc).</p>
+          <p class="muted foot-note">Tiến độ đọc lưu trên trình duyệt này (không cần đăng nhập). <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button> · <button type="button" class="linkbtn" data-backup="import">Nhập</button></p>
         </section>
       </main>
     </div>`;
@@ -247,7 +286,7 @@ export function renderLibrary(root, cat) {
     $('#empty').hidden = shown.length !== 0;
     $('#shown').textContent = `Hiển thị ${shown.length} / ${items.length}`;
     $('#fchips').innerHTML = chipsHtml(s, cat);
-    $('#overview').innerHTML = `<b class="c-done">${sum.done}</b>/${sum.total} đã đọc xong · <b class="c-reading">${sum.reading}</b> đang đọc`;
+    $('#overview').innerHTML = `<b class="c-done">${sum.done}</b>/${sum.total} <span class="ov-long">đã đọc </span>xong · <b class="c-reading">${sum.reading}</b> đang đọc`;
     const strip = $('#continue');
     if (strip) strip.hidden = hasFilters(s);
 
@@ -272,11 +311,48 @@ export function renderLibrary(root, cat) {
     });
     root.querySelectorAll('[data-year]').forEach((el) => el.setAttribute('aria-pressed', String(s.nam.includes(el.dataset.year))));
     $('#sort').value = s.sort;
+    root.querySelectorAll('[data-quick]').forEach((el) => el.setAttribute('aria-pressed', String(s.st === el.dataset.quick)));
+    root.querySelectorAll('[data-nsel]').forEach((el) => {
+      const n = s[el.dataset.nsel].length;
+      el.textContent = n ? ` (${n})` : '';
+      el.closest('.chip').setAttribute('aria-pressed', String(n > 0));
+    });
+    const stChip = root.querySelector('[data-sheet=f-st]');
+    stChip.textContent = s.st === 'all' ? 'Trạng thái ▾' : `${STATUSES.find((x) => x.id === s.st).name} ▾`;
+    stChip.setAttribute('aria-pressed', String(s.st !== 'all'));
+    $('#sheetShow').textContent = `Xem ${shown.length} kết quả`;
 
     // Ghi trạng thái lên URL (không tạo thêm bước "Quay lại" trong trình duyệt)
     lastLibraryHash = hashFromState(s);
     if (pushUrl && location.hash !== lastLibraryHash) history.replaceState(null, '', lastLibraryHash);
   }
+
+  // ---------- Khung lọc trượt lên (điện thoại) ----------
+  const filtersEl = $('#filters');
+  const backdrop = $('.sheet-backdrop');
+  let sheetOpener = null;
+  function openSheet(sectionId) {
+    sheetOpener = document.activeElement;
+    filtersEl.classList.add('sheet-open');
+    filtersEl.setAttribute('role', 'dialog');
+    filtersEl.setAttribute('aria-modal', 'true');
+    backdrop.hidden = false;
+    document.body.classList.add('no-scroll');
+    const sec = root.querySelector(`#${sectionId}`);
+    filtersEl.scrollTop = sec ? sec.offsetTop - 64 : 0;
+    (sec?.querySelector('input, button') ?? filtersEl).focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (!filtersEl.classList.contains('sheet-open')) return;
+    filtersEl.classList.remove('sheet-open');
+    filtersEl.removeAttribute('role');
+    filtersEl.removeAttribute('aria-modal');
+    backdrop.hidden = true;
+    document.body.classList.remove('no-scroll');
+    sheetOpener?.focus?.({ preventScroll: true });
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); }, on);
+  matchMedia(MOBILE).addEventListener('change', (e) => { if (!e.matches) closeSheet(); }, on);
 
   const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const clearAll = () => {
@@ -298,9 +374,14 @@ export function renderLibrary(root, cat) {
   });
   $('#sort').addEventListener('change', (e) => { s.sort = e.target.value; update(); });
   root.addEventListener('click', (e) => {
+    const quick = e.target.closest('[data-quick]');
+    if (quick) { s.st = s.st === quick.dataset.quick ? 'all' : quick.dataset.quick; update(); return; }
+    const sheetBtn = e.target.closest('[data-sheet]');
+    if (sheetBtn) { openSheet(sheetBtn.dataset.sheet); return; }
+    if (e.target.closest('[data-sheet-close]')) { closeSheet(); return; }
     const yearBtn = e.target.closest('[data-year]');
     if (yearBtn) { s.nam = toggle(s.nam, yearBtn.dataset.year); update(); return; }
-    if (e.target.closest('[data-clear]')) { clearAll(); input.focus(); return; }
+    if (e.target.closest('[data-clear]')) { clearAll(); if (!isMobile()) input.focus(); return; }
     const rm = e.target.closest('[data-remove]');
     if (rm) {
       const { remove: key, val } = rm.dataset;
@@ -308,15 +389,18 @@ export function renderLibrary(root, cat) {
       else if (key === 'st') s.st = 'all';
       else s[key] = s[key].filter((x) => x !== val);
       update();
-      input.focus();
+      if (!isMobile()) input.focus();
     }
-  });
+  }, on);
 
   // ---------- Sao lưu (F-34) ----------
   const fileInput = $('#bk-file');
-  root.querySelector('.backup').addEventListener('click', (e) => {
+  root.addEventListener('click', (e) => {
     const act = e.target.closest('[data-backup]')?.dataset.backup;
-    if (act === 'export') {
+    if (act === 'snooze') {
+      setSetting('backupSnoozeUntil', new Date(Date.now() + SNOOZE_DAYS * DAY).toISOString());
+      $('#bk-note')?.remove();
+    } else if (act === 'export') {
       const blob = new Blob([exportBackup()], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -325,8 +409,16 @@ export function renderLibrary(root, cat) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setSetting('lastBackupAt', new Date().toISOString());
+      $('#bk-note')?.remove();
+      showLastBackup();
     } else if (act === 'import') fileInput.click();
-  });
+  }, on);
+  function showLastBackup() {
+    const t = getSettings().lastBackupAt;
+    $('#bk-last').textContent = t ? `Lần xuất gần nhất: ${timeAgo(t)}.` : 'Chưa xuất file sao lưu lần nào.';
+  }
+  showLastBackup();
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
     fileInput.value = '';
@@ -334,7 +426,7 @@ export function renderLibrary(root, cat) {
     try {
       const { docs } = importBackup(await file.text());
       alert(`Đã nhập tiến độ của ${docs} tài liệu từ "${file.name}".\nTiến độ trong file được gộp với tiến độ đang có, không mất gì.`);
-      renderLibrary(root, cat);
+      window.dispatchEvent(new HashChangeEvent('hashchange')); // vẽ lại Thư viện với tiến độ mới
     } catch (err) {
       alert(`Không nhập được file sao lưu: ${err.message}`);
     }
@@ -348,6 +440,11 @@ export function renderLibrary(root, cat) {
   });
 
   update({ pushUrl: false });
+
+  return () => {
+    closeSheet();
+    ac.abort();
+  };
 }
 
 // Phím tắt "/" -> nhảy vào ô tìm (khi đang không gõ trong ô nhập khác).

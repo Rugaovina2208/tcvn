@@ -221,9 +221,9 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Commit.
 
 **P6 — Điện thoại + hoàn thiện**
-- ☐ Bố cục điện thoại cho 2 màn hình (theo wireframe bảng 3).
-- ☐ Trạng thái tải / rỗng / lỗi; thông báo lưu tạm.
-- ☐ Commit.
+- ☑ Bố cục điện thoại cho 2 màn hình (theo wireframe bảng 3). Thư viện: chip lọc nhanh (Đang đọc · Lĩnh vực · Loại · Năm · Trạng thái), khung lọc trượt lên có nút "Xem N kết quả", bảng → thẻ, dải Tiếp tục vuốt ngang. Trình đọc: thanh dưới (‹ › · trang/% · Mục lục · Dấu trang · ✓ Xong), chụm 2 ngón để phóng to (xoè nhỏ thì tự về vừa khổ), chạm trang để đóng bảng nổi.
+- ☑ Trạng thái tải / rỗng / lỗi; thông báo lưu tạm. Tải danh mục có vòng quay + màn lỗi có nút Thử lại; mất mạng khi đang đọc thì báo (tài liệu đã mở vẫn đọc được); nhắc "Tiến độ chỉ lưu trên trình duyệt này" khi chưa sao lưu ≥ 14 ngày (nút Để sau = 7 ngày); báo khi không ghi được tiến độ.
+- ☑ Commit.
 
 **P7 — Kiểm thử**
 - ☐ Bạn dùng thử trên máy tính + điện thoại theo kịch bản 6 bước.
@@ -271,3 +271,5 @@ Giả định: làm 1 phần mỗi ngày làm việc, mỗi ngày 1 phiên Claud
 |---|---|---|---|
 | 22/12/2026 | P1 | Tên file VBHN 03-BXD không có năm → thêm `data/overrides.json` (ngày ban hành 20/01/2026, người dùng xác nhận) | Xong |
 | 22/12/2026 | P2 | Sửa checklist: lệnh tick "Commit" ở P1 đã tick nhầm mục Commit của P3–P7 → đã bỏ tick lại | Xong |
+| 22/12/2026 | P6 | Thư viện & Trình đọc gắn thêm bộ xử lý bấm mỗi lần mở lại màn hình (không gỡ khi rời đi) → sau vài lần qua lại, bấm chip năm bị bật rồi tắt ngay. Đã sửa: rời màn hình là gỡ hết | Xong |
+| 22/12/2026 | P6 | Chưa thử được trên điện thoại thật (chỉ giả lập khổ 375 px, giả lập chụm 2 ngón). Cần thử ở P7: chụm phóng to, thanh dưới, khung lọc, mẹo chụm ngón, tải file 35 MB qua 4G | Chờ P7 |

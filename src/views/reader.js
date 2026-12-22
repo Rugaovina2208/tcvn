@@ -2,7 +2,8 @@
 // cuộn dọc liên tục (chỉ vẽ các trang gần màn hình), chuyển trang, phóng to/thu nhỏ (P4a);
 // cột bên Mục lục / ảnh thu nhỏ, toàn màn hình, nút mở trên Drive (P4b);
 // tự ghi nhận trang đã xem (hiện trên màn hình ≥ 5 giây), lưu trang đang đọc,
-// bảng Tiến độ, dấu trang, nút Đã đọc xong (P5).
+// bảng Tiến độ, dấu trang, nút Đã đọc xong (P5);
+// điện thoại: thanh điều khiển dưới, chụm 2 ngón để phóng to, báo mất mạng (P6).
 //
 // Mỗi khi đổi trang còn phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
@@ -24,6 +25,7 @@ const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 const PAGE_GAP = 16;
 const SIDE_KEY = 'tcvn.ui.sidebar'; // nhớ đóng/mở cột bên
 const PANEL_KEY = 'tcvn.ui.panel'; // nhớ đóng/mở bảng tiến độ
+const PINCH_HINT_KEY = 'tcvn.ui.pinchHint';
 const SEEN_SECONDS = 5; // trang hiện trên màn hình bao lâu thì tính là đã xem
 const MAX_CANVAS_PIXELS = 16_000_000; // giới hạn bộ nhớ cho mỗi trang (điện thoại)
 
@@ -53,15 +55,16 @@ export function renderReader(root, cat, id, params = {}) {
 
   const startPage = params.page || progress.getProgress(doc).currentPage || 1;
 
-  const sideOpen = localStorage.getItem(SIDE_KEY) ? localStorage.getItem(SIDE_KEY) === '1' : window.innerWidth >= 1100;
-  const panelOpen = localStorage.getItem(PANEL_KEY) ? localStorage.getItem(PANEL_KEY) === '1' : window.innerWidth >= 1280;
+  // Màn hình hẹp: cột bên / bảng tiến độ nổi đè lên trang, nên luôn mở ở trạng thái đóng
+  const sideOpen = window.innerWidth < 900 ? false : localStorage.getItem(SIDE_KEY) ? localStorage.getItem(SIDE_KEY) === '1' : window.innerWidth >= 1100;
+  const panelOpen = window.innerWidth < 1200 ? false : localStorage.getItem(PANEL_KEY) ? localStorage.getItem(PANEL_KEY) === '1' : window.innerWidth >= 1280;
   const canFullscreen = Boolean(document.fullscreenEnabled);
 
   root.innerHTML = `
     <div class="reader${sideOpen ? '' : ' side-closed'}${panelOpen ? '' : ' panel-closed'}">
       <header class="rbar">
-        <a class="back" href="${getLibraryHash()}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Thư viện</a>
+        <a class="back" href="${getLibraryHash()}" aria-label="Về Thư viện">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span class="back-txt">Thư viện</span></a>
         <button type="button" class="ib" data-act="side" aria-controls="side" aria-expanded="${sideOpen}" aria-label="Mục lục và ảnh thu nhỏ" title="Mục lục / ảnh thu nhỏ">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
         <div class="rtitle">
@@ -102,6 +105,15 @@ export function renderReader(root, cat, id, params = {}) {
         <div class="toast" id="toast" role="status" hidden></div>
         <aside class="rpanel" id="panel" aria-label="Tiến độ đọc"></aside>
       </div>
+      <nav class="rbottom" aria-label="Điều khiển đọc">
+        <button type="button" class="ib big" data-act="prev" aria-label="Trang trước">‹</button>
+        <div class="rb-mid">
+          <button type="button" class="rb-page" data-act="goto" aria-label="Nhảy tới trang…"><b id="mPg">${startPage}</b> / <span id="mTotal">${doc.soTrang}</span> · <span id="mPct">0%</span></button>
+          <div class="rb-links"><button type="button" class="linkbtn" data-act="side">Mục lục</button> · <button type="button" class="linkbtn" data-act="panel">Dấu trang</button></div>
+        </div>
+        <button type="button" class="ib big" data-act="next" aria-label="Trang sau">›</button>
+        <button type="button" class="ib big finish" data-act="finish" aria-pressed="false">✓ Xong</button>
+      </nav>
     </div>`;
 
   const $ = (s) => root.querySelector(s);
@@ -193,6 +205,7 @@ export function renderReader(root, cat, id, params = {}) {
       if (destroyed) return;
       total = pdf.numPages;
       $('#pgTotal').textContent = total;
+      $('#mTotal').textContent = total;
 
       sizes = [];
       for (let i = 1; i <= total; i++) {
@@ -227,6 +240,10 @@ export function renderReader(root, cat, id, params = {}) {
       onProgressChange();
       trackTimer = setInterval(trackVisiblePages, 1000);
       viewer.focus({ preventScroll: true });
+      if (isTouch() && !localStorage.getItem(PINCH_HINT_KEY)) {
+        localStorage.setItem(PINCH_HINT_KEY, '1');
+        toast('Mẹo: chụm hoặc xoè 2 ngón tay để thu nhỏ / phóng to trang.');
+      }
     } catch (e) {
       if (destroyed || e?.kind === 'aborted') return;
       console.error(e);
@@ -368,6 +385,7 @@ export function renderReader(root, cat, id, params = {}) {
     panel?.setCurrent(n);
     if (panel) progress.setCurrentPage(doc.id, n);
     if (document.activeElement !== pgInput) pgInput.value = n;
+    $('#mPg').textContent = n;
     document.dispatchEvent(new CustomEvent('reader:pagechange', { detail: { docId: doc.id, page: n, total } }));
     clearTimeout(urlTimer);
     urlTimer = setTimeout(() => {
@@ -395,6 +413,12 @@ export function renderReader(root, cat, id, params = {}) {
   // ---------- Sự kiện ----------
   function onClick(e) {
     const act = e.target.closest('[data-act]')?.dataset.act;
+    // Màn hình hẹp: chạm vào trang thì đóng cột bên / bảng tiến độ đang nổi đè
+    if (!act && e.target.closest('#viewer')) {
+      if (isNarrow() && !readerEl.classList.contains('side-closed')) toggleSide(false);
+      if (isNarrowPanel() && !readerEl.classList.contains('panel-closed')) togglePanel(false);
+      return;
+    }
     if (!act) return;
     if (act === 'prev') goTo(current - 1);
     else if (act === 'next') goTo(current + 1);
@@ -402,9 +426,10 @@ export function renderReader(root, cat, id, params = {}) {
     else if (act === 'out') zoomOut();
     else if (act === 'fit') setScale(fitScale(), 'fit');
     else if (act === 'retry') load();
-    else if (act === 'side') toggleSide();
+    else if (act === 'side') { if (isNarrowPanel()) togglePanel(false); toggleSide(); }
+    else if (act === 'goto') askPage();
     else if (act === 'fs') toggleFullscreen();
-    else if (act === 'panel') togglePanel();
+    else if (act === 'panel') { if (isNarrow()) toggleSide(false); togglePanel(); }
     else if (act === 'bm' && panel) { togglePanel(true); panel.openBookmarkForm(); }
     else if (act === 'finish' && panel) progress.setFinished(doc.id, !progress.getProgress(doc).finished);
   }
@@ -449,7 +474,7 @@ export function renderReader(root, cat, id, params = {}) {
   const isNarrow = () => window.innerWidth < 900;
   function toggleSide(open = readerEl.classList.contains('side-closed')) {
     readerEl.classList.toggle('side-closed', !open);
-    $('[data-act=side]').setAttribute('aria-expanded', String(open));
+    root.querySelectorAll('[data-act=side]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
     localStorage.setItem(SIDE_KEY, open ? '1' : '0');
     if (open) sidebar?.reveal();
   }
@@ -477,15 +502,23 @@ export function renderReader(root, cat, id, params = {}) {
   }
 
   let lastSuggest = false;
+  let warnedSave = false;
   function onProgressChange() {
     if (!panel) return;
     const p = panel.renderStats();
     $('#posBar').style.width = `${p.percent}%`;
-    const btn = $('[data-act=finish]');
-    btn.setAttribute('aria-pressed', String(p.finished));
-    btn.textContent = p.finished ? 'Đã đọc xong ✓' : '✓ Đã đọc xong';
-    btn.title = p.finished ? 'Bấm để bỏ đánh dấu đã đọc xong' : 'Đánh dấu tài liệu này đã đọc xong';
-    btn.classList.toggle('suggest', p.suggestDone);
+    $('#mPct').textContent = `${p.percent}%`;
+    root.querySelectorAll('[data-act=finish]').forEach((btn) => {
+      const short = btn.closest('.rbottom');
+      btn.setAttribute('aria-pressed', String(p.finished));
+      btn.textContent = p.finished ? (short ? 'Đã xong ✓' : 'Đã đọc xong ✓') : short ? '✓ Xong' : '✓ Đã đọc xong';
+      btn.title = p.finished ? 'Bấm để bỏ đánh dấu đã đọc xong' : 'Đánh dấu tài liệu này đã đọc xong';
+      btn.classList.toggle('suggest', p.suggestDone);
+    });
+    if (progress.saveError() && !warnedSave) {
+      warnedSave = true;
+      toast('Không lưu được tiến độ vào trình duyệt (bộ nhớ có thể đã đầy). Hãy về Thư viện và xuất file sao lưu.', 8000);
+    }
     if (p.suggestDone && !lastSuggest) toast(`Bạn đã xem ${p.percent}% số trang. Bấm “✓ Đã đọc xong” nếu đã đọc hết.`);
     lastSuggest = p.suggestDone;
   }
@@ -494,18 +527,67 @@ export function renderReader(root, cat, id, params = {}) {
   const isNarrowPanel = () => window.innerWidth < 1200;
   function togglePanel(open = readerEl.classList.contains('panel-closed')) {
     readerEl.classList.toggle('panel-closed', !open);
-    $('[data-act=panel]').setAttribute('aria-expanded', String(open));
+    root.querySelectorAll('[data-act=panel]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
     localStorage.setItem(PANEL_KEY, open ? '1' : '0');
   }
 
+  // ---------- Điện thoại ----------
+  const isTouch = () => matchMedia('(pointer: coarse)').matches;
+  function askPage() {
+    if (!pageEls.length) return;
+    const v = prompt(`Đến trang số (1–${total}):`, String(current));
+    const n = parseInt(v ?? '', 10);
+    if (Number.isFinite(n)) goTo(n);
+  }
+
+  // Chụm 2 ngón để phóng to/thu nhỏ: trong lúc chụm chỉ phóng ảnh (nhanh),
+  // thả tay ra mới vẽ lại trang ở tỉ lệ mới, giữ nguyên điểm giữa 2 ngón.
+  // Thu nhỏ về gần cỡ vừa màn hình thì tự khớp lại "vừa khổ".
+  let pinch = null;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  function onTouchStart(e) {
+    if (e.touches.length !== 2 || !pdf) return;
+    const r = viewer.getBoundingClientRect();
+    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
+    const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+    pinch = { d0: dist(e.touches), ratio: 1, mx, my, cx: viewer.scrollLeft + mx, cy: viewer.scrollTop + my };
+    pagesEl.style.transformOrigin = `${pinch.cx}px ${pinch.cy}px`;
+  }
+  function onTouchMove(e) {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    pinch.ratio = Math.min(4 / scale, Math.max(0.25 / scale, dist(e.touches) / pinch.d0));
+    pagesEl.style.transform = `scale(${pinch.ratio})`;
+  }
+  function onTouchEnd(e) {
+    if (!pinch || e.touches.length >= 2) return;
+    const { ratio, mx, my, cx, cy } = pinch;
+    pinch = null;
+    pagesEl.style.transform = '';
+    if (Math.abs(ratio - 1) < 0.03) return;
+    const old = scale;
+    const target = Math.min(4, Math.max(0.25, old * ratio));
+    // Thu nhỏ về gần cỡ "vừa khổ" (hoặc nhỏ hơn) thì khớp đúng vừa khổ — điện thoại không có nút "Vừa khổ"
+    if (target <= fitScale() * 1.08) { setScale(fitScale(), 'fit'); return; }
+    zoomMode = 'manual';
+    scale = target;
+    applyLayout();
+    const k = scale / old;
+    viewer.scrollLeft = cx * k - mx;
+    viewer.scrollTop = cy * k - my;
+  }
+
+  const onOffline = () => toast('Mất kết nối mạng. Tài liệu đang mở vẫn đọc tiếp được, tiến độ vẫn lưu trên máy.', 6000);
+  const onOnline = () => toast('Đã có mạng trở lại.');
+
   // ---------- Thông báo ngắn ----------
   let toastTimer = null;
-  function toast(text) {
+  function toast(text, ms = 4000) {
     const t = $('#toast');
     t.textContent = text;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms);
   }
 
   // ---------- Toàn màn hình ----------
@@ -527,6 +609,12 @@ export function renderReader(root, cat, id, params = {}) {
   pgInput.addEventListener('blur', () => { pgInput.value = current; });
   pgInput.addEventListener('focus', () => pgInput.select());
   viewer.addEventListener('scroll', onScroll, { passive: true });
+  viewer.addEventListener('touchstart', onTouchStart, { passive: true });
+  viewer.addEventListener('touchmove', onTouchMove, { passive: false });
+  viewer.addEventListener('touchend', onTouchEnd);
+  viewer.addEventListener('touchcancel', onTouchEnd);
+  window.addEventListener('offline', onOffline);
+  window.addEventListener('online', onOnline);
   document.addEventListener('keydown', onKey);
   document.addEventListener('fullscreenchange', onFullscreenChange);
 
@@ -557,6 +645,9 @@ export function renderReader(root, cat, id, params = {}) {
     clearTimeout(resizeTimer);
     clearTimeout(toastTimer);
     cancelAnimationFrame(scrollRaf);
+    root.removeEventListener('click', onClick);
+    window.removeEventListener('offline', onOffline);
+    window.removeEventListener('online', onOnline);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('fullscreenchange', onFullscreenChange);
     ro.disconnect();

@@ -20,19 +20,25 @@ function route(cat) {
     cleanup = renderReader(app, cat, decodeURIComponent(m[1]), { page: page > 0 ? page : undefined });
   } else {
     document.title = 'Thư viện — Đọc TCVN';
-    renderLibrary(app, cat);
+    cleanup = renderLibrary(app, cat);
   }
   window.scrollTo(0, 0);
 }
 
 async function start() {
+  app.innerHTML = '<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Đang tải danh mục tài liệu…</div>';
   try {
     const cat = await loadCatalog();
     window.addEventListener('hashchange', () => route(cat));
     route(cat);
   } catch (e) {
-    app.innerHTML = `<div class="page-msg"><h1>Lỗi tải danh mục</h1><p>${esc(e.message)}</p>
-      <p class="muted">Kiểm tra đã chạy <code>npm run catalog</code> chưa.</p></div>`;
+    console.error(e);
+    const offline = navigator.onLine === false;
+    app.innerHTML = `<div class="page-msg" role="alert"><h1>Không tải được danh mục tài liệu</h1>
+      <p>${offline ? 'Máy đang mất kết nối mạng. Kiểm tra Wi-Fi / 4G rồi bấm Thử lại.' : 'Có lỗi khi đọc danh sách tài liệu.'}</p>
+      <p class="muted">Chi tiết: ${esc(e.message)}${offline ? '' : ' — nếu đang chạy trên máy mình, kiểm tra đã chạy <code>npm run catalog</code> chưa.'}</p>
+      <button type="button" class="btn" id="retry">Thử lại</button></div>`;
+    document.getElementById('retry').addEventListener('click', start, { once: true });
   }
 }
 
