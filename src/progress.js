@@ -1,25 +1,31 @@
 // Tiến độ đọc — lưu trên trình duyệt (localStorage), không cần máy chủ.
 //
-// Dữ liệu (key `tcvn.progress.v1`):
+// Dữ liệu phiên bản 2 (key `tcvn.progress.v2`, từ V02-P1) — mỗi mục có thời điểm sửa (`at`, ISO)
+// để KHỚP được 2 bản dữ liệu (máy này ↔ Google Drive ↔ file sao lưu) mà không mất gì:
 // {
-//   version: 1,
-//   updatedAt: ISO,
+//   version: 2, updatedAt: ISO,
 //   docs: {
 //     "<id tài liệu>": {
-//       seen: [1, 2, 5],        // các trang đã xem (≥ 5 giây)
-//       current: 5,             // trang đang đọc
-//       total: 97,              // số trang thật của file (sửa theo file khi mở — F-07)
-//       lastRead: ISO,          // lần đọc cuối
-//       finished: false, finishedAt: ISO|null,
-//       bookmarks: [{ page: 12, label: "Bảng 8", createdAt: ISO }]
+//       seen: { "5": ISO, ... },          // trang đã xem (≥ 5 giây) → lúc xem
+//       resetAt: ISO|null,                // lần "Đặt lại" gần nhất: trang xem trước mốc này bị bỏ
+//       current: { page: 5, at: ISO },    // trang đang đọc (bản sửa sau cùng thắng)
+//       lastRead: ISO|null,               // lần đọc cuối (≤ resetAt thì coi như chưa đọc)
+//       total: 97|null,                   // số trang thật của file (F-07)
+//       finished: { value: true, at: ISO } | null,
+//       bookmarks: { "12": { label, createdAt, at, deleted? } },  // xoá = đánh dấu deleted (không biến mất)
+//       notes: {}                         // ghi chú / tô sáng (V02-P6), cùng kiểu với bookmarks
 //     }
 //   }
 // }
-// Đổi cấu trúc dữ liệu thì tăng VERSION và viết hàm chuyển đổi trong migrate().
+// Bản V01 (`tcvn.progress.v1`: seen là mảng, current là số…) tự được chuyển sang v2 khi mở webapp;
+// bản v1 giữ lại thêm 30 ngày để phòng.
 
-export const STORAGE_KEY = 'tcvn.progress.v1';
+export const STORAGE_KEY = 'tcvn.progress.v2';
+export const OLD_KEY = 'tcvn.progress.v1';
+const OLD_MIGRATED_KEY = 'tcvn.progress.v1.migratedAt';
+const KEEP_OLD_DAYS = 30;
 const SETTINGS_KEY = 'tcvn.settings.v1';
-export const VERSION = 1;
+export const VERSION = 2;
 export const DONE_SUGGEST = 0.95; // xem ≥ 95% số trang thì gợi ý "Đã đọc xong"
 
 export const STATUS = {
@@ -27,6 +33,14 @@ export const STATUS = {
   reading: 'Đang đọc',
   done: 'Đã xong',
 };
+
+// ---------- Đồng hồ (thay được khi kiểm thử) ----------
+let clock = () => new Date();
+/** Dùng cho kiểm thử: thay đồng hồ. */
+export function _setClock(fn) { clock = fn; }
+const now = () => clock().toISOString();
+const later = (a, b) => ((a ?? '') >= (b ?? '') ? a : b); // ISO so sánh được như chuỗi
+const isTime = (t) => typeof t === 'string' && !Number.isNaN(Date.parse(t));
 
 // ---------- Lưu / đọc ----------
 
@@ -49,28 +63,99 @@ export function _setStorage(s) { storage = s; cache = null; }
 export const storageIsPersistent = () => !storage.memory;
 
 const empty = () => ({ version: VERSION, updatedAt: null, docs: {} });
+const emptyDoc = () => ({ seen: {}, resetAt: null, current: null, lastRead: null, total: null, finished: null, bookmarks: {}, notes: {} });
 
-function migrate(data) {
-  if (!data || typeof data !== 'object' || typeof data.docs !== 'object') return empty();
-  // version 1 là bản đầu tiên — chưa có gì để chuyển đổi.
-  return { ...data, version: VERSION };
+const posInt = (n) => { const v = Number(n); return Number.isInteger(v) && v > 0 ? v : null; };
+
+/** Chuyển 1 tài liệu dạng V01 sang v2. Thời điểm không rõ thì lấy lần đọc cuối của tài liệu đó. */
+function docFromV1(r) {
+  const d = emptyDoc();
+  const t = isTime(r.lastRead) ? r.lastRead : isTime(r.finishedAt) ? r.finishedAt : '2026-01-01T00:00:00.000Z';
+  for (const p of Array.isArray(r.seen) ? r.seen : []) if (posInt(p)) d.seen[posInt(p)] = t;
+  if (posInt(r.current)) d.current = { page: posInt(r.current), at: t };
+  d.lastRead = isTime(r.lastRead) ? r.lastRead : null;
+  d.total = posInt(r.total);
+  if (r.finished) d.finished = { value: true, at: isTime(r.finishedAt) ? r.finishedAt : t };
+  for (const b of Array.isArray(r.bookmarks) ? r.bookmarks : []) {
+    const p = posInt(b?.page);
+    if (!p) continue;
+    const c = isTime(b.createdAt) ? b.createdAt : t;
+    d.bookmarks[p] = { label: String(b.label ?? ''), createdAt: c, at: c };
+  }
+  return d;
+}
+
+/** Kiểm tra + làm sạch 1 tài liệu dạng v2 (dữ liệu từ file / Drive có thể hỏng). */
+function cleanDoc(r) {
+  const d = emptyDoc();
+  if (!r || typeof r !== 'object') return d;
+  for (const [p, t] of Object.entries(r.seen ?? {})) if (posInt(p) && isTime(t)) d.seen[posInt(p)] = t;
+  d.resetAt = isTime(r.resetAt) ? r.resetAt : null;
+  if (posInt(r.current?.page) && isTime(r.current?.at)) d.current = { page: posInt(r.current.page), at: r.current.at };
+  d.lastRead = isTime(r.lastRead) ? r.lastRead : null;
+  d.total = posInt(r.total);
+  if (isTime(r.finished?.at)) d.finished = { value: Boolean(r.finished.value), at: r.finished.at };
+  for (const key of ['bookmarks', 'notes']) {
+    for (const [k, v] of Object.entries(r[key] ?? {})) {
+      if (!v || typeof v !== 'object' || !isTime(v.at)) continue;
+      if (key === 'bookmarks' && !posInt(k)) continue;
+      d[key][k] = { ...v, ...(key === 'bookmarks' ? { label: String(v.label ?? '') } : {}), deleted: v.deleted ? true : undefined };
+      if (!d[key][k].deleted) delete d[key][k].deleted;
+    }
+  }
+  return d;
+}
+
+/** Dữ liệu bất kỳ phiên bản (1 hoặc 2) → v2 sạch. */
+export function normalize(data) {
+  if (!data || typeof data !== 'object' || !data.docs || typeof data.docs !== 'object') return empty();
+  const v1 = Number(data.version ?? 1) < 2;
+  const out = { version: VERSION, updatedAt: isTime(data.updatedAt) ? data.updatedAt : null, docs: {} };
+  for (const [id, r] of Object.entries(data.docs)) {
+    if (!r || typeof r !== 'object') continue;
+    out.docs[id] = v1 ? docFromV1(r) : cleanDoc(r);
+  }
+  return out;
 }
 
 let cache = null;
 function load() {
   if (cache) return cache;
   try {
-    cache = migrate(JSON.parse(storage.getItem(STORAGE_KEY) || 'null'));
+    const raw = storage.getItem(STORAGE_KEY);
+    if (raw) cache = normalize(JSON.parse(raw));
+    else {
+      // Lần đầu mở bản V02: chuyển dữ liệu V01 sang (giữ bản V01 thêm 30 ngày).
+      const old = storage.getItem(OLD_KEY);
+      cache = old ? normalize(JSON.parse(old)) : empty();
+      if (old) {
+        try {
+          storage.setItem(STORAGE_KEY, JSON.stringify(cache));
+          storage.setItem(OLD_MIGRATED_KEY, now());
+        } catch { /* hết chỗ: vẫn dùng bản trong bộ nhớ */ }
+      }
+    }
   } catch {
     cache = empty();
   }
+  cleanupOld();
   return cache;
+}
+
+function cleanupOld() {
+  try {
+    const at = storage.getItem(OLD_MIGRATED_KEY);
+    if (at && clock() - Date.parse(at) > KEEP_OLD_DAYS * 86_400_000) {
+      storage.removeItem(OLD_KEY);
+      storage.removeItem(OLD_MIGRATED_KEY);
+    }
+  } catch { /* bỏ qua */ }
 }
 
 let lastSaveError = null;
 function save() {
   const data = load();
-  data.updatedAt = new Date().toISOString();
+  data.updatedAt = now();
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(data));
     lastSaveError = null;
@@ -95,11 +180,97 @@ globalThis.addEventListener?.('storage', (e) => {
 
 function rec(id, create = false) {
   const docs = load().docs;
-  if (!docs[id] && create) docs[id] = { seen: [], current: 1, total: null, lastRead: null, finished: false, finishedAt: null, bookmarks: [] };
+  if (!docs[id] && create) docs[id] = emptyDoc();
   return docs[id] ?? null;
 }
 
-const now = () => new Date().toISOString();
+// ---------- Khớp dữ liệu (V-03) ----------
+
+/** Các trang đã xem còn hiệu lực (sau lần Đặt lại gần nhất). */
+const liveSeen = (r) => Object.entries(r.seen).filter(([, t]) => !r.resetAt || t > r.resetAt).map(([p]) => Number(p));
+
+function mergeMap(a, b) {
+  const out = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[k], y = b[k];
+    out[k] = !x ? { ...y } : !y ? { ...x } : (y.at > x.at ? { ...y } : { ...x });
+  }
+  return out;
+}
+
+function mergeDoc(a, b) {
+  const resetAt = later(a.resetAt, b.resetAt);
+  const seen = {};
+  for (const src of [a.seen, b.seen]) {
+    for (const [p, t] of Object.entries(src)) {
+      if (resetAt && t <= resetAt) continue;
+      if (!seen[p] || t < seen[p]) seen[p] = t; // giữ lần xem đầu tiên
+    }
+  }
+  const pick = (x, y) => (!x ? y : !y ? x : y.at > x.at ? y : x);
+  return {
+    seen,
+    resetAt,
+    current: pick(a.current, b.current),
+    lastRead: later(a.lastRead, b.lastRead),
+    total: a.total || b.total || null,
+    finished: pick(a.finished, b.finished),
+    bookmarks: mergeMap(a.bookmarks, b.bookmarks),
+    notes: mergeMap(a.notes, b.notes),
+  };
+}
+
+/**
+ * Khớp 2 bộ dữ liệu v2 (không sửa đầu vào). Nguyên tắc:
+ * trang đã xem: cộng dồn (trừ trang xem trước lần Đặt lại mới nhất) · trang đang đọc, Đã xong,
+ * từng dấu trang / ghi chú: bản sửa sau cùng thắng (xoá cũng là một lần sửa) · lần đọc cuối: mới nhất.
+ */
+export function mergeData(a, b) {
+  const A = normalize(a), B = normalize(b);
+  const out = { version: VERSION, updatedAt: later(A.updatedAt, B.updatedAt), docs: {} };
+  for (const id of new Set([...Object.keys(A.docs), ...Object.keys(B.docs)])) {
+    const x = A.docs[id], y = B.docs[id];
+    out.docs[id] = !x ? y : !y ? x : mergeDoc(x, y);
+  }
+  return out;
+}
+
+/**
+ * Bản sao lưu dùng để KHÔI PHỤC: những gì có trong file được đóng dấu thời điểm "bây giờ",
+ * để thắng lần "Đặt lại" / "Xoá dấu trang" làm trên máy sau khi xuất file
+ * (nếu không, nhập file sau khi Đặt lại sẽ chẳng khôi phục được gì).
+ * Trang đang đọc chỉ lấy theo file nếu trên máy chưa đọc thêm gì kể từ lần Đặt lại.
+ */
+function asRestore(incoming, mine) {
+  const t = now();
+  const out = { version: VERSION, updatedAt: t, docs: {} };
+  for (const [id, r] of Object.entries(incoming.docs)) {
+    const m = mine.docs[id];
+    const d = { ...r, seen: {}, resetAt: null, bookmarks: {}, notes: {} };
+    // Trên máy đã Đặt lại sau lần đọc trong file → coi như vừa đọc, để hiện lại ở "Tiếp tục đọc"
+    if (r.lastRead && m?.resetAt && r.lastRead <= m.resetAt) d.lastRead = t;
+    for (const p of liveSeen(r)) d.seen[p] = t;
+    const untouched = !m || !m.current || (m.resetAt && m.current.at <= m.resetAt);
+    if (r.current && untouched) d.current = { ...r.current, at: t };
+    if (r.finished?.value && !(m?.finished?.value)) d.finished = { value: true, at: t };
+    for (const key of ['bookmarks', 'notes']) {
+      for (const [k, v] of Object.entries(r[key])) {
+        if (v.deleted) continue;
+        d[key][k] = m?.[key][k] && !m[key][k].deleted && m[key][k].at > v.at ? v : { ...v, at: t };
+      }
+    }
+    out.docs[id] = d;
+  }
+  return out;
+}
+
+/** Thay toàn bộ dữ liệu trên máy bằng `data` (đã khớp) — dùng cho đồng bộ (V02-P2). */
+export function _replaceAll(data) {
+  cache = normalize(data);
+  save();
+}
+/** Bản dữ liệu hiện tại (v2) — dùng cho đồng bộ. */
+export const snapshot = () => JSON.parse(JSON.stringify(load()));
 
 // ---------- Đọc tiến độ ----------
 
@@ -109,36 +280,42 @@ const totalOf = (doc, r) => r?.total || doc.soTrang || 1;
  * Tiến độ của một tài liệu (dùng cho Thư viện và Trình đọc).
  * @returns {{currentPage:number, seenCount:number, total:number, percent:number,
  *   status:'unread'|'reading'|'done', lastRead:string|null, finished:boolean,
- *   suggestDone:boolean, bookmarks:{page:number,label:string}[]}}
+ *   suggestDone:boolean, bookmarks:{page:number,label:string,createdAt:string}[]}}
  */
 export function getProgress(doc) {
   const r = rec(doc.id);
   const total = totalOf(doc, r);
   if (!r) return { currentPage: 1, seenCount: 0, total, percent: 0, status: 'unread', lastRead: null, finished: false, suggestDone: false, bookmarks: [] };
-  const seenCount = r.seen.filter((p) => p >= 1 && p <= total).length;
+  const seenCount = liveSeen(r).filter((p) => p >= 1 && p <= total).length;
   const ratio = seenCount / total;
+  const finished = Boolean(r.finished?.value);
   // Đã xem ít nhất 1 trang thì hiện tối thiểu 1% (tài liệu dài: 1/193 trang không hiện "0%" khi đang đọc)
-  const percent = r.finished ? 100 : seenCount === 0 ? 0 : Math.min(100, Math.max(1, Math.floor(ratio * 100)));
-  const currentPage = Math.min(Math.max(1, r.current || 1), total);
+  const percent = finished ? 100 : seenCount === 0 ? 0 : Math.min(100, Math.max(1, Math.floor(ratio * 100)));
+  const currentPage = Math.min(Math.max(1, r.current?.page || 1), total);
   // "Đang đọc" khi đã xem ≥ 1 trang đủ 5 giây HOẶC đã lật qua trang 1 (lật nhanh vẫn tính là đang đọc;
   // % thì chỉ đếm trang xem đủ 5 giây). Chỉ mở rồi đóng ở trang 1 thì vẫn là "Chưa đọc".
-  const status = r.finished ? 'done' : seenCount > 0 || currentPage > 1 ? 'reading' : 'unread';
+  const status = finished ? 'done' : seenCount > 0 || currentPage > 1 ? 'reading' : 'unread';
+  const lastRead = r.lastRead && (!r.resetAt || r.lastRead > r.resetAt) ? r.lastRead : null;
   return {
     currentPage,
     seenCount,
     total,
     percent,
     status,
-    lastRead: r.lastRead,
-    finished: r.finished,
-    suggestDone: !r.finished && ratio >= DONE_SUGGEST,
-    bookmarks: [...r.bookmarks].sort((a, b) => a.page - b.page),
+    lastRead,
+    finished,
+    suggestDone: !finished && ratio >= DONE_SUGGEST,
+    bookmarks: Object.entries(r.bookmarks)
+      .filter(([, b]) => !b.deleted)
+      .map(([p, b]) => ({ page: Number(p), label: b.label, createdAt: b.createdAt }))
+      .sort((a, b) => a.page - b.page),
   };
 }
 
 /** Các trang đã xem (Set) — cho bản đồ trang. */
 export function seenPages(docId) {
-  return new Set(rec(docId)?.seen ?? []);
+  const r = rec(docId);
+  return new Set(r ? liveSeen(r) : []);
 }
 
 /** Tài liệu đang đọc dở, mới nhất trước. */
@@ -162,21 +339,22 @@ export function summary(docs) {
 /** Ghi trang đang đọc (mỗi khi đổi trang). */
 export function setCurrentPage(docId, page) {
   const r = rec(docId, true);
-  if (r.current === page && r.lastRead && Date.now() - Date.parse(r.lastRead) < 60_000) return;
-  r.current = page;
-  r.lastRead = now();
+  if (r.current?.page === page && r.lastRead && clock() - Date.parse(r.lastRead) < 60_000) return;
+  const t = now();
+  r.current = { page, at: t };
+  r.lastRead = t;
   save();
 }
 
 /** Đánh dấu một trang đã xem. Trả về true nếu là trang mới. */
 export function markSeen(docId, page) {
   const r = rec(docId, true);
-  r.lastRead = now();
-  if (r.seen.includes(page)) { save(); return false; }
-  r.seen.push(page);
-  r.seen.sort((a, b) => a - b);
+  const t = now();
+  r.lastRead = t;
+  const fresh = !r.seen[page] || (r.resetAt && r.seen[page] <= r.resetAt);
+  if (fresh) r.seen[page] = t;
   save();
-  return true;
+  return Boolean(fresh);
 }
 
 /** Số trang thật của file (F-07): nếu danh mục ghi lệch thì dùng số của file. */
@@ -184,39 +362,44 @@ export function setActualPages(docId, total) {
   const r = rec(docId, true);
   if (r.total === total) return;
   r.total = total;
-  r.seen = r.seen.filter((p) => p <= total);
-  if (r.current > total) r.current = total;
+  for (const p of Object.keys(r.seen)) if (Number(p) > total) delete r.seen[p];
+  if (r.current && r.current.page > total) r.current = { page: total, at: now() };
   save();
 }
 
 export function setFinished(docId, finished) {
   const r = rec(docId, true);
-  r.finished = finished;
-  r.finishedAt = finished ? now() : null;
-  r.lastRead = now();
+  const t = now();
+  r.finished = { value: Boolean(finished), at: t };
+  r.lastRead = t;
   save();
 }
 
-/** Đặt lại tiến độ (giữ dấu trang). */
+/** Đặt lại tiến độ (giữ dấu trang và ghi chú). */
 export function resetDoc(docId) {
   const r = rec(docId);
   if (!r) return;
-  Object.assign(r, { seen: [], current: 1, lastRead: null, finished: false, finishedAt: null });
+  const t = now();
+  r.resetAt = t;
+  r.seen = {};
+  r.current = { page: 1, at: t };
+  r.lastRead = t;
+  r.finished = { value: false, at: t };
   save();
 }
 
 export function addBookmark(docId, page, label) {
   const r = rec(docId, true);
-  const existing = r.bookmarks.find((b) => b.page === page);
-  if (existing) existing.label = label;
-  else r.bookmarks.push({ page, label, createdAt: now() });
+  const t = now();
+  const old = r.bookmarks[page];
+  r.bookmarks[page] = { label, createdAt: old && !old.deleted ? old.createdAt : t, at: t };
   save();
 }
 
 export function removeBookmark(docId, page) {
   const r = rec(docId);
-  if (!r) return;
-  r.bookmarks = r.bookmarks.filter((b) => b.page !== page);
+  if (!r?.bookmarks[page] || r.bookmarks[page].deleted) return;
+  r.bookmarks[page] = { ...r.bookmarks[page], deleted: true, at: now() };
   save();
 }
 
@@ -235,55 +418,29 @@ export function setSetting(key, value) {
   try { storage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* bỏ qua */ }
 }
 
-// ---------- Sao lưu (F-34) ----------
+// ---------- Sao lưu (F-34, V-04) ----------
 
-/** Nội dung file sao lưu (.json). */
+/** Nội dung file sao lưu (.json), định dạng v2. */
 export function exportBackup() {
   return JSON.stringify({ app: 'doc-tcvn', kind: 'progress-backup', exportedAt: now(), ...load() }, null, 2);
 }
 
-function validRecord(r) {
-  return r && typeof r === 'object' && Array.isArray(r.seen ?? []);
-}
-
 /**
- * Nhập file sao lưu: GỘP với tiến độ đang có (không mất gì).
- * Trang đã xem: hợp lại · trang đang đọc & lần đọc cuối: lấy bản mới hơn ·
- * đã xong: một trong hai là xong thì xong · dấu trang: hợp lại.
+ * Nhập file sao lưu (của V01 hoặc V02): GỘP với tiến độ đang có (không mất gì) và khôi phục
+ * những gì trong file — kể cả khi trên máy đã bấm "Đặt lại" hay xoá dấu trang sau khi xuất file.
  * @returns {{docs:number}} số tài liệu trong file
  * @throws {Error} nếu file không đúng định dạng
  */
 export function importBackup(text) {
   let data;
   try { data = JSON.parse(text); } catch { throw new Error('File không phải JSON hợp lệ.'); }
-  if (!data || typeof data.docs !== 'object' || (data.app && data.app !== 'doc-tcvn'))
+  if (!data || typeof data.docs !== 'object' || data.docs === null || (data.app && data.app !== 'doc-tcvn'))
     throw new Error('File này không phải file sao lưu tiến độ của Đọc TCVN.');
   if (Number(data.version) > VERSION)
     throw new Error('File sao lưu được tạo bởi phiên bản webapp mới hơn. Hãy cập nhật webapp rồi nhập lại.');
-  const incoming = migrate(data).docs;
-  const mine = load().docs;
-  let count = 0;
-  for (const [id, r] of Object.entries(incoming)) {
-    if (!validRecord(r)) continue;
-    count++;
-    const m = mine[id];
-    const clean = {
-      seen: [...new Set((r.seen ?? []).map(Number).filter((p) => Number.isInteger(p) && p > 0))].sort((a, b) => a - b),
-      current: Number(r.current) || 1,
-      total: Number(r.total) || null,
-      lastRead: r.lastRead ?? null,
-      finished: Boolean(r.finished),
-      finishedAt: r.finishedAt ?? null,
-      bookmarks: Array.isArray(r.bookmarks) ? r.bookmarks.filter((b) => Number.isInteger(Number(b?.page))).map((b) => ({ page: Number(b.page), label: String(b.label ?? ''), createdAt: b.createdAt ?? now() })) : [],
-    };
-    if (!m) { mine[id] = clean; continue; }
-    const newer = (clean.lastRead ?? '') > (m.lastRead ?? '');
-    m.seen = [...new Set([...m.seen, ...clean.seen])].sort((a, b) => a - b);
-    if (newer) { m.current = clean.current; m.lastRead = clean.lastRead; }
-    m.total = m.total || clean.total;
-    if (clean.finished && !m.finished) { m.finished = true; m.finishedAt = clean.finishedAt; }
-    for (const b of clean.bookmarks) if (!m.bookmarks.some((x) => x.page === b.page)) m.bookmarks.push(b);
-  }
+  const incoming = normalize(data);
+  const mine = load();
+  cache = mergeData(mine, asRestore(incoming, mine));
   save();
-  return { docs: count };
+  return { docs: Object.keys(incoming.docs).length };
 }
