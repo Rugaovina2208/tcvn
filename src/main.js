@@ -1,30 +1,36 @@
-// Trang thử P1: xác nhận Vite chạy và đọc được public/data/documents.json.
-// Giao diện thật của Thư viện làm ở P2.
+// Điểm khởi động: tải danh mục rồi điều hướng theo địa chỉ sau dấu #.
+//   #/             -> Thư viện
+//   #/doc/<id>     -> Trình đọc
+
+import { loadCatalog } from './catalog.js';
+import { renderLibrary } from './views/library.js';
+import { renderReader } from './views/reader.js';
+import { esc } from './util.js';
+
 const app = document.getElementById('app');
-const hasKey = Boolean(import.meta.env.VITE_GDRIVE_API_KEY); // chỉ kiểm có/không, không hiện key
+
+function route(cat) {
+  const hash = location.hash.replace(/^#/, '') || '/';
+  const m = hash.match(/^\/doc\/([^/?]+)/);
+  if (m) {
+    document.title = 'Đọc TCVN';
+    renderReader(app, cat, decodeURIComponent(m[1]));
+  } else {
+    document.title = 'Thư viện — Đọc TCVN';
+    renderLibrary(app, cat);
+  }
+  window.scrollTo(0, 0);
+}
 
 async function start() {
-try {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/documents.json`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  const docs = data.taiLieu;
-  const pages = docs.reduce((s, d) => s + (d.soTrang ?? 0), 0);
-  const missing = docs.filter((d) => !d.driveId || !d.soTrang || !d.nhom || d.nam == null);
-  app.innerHTML = `
-    <h1>Đọc TCVN — trang thử P1</h1>
-    <p class="ok">✔ Vite đang chạy ở cổng ${location.port || '(mặc định)'}.</p>
-    <p class="${hasKey ? 'ok' : 'bad'}">${hasKey ? '✔ Đã nạp API key từ .env.local' : '✘ Chưa nạp được VITE_GDRIVE_API_KEY'}</p>
-    <p>${docs.length} tài liệu · ${pages} trang · ${data.nhom.length} nhóm ·
-      <span class="${missing.length ? 'bad' : 'ok'}">${missing.length} tài liệu thiếu thông tin</span></p>
-    <table>
-      <tr><th>STT</th><th>Số hiệu</th><th>Năm</th><th>Tên</th><th>Nhóm</th><th>Trang</th><th>Drive</th></tr>
-      ${docs.map((d) => `<tr><td>${d.stt}</td><td>${d.soHieu}</td><td>${d.nam ?? '—'}</td><td>${d.ten}</td>
-        <td>${d.nhomTen}</td><td>${d.soTrang}</td><td>${d.driveId ? '✔' : '✘'}</td></tr>`).join('')}
-    </table>`;
-} catch (e) {
-  app.innerHTML = `<p class="bad">✘ Không tải được danh mục: ${e.message}. Chạy <code>npm run catalog</code> trước.</p>`;
-}
+  try {
+    const cat = await loadCatalog();
+    window.addEventListener('hashchange', () => route(cat));
+    route(cat);
+  } catch (e) {
+    app.innerHTML = `<div class="page-msg"><h1>Lỗi tải danh mục</h1><p>${esc(e.message)}</p>
+      <p class="muted">Kiểm tra đã chạy <code>npm run catalog</code> chưa.</p></div>`;
+  }
 }
 
 start();
