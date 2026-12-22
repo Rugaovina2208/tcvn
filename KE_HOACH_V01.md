@@ -186,10 +186,10 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 > **Thêm tài liệu mới (F-06):** chép PDF vào `D:\TCVN` và thư mục Drive (đặt tên đúng quy ước `041. TCVN xxxx-yyyy - TÊN.pdf`, mở link "Bất kỳ ai có đường liên kết") → thêm dòng tên file + Drive ID vào `data/drive-ids.json` → thêm STT vào nhóm trong `data/groups.json` → chạy `npm run catalog`. Báo cáo cuối lệnh phải ghi "Lỗi: không có".
 
 **P2 — Thư viện**
-- ☐ Khung trang: thanh trên, cột lọc (chưa hoạt động), vùng chính.
-- ☐ Bảng 40 tài liệu từ `documents.json`.
-- ☐ Dải "Tiếp tục đọc" + tổng quan (dữ liệu giả, nối thật ở P5).
-- ☐ Bấm dòng → chuyển sang `#/doc/<id>`.
+- ☑ Khung trang: thanh trên, cột lọc (chưa hoạt động), vùng chính. Mã: `src/views/library.js`, `src/style.css`.
+- ☑ Bảng 40 tài liệu từ `documents.json` (STT, số hiệu, tên, lĩnh vực, năm, trang, % tiến độ, trạng thái).
+- ☑ Dải "Tiếp tục đọc" + tổng quan: dữ liệu giả trong `src/progress.js` (có dải báo "minh hoạ"); P5 thay phần bên trong, giữ nguyên các hàm.
+- ☑ Bấm dòng → chuyển sang `#/doc/<id>` (id dạng `tcvn-5574-2018`); trang tạm `src/views/reader.js` chờ P4a.
 - ☑ Commit.
 
 **P3 — Tìm & lọc**
@@ -198,18 +198,18 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☐ Lọc trạng thái, loại, nhóm, năm; đếm số lượng; chip; Xoá lọc.
 - ☐ Sắp xếp; giữ trạng thái trên URL.
 - ☐ Kiểm tra với 10 câu tìm mẫu (Claude viết sẵn).
-- ☑ Commit.
+- ☐ Commit.
 
 **P4a — Trình đọc (lõi)**
 - ☐ Tải PDF từ Drive API có thanh %; báo lỗi rõ ràng.
 - ☐ Cuộn liên tục, chỉ vẽ trang gần màn hình.
 - ☐ Trang trước/sau, nhập số trang, phím tắt, zoom.
 - ☐ Thử với file nhỏ (TCVN 3116 – 8 trang) và file lớn (TCVN 5573 – 35 MB).
-- ☑ Commit.
+- ☐ Commit.
 
 **P4b — Trình đọc (phụ)**
 - ☐ Mục lục / ảnh thu nhỏ; toàn màn hình; nút mở trên Drive.
-- ☑ Commit.
+- ☐ Commit.
 
 **P5 — Tiến độ**
 - ☐ Module `progress.js`: đọc/ghi localStorage, có số phiên bản dữ liệu.
@@ -218,17 +218,17 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☐ Bản đồ trang, dấu trang (mức B).
 - ☐ Nối dữ liệu thật vào bảng thư viện, dải Tiếp tục, tổng quan, bộ lọc trạng thái.
 - ☐ Xuất/Nhập sao lưu .json.
-- ☑ Commit.
+- ☐ Commit.
 
 **P6 — Điện thoại + hoàn thiện**
 - ☐ Bố cục điện thoại cho 2 màn hình (theo wireframe bảng 3).
 - ☐ Trạng thái tải / rỗng / lỗi; thông báo lưu tạm.
-- ☑ Commit.
+- ☐ Commit.
 
 **P7 — Kiểm thử**
 - ☐ Bạn dùng thử trên máy tính + điện thoại theo kịch bản 6 bước.
 - ☐ Ghi lỗi vào mục 5 dưới đây; Claude sửa.
-- ☑ Commit.
+- ☐ Commit.
 
 **P8 — Triển khai**
 - ☐ Đẩy lên GitHub, bật GitHub Pages (hoặc Netlify).
@@ -270,3 +270,4 @@ Giả định: làm 1 phần mỗi ngày làm việc, mỗi ngày 1 phiên Claud
 | Ngày | Phần | Mô tả | Trạng thái |
 |---|---|---|---|
 | 22/12/2026 | P1 | Tên file VBHN 03-BXD không có năm → thêm `data/overrides.json` (ngày ban hành 20/01/2026, người dùng xác nhận) | Xong |
+| 22/12/2026 | P2 | Sửa checklist: lệnh tick "Commit" ở P1 đã tick nhầm mục Commit của P3–P7 → đã bỏ tick lại | Xong |
