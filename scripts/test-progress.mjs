@@ -19,8 +19,12 @@ const check = (name, cond, extra = '') => {
 let p = P.getProgress(doc);
 check('chưa có dữ liệu → Chưa đọc, 0%', p.status === 'unread' && p.percent === 0);
 
+P.setCurrentPage(doc.id, 1);
+check('chỉ mở tài liệu ở trang 1 (chưa xem trang nào) → vẫn Chưa đọc', P.getProgress(doc).status === 'unread');
+
 P.setCurrentPage(doc.id, 3);
-check('chỉ mở tài liệu (chưa xem trang nào) → vẫn Chưa đọc', P.getProgress(doc).status === 'unread');
+p = P.getProgress(doc);
+check('lật nhanh tới trang 3 (chưa xem đủ 5 giây trang nào) → Đang đọc, 0%', p.status === 'reading' && p.percent === 0, JSON.stringify(p));
 
 P.markSeen(doc.id, 1); P.markSeen(doc.id, 2); P.markSeen(doc.id, 2);
 p = P.getProgress(doc);

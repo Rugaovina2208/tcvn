@@ -119,10 +119,12 @@ export function getProgress(doc) {
   const ratio = seenCount / total;
   // Đã xem ít nhất 1 trang thì hiện tối thiểu 1% (tài liệu dài: 1/193 trang không hiện "0%" khi đang đọc)
   const percent = r.finished ? 100 : seenCount === 0 ? 0 : Math.min(100, Math.max(1, Math.floor(ratio * 100)));
-  // Chỉ mở rồi đóng ngay (chưa xem trang nào đủ 5 giây) thì vẫn là "Chưa đọc".
-  const status = r.finished ? 'done' : seenCount > 0 ? 'reading' : 'unread';
+  const currentPage = Math.min(Math.max(1, r.current || 1), total);
+  // "Đang đọc" khi đã xem ≥ 1 trang đủ 5 giây HOẶC đã lật qua trang 1 (lật nhanh vẫn tính là đang đọc;
+  // % thì chỉ đếm trang xem đủ 5 giây). Chỉ mở rồi đóng ở trang 1 thì vẫn là "Chưa đọc".
+  const status = r.finished ? 'done' : seenCount > 0 || currentPage > 1 ? 'reading' : 'unread';
   return {
-    currentPage: Math.min(Math.max(1, r.current || 1), total),
+    currentPage,
     seenCount,
     total,
     percent,
