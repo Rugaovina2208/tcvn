@@ -1,0 +1,84 @@
+# Đọc TCVN — V01
+
+Webapp đọc 40 tiêu chuẩn, quy chuẩn xây dựng (TCVN, QCVN, Nghị định, VBHN) ngay trên trình duyệt:
+tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang, đánh dấu trang, đọc tiếp chỗ đang dở.
+
+- **Địa chỉ web:** https://rugaovina2208.github.io/tcvn/
+- File PDF nằm trên Google Drive của chủ dự án; webapp tải về bằng Google Drive API và hiển thị bằng PDF.js.
+- Tiến độ đọc lưu **trên trình duyệt** (không có máy chủ, không cần đăng nhập).
+
+---
+
+## 1. Cách dùng
+
+**Thư viện (trang đầu)**
+- Gõ vào ô tìm: số hiệu (`4453`, `5574:2018`), tên (gõ có dấu hoặc không dấu đều được: `coc khoan nhoi`), năm.
+- Lọc theo Lĩnh vực, Loại văn bản, Năm, Trạng thái đọc (Chưa đọc / Đang đọc / Đã xong). Điện thoại: bấm các chip dưới ô tìm.
+- Có thể gửi link đang lọc cho người khác — họ mở ra sẽ thấy đúng bộ lọc đó.
+- Ô **Tiếp tục đọc** hiện 3 tài liệu đọc gần nhất; bấm **Tiếp tục** để mở đúng trang đang dở.
+
+**Trình đọc**
+- Lật trang: nút ‹ ›, phím ← → (máy tính), hoặc cuộn. Gõ số trang để nhảy tới (điện thoại: chạm vào "1 / 39").
+- Phóng to / thu nhỏ: nút − + (máy tính) hoặc chụm / xoè 2 ngón (điện thoại).
+- **Mục lục / ảnh thu nhỏ:** nút bên trái (điện thoại: chữ "Mục lục").
+- **Toàn màn hình:** nút ⛶ hoặc phím **F** (máy tính).
+- **Mở trên Drive:** mở file gốc trên Google Drive (khi cần tải về hoặc in).
+
+**Tiến độ đọc được tính thế nào**
+- Một trang được tính là **đã xem** khi nằm trên màn hình liên tục **5 giây** (lật nhanh qua thì không tính).
+- **%** = số trang đã xem / tổng số trang.
+- Trạng thái: **Chưa đọc** → **Đang đọc** (đã xem ≥ 1 trang, hoặc đã lật qua trang 1) → **Đã xong**
+  (xem ≥ 95% thì webapp gợi ý; bấm **✓ Đã đọc xong** để xác nhận, bấm lại để bỏ).
+- **Dấu trang:** bấm 🔖, đặt nhãn (vd "Bảng 8"), Lưu. Bấm vào dấu trang để nhảy về.
+- **Đặt lại** (trong bảng Tiến độ): xoá tiến độ của 1 tài liệu, vẫn giữ dấu trang.
+
+## 2. Sao lưu tiến độ (quan trọng)
+
+Tiến độ chỉ lưu trên **trình duyệt đang dùng**, nên:
+- xoá dữ liệu trình duyệt, dùng tab ẩn danh, hay đổi máy thì **mất tiến độ**;
+- máy tính và điện thoại **không tự đồng bộ** với nhau.
+
+Cách giữ tiến độ:
+1. Ở Thư viện, kéo xuống cuối trang → **Xuất file sao lưu** → tải về file `tien-do-doc-tcvn-<ngày>.json`.
+   Webapp nhắc sao lưu sau mỗi 14 ngày (dải vàng đầu trang).
+2. Muốn khôi phục, hoặc chuyển tiến độ sang máy khác: mở webapp trên máy đó → **Nhập file sao lưu** → chọn file `.json`.
+   Dữ liệu được **gộp**: trang đã xem ở cả hai nơi đều giữ lại, không ghi đè mất.
+
+## 3. Thêm tài liệu mới
+
+Làm trên máy tính có thư mục dự án (cần Node.js):
+1. Chép file PDF vào `D:\TCVN` **và** thư mục Google Drive. Đặt tên theo quy ước:
+   `041. TCVN xxxx-yyyy - TÊN TÀI LIỆU.pdf` (số thứ tự 3 chữ số ở đầu).
+2. Trên Drive, chia sẻ file: **Bất kỳ ai có đường liên kết – Người xem**.
+3. Thêm 1 dòng *tên file → Drive ID* vào `data/drive-ids.json`
+   (Drive ID là đoạn giữa `/d/` và `/view` trong link chia sẻ).
+4. Thêm số thứ tự vào đúng nhóm trong `data/groups.json`.
+5. Chạy lệnh dưới đây; báo cáo cuối lệnh phải ghi **"Lỗi: không có"**:
+   ```powershell
+   npm run catalog
+   ```
+6. Thử ở máy (`npm run dev`, mở http://localhost:5173), rồi commit và đẩy lên GitHub — web tự cập nhật sau 1–2 phút:
+   ```powershell
+   git add -A
+   git commit -m "Thêm tài liệu TCVN xxxx"
+   git push
+   ```
+
+## 4. Dành cho người phát triển
+
+| Lệnh | Việc |
+|---|---|
+| `npm install` | Cài thư viện (lần đầu) |
+| `npm run dev` | Chạy ở máy: http://localhost:5173 |
+| `npm run dev:lan` | Chạy để mở trên điện thoại cùng Wi-Fi (phải thêm địa chỉ IP vào giới hạn API key) |
+| `npm test` | Kiểm thử tìm kiếm + tiến độ |
+| `npm run build` | Đóng gói ra thư mục `dist/` |
+| `npm run catalog` | Sinh lại `public/data/documents.json` từ `D:\TCVN` |
+
+- **API key:** đặt trong `.env.local` (không đưa lên GitHub): `VITE_GDRIVE_API_KEY=...`.
+  Trên GitHub, key nằm ở *Settings → Secrets and variables → Actions → `VITE_GDRIVE_API_KEY`*.
+- Key được giới hạn trong Google Cloud Console: chỉ dùng cho **Google Drive API**, chỉ chạy từ
+  `http://localhost:5173/*`, `http://127.0.0.1:5173/*` và địa chỉ web ở trên.
+- Triển khai: GitHub Actions (`.github/workflows/deploy.yml`) tự build và đưa lên GitHub Pages mỗi lần `git push` lên nhánh `master`.
+- Mã nguồn: `src/` (Vite + JavaScript thuần), PDF.js bản *legacy* (chạy được cả trên iPhone / trình duyệt trong Zalo).
+- Kế hoạch và nhật ký lỗi: `KE_HOACH_V01.md`; phiếu thử: `KIEM_THU_V01.md`.
