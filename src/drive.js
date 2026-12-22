@@ -39,6 +39,15 @@ async function errorFromResponse(res) {
   return new DriveError('other', 'Google Drive trả về lỗi khi tải file.', detail);
 }
 
+async function metadataReachable(id, signal) {
+  try {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?fields=id&key=${encodeURIComponent(API_KEY)}`, { signal });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Tải toàn bộ nội dung file.
  * @param {string} id  Drive file ID
@@ -55,6 +64,11 @@ export async function downloadFile(id, { expectedSize = 0, signal, onProgress } 
     res = await fetch(url, { signal });
   } catch (e) {
     if (e.name === 'AbortError') throw new DriveError('aborted', 'Đã huỷ tải.');
+    // Google tạm chặn mạng này ("máy tính hoặc mạng của bạn có thể đang gửi truy vấn tự động"): trả trang lỗi
+    // không kèm CORS → trình duyệt chỉ báo "Failed to fetch", giống mất mạng. Phân biệt bằng cách hỏi thông tin
+    // file (không tải nội dung): hỏi được nghĩa là mạng vẫn tốt, chỉ lượt tải file đang bị chặn.
+    if (navigator.onLine !== false && (await metadataReachable(id, signal)))
+      throw new DriveError('quota', 'Google đang tạm chặn tải file từ mạng này (thường do tải nhiều lần trong thời gian ngắn). Thường tự hết sau vài giờ. Trong lúc chờ: dùng mạng khác (vd 4G) hoặc bấm “Mở trên Google Drive”.', e.message);
     throw new DriveError('offline', 'Không kết nối được tới Google Drive. Kiểm tra mạng (Wi-Fi / 4G) rồi bấm Thử lại.', e.message);
   }
   if (!res.ok) throw await errorFromResponse(res);
