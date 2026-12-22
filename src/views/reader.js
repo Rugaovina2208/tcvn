@@ -8,8 +8,10 @@
 // Mỗi khi đổi trang còn phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
 
-import * as pdfjsLib from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+// Dùng bản "legacy" của PDF.js: chạy được cả trên trình duyệt cũ hơn (iPhone/iPad chưa cập nhật iOS,
+// trình duyệt trong Zalo/Messenger). Bản thường chỉ chạy trên trình duyệt rất mới → trên iPhone trang bị trắng.
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { esc } from '../util.js';
 import * as progress from '../progress.js';
 import { getLibraryHash } from './library.js';
@@ -347,8 +349,16 @@ export function renderReader(root, cat, id, params = {}) {
       });
       await entry.task.promise;
       pageEls[n - 1].classList.add('ready');
+      pageEls[n - 1].classList.remove('failed');
     } catch (e) {
-      if (e?.name !== 'RenderingCancelledException') console.warn(`Lỗi vẽ trang ${n}`, e);
+      if (e?.name === 'RenderingCancelledException') return;
+      console.warn(`Lỗi vẽ trang ${n}`, e);
+      // Hiện lỗi ngay trên trang (để người dùng chụp màn hình báo lại), thay vì để trang trắng
+      if (rendered.get(n) === entry) {
+        const el = pageEls[n - 1];
+        el.classList.add('failed');
+        el.querySelector('.pnum').innerHTML = `${n}<small>Không hiển thị được trang này<br>${esc(String(e?.message || e).slice(0, 120))}</small>`;
+      }
     }
   }
 
@@ -490,6 +500,7 @@ export function renderReader(root, cat, id, params = {}) {
     const visible = new Set();
     for (let n = Math.max(1, current - 3); n <= Math.min(total, current + 3); n++) {
       const el = pageEls[n - 1];
+      if (!el.classList.contains('ready')) continue; // trang chưa vẽ xong (hoặc lỗi) thì không tính là đã xem
       const shown = Math.min(bottom, el.offsetTop + el.offsetHeight) - Math.max(top, el.offsetTop);
       if (shown >= Math.min(el.offsetHeight, viewer.clientHeight) * 0.5) visible.add(n);
     }

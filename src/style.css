@@ -155,6 +155,8 @@ mark { background: #ffe08a; color: inherit; border-radius: 2px; padding: 0 1px; 
 .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pnum { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa39d; font-size: 28px; font-family: Montserrat, sans-serif; }
 .page.ready .pnum { display: none; }
+.page.failed .pnum { flex-direction: column; }
+.pnum small { display: block; margin-top: 8px; padding: 0 16px; font: 13px/1.4 system-ui, sans-serif; color: #a3361f; text-align: center; }
 
 .rstatus { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 64px 16px; }
 .scard { width: min(520px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
