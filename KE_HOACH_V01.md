@@ -230,11 +230,11 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Ghi lỗi vào mục 5 dưới đây; Claude sửa.
 - ☑ Commit.
 
-**P8 — Triển khai**
+**P8 — Triển khai** — ✔ **XONG 22/12/2026**
 - ☑ Đẩy lên GitHub, bật GitHub Pages: https://rugaovina2208.github.io/tcvn/ (kho công khai Rugaovina2208/tcvn, nhánh `main`; GitHub Actions tự build mỗi lần push, API key lấy từ secret `VITE_GDRIVE_API_KEY`).
-- ☐ Thêm tên miền webapp vào giới hạn API key.
+- ☑ Thêm tên miền webapp vào giới hạn API key: `https://rugaovina2208.github.io/*` (đã xoá địa chỉ thử qua Wi-Fi 192.168.1.237; giữ localhost + 127.0.0.1 để chạy thử ở máy).
 - ☑ README: cách dùng, cách thêm tài liệu, cách sao lưu tiến độ.
-- ☐ Gắn nhãn phiên bản `v0.1.0`.
+- ☑ Gắn nhãn phiên bản `v0.1.0`.
 
 ---
 
@@ -279,3 +279,4 @@ Giả định: làm 1 phần mỗi ngày làm việc, mỗi ngày 1 phiên Claud
 | 22/12/2026 | P7 | Phiếu thử cho người dùng: `KIEM_THU_V01.md`; lệnh `npm run dev:lan` để mở trên điện thoại cùng Wi-Fi (cần thêm địa chỉ IP vào giới hạn API key) | Xong (người dùng thử xong trên máy tính + iPhone, không còn lỗi) |
 | 22/12/2026 | P7 | Người dùng báo: "không thấy lưu tiến độ đọc". Thực ra trang đang đọc vẫn được lưu, nhưng lật nhanh (chưa trang nào đứng đủ 5 giây) thì vẫn hiện "Chưa đọc 0%" và không có ở "Tiếp tục đọc" → người dùng chọn: đã lật qua trang 1 là "Đang đọc"; % vẫn chỉ đếm trang xem đủ 5 giây (thêm 1 kiểm thử). Lỗi phụ: `npm run dev` báo "Found another Vite dev process" vì máy chủ thử của Claude còn chạy → đã tắt | Xong |
 | 22/12/2026 | P7 | Người dùng thử trên iPhone: trang PDF trắng, chỉ hiện số trang, nhưng vẫn tính 7% → (1) đổi sang bản PDF.js "legacy" chạy được trên trình duyệt cũ hơn (iPhone, trình duyệt trong Zalo/Messenger); (2) trang chưa vẽ được thì không tính là đã xem; (3) trang lỗi hiện dòng báo lỗi thay vì để trắng. Máy tính vẫn hiển thị đúng | Xong (người dùng xác nhận trang đã hiện trên iPhone) |
+| 22/12/2026 | P8 | GitHub đặt nhánh mặc định là `main` (máy đang dùng `master`) → đổi tên nhánh thành `main` để GitHub Pages cho phép triển khai. Web lên lần đầu: Thư viện chạy, nhưng mở tài liệu bị chặn cho tới khi thêm `https://rugaovina2208.github.io/*` vào giới hạn API key | Xong |
