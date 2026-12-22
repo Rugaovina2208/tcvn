@@ -239,4 +239,4 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | Ngày | Phần | Nội dung | Trạng thái |
 |---|---|---|---|
 | 22/12/2026 | — | Lập kế hoạch V02: 1 người dùng; đồng bộ qua Google Drive `appDataFolder`; tìm nội dung + OCR; ghi chú / tô sáng; offline (PWA); C-06 để mức B ở P8; C-04 để V03 | Xong |
-| 22/12/2026 | P0 | Claude kiểm tra: Client ID trong `.env.local` đúng dạng; Google chấp nhận đăng nhập từ `localhost:5173` và `rugaovina2208.github.io`, chặn trang lạ; `D:\\TCVN` đủ 40 PDF. Chưa kiểm được (sẽ thấy ở P2): quyền `drive.appdata`, test user, secret trên GitHub | Xong |
+| 22/12/2026 | P0 | Claude kiểm tra: Client ID trong `.env.local` đúng dạng; Google chấp nhận đăng nhập từ `localhost:5173` và `rugaovina2208.github.io`, chặn trang lạ; `D:\TCVN` đủ 40 PDF. Chưa kiểm được (sẽ thấy ở P2): quyền `drive.appdata`, test user, secret trên GitHub | Xong |
