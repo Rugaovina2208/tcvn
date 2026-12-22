@@ -24,6 +24,22 @@ const DEBOUNCE_MS = 20_000; // sau một thay đổi, chờ chút rồi mới g�
 
 export const available = () => Boolean(CLIENT_ID);
 
+/**
+ * Trình duyệt nhúng trong ứng dụng khác (Zalo, Messenger, Facebook, Instagram, TikTok, Line…):
+ * Google CHẶN đăng nhập trong các trình duyệt này (cửa sổ đăng nhập hiện trang trắng / lỗi 403 disallowed_useragent).
+ * @returns {string|null} tên ứng dụng (nếu đoán được) hoặc 'ứng dụng này'; null nếu là trình duyệt thường
+ */
+export function inAppBrowser(ua = navigator.userAgent) {
+  const known = [[/Zalo/i, 'Zalo'], [/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i, 'Facebook / Messenger'], [/Instagram/i, 'Instagram'],
+    [/Line\//i, 'Line'], [/TikTok|musical_ly|BytedanceWebview/i, 'TikTok'], [/MicroMessenger/i, 'WeChat'], [/Telegram/i, 'Telegram']];
+  for (const [re, name] of known) if (re.test(ua)) return name;
+  // iPhone/iPad: trình duyệt thật luôn có chữ "Safari/" (kể cả Chrome, Edge trên iOS); WebView nhúng thì không
+  if (/iPhone|iPad|iPod/.test(ua) && /AppleWebKit/.test(ua) && !/Safari\//.test(ua)) return 'ứng dụng này';
+  // Android WebView có "; wv)"
+  if (/Android/.test(ua) && /; wv\)/.test(ua)) return 'ứng dụng này';
+  return null;
+}
+
 // ---------- Trạng thái (lưu trên máy) ----------
 // { enabled, name, email, fileId, lastSyncAt, token, tokenExp }
 function readState() {

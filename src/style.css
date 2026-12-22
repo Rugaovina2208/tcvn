@@ -407,3 +407,4 @@ body.no-scroll { overflow: hidden; }
   .sync-btn { width: 40px; padding: 0; justify-content: center; }
   .sync-dot { position: absolute; right: 6px; top: 6px; }
 }
+.sync-iab { background: var(--amber-soft); color: var(--amber-text); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }

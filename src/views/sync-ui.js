@@ -39,6 +39,11 @@ export function mountSync(el) {
     const s = i.enabled ? i.status : 'off';
     const busy = s === 'syncing';
     const warn = s === 'login' || s === 'error' || s === 'offline';
+    const iab = sync.inAppBrowser();
+    // Google chặn đăng nhập trong trình duyệt của Zalo, Messenger… → hướng dẫn mở bằng Safari / Chrome
+    const iabHelp = iab ? `<div class="sync-iab" role="alert"><p><b>Không đăng nhập Google được trong trình duyệt của ${esc(iab)}</b> (Google chặn, nên cửa sổ đăng nhập bị trắng).</p>
+      <p>Hãy mở trang này bằng <b>Safari</b> hoặc <b>Chrome</b>: bấm nút <b>⋯</b> ở góc trên → <b>Mở bằng trình duyệt</b> (hoặc "Mở trong Safari"). Hoặc chép link rồi dán vào Safari.</p>
+      <div class="sync-acts"><button type="button" class="btn" data-sync="copy">Chép link</button><span class="muted" id="sync-copied" aria-live="polite"></span></div></div>` : '';
     el.className = `sync sync-${s}${open ? ' open' : ''}`;
     el.innerHTML = `
       <button type="button" class="sync-btn${warn ? ' warn' : ''}" data-sync="toggle" aria-expanded="${open}" aria-controls="sync-pop"
@@ -49,20 +54,29 @@ export function mountSync(el) {
              <p class="muted">${esc(HINT[s])}${i.error && s !== 'login' ? `<br>Chi tiết: ${esc(i.error)}` : ''}</p>
              <p class="muted">${i.lastSyncAt ? `Lần đồng bộ gần nhất: ${timeAgo(i.lastSyncAt)}, lúc ${new Date(i.lastSyncAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}.` : 'Chưa đồng bộ lần nào.'}</p>
              <div class="sync-acts">
-               ${s === 'login' ? '<button type="button" class="btn" data-sync="relogin">Đăng nhập lại</button>' : `<button type="button" class="btn" data-sync="now" ${busy ? 'disabled' : ''}>Đồng bộ ngay</button>`}
+               ${s === 'login' ? (iab ? iabHelp : '<button type="button" class="btn" data-sync="relogin">Đăng nhập lại</button>') : `<button type="button" class="btn" data-sync="now" ${busy ? 'disabled' : ''}>Đồng bộ ngay</button>`}
                <button type="button" class="linkbtn" data-sync="out">Đăng xuất</button>
              </div>
              <p class="muted sync-small">Tiến độ lưu trong vùng riêng của webapp trên Google Drive của bạn (không hiện trong danh sách file, webapp không xem được file khác).</p>`
           : `<p>${esc(HINT.off)}</p>
              <p class="muted">Webapp chỉ xin quyền lưu 1 file tiến độ vào vùng riêng của nó trên Google Drive của bạn — không xem được file nào khác.</p>
              ${i.error ? `<p class="sync-err" role="alert">${esc(i.error)}</p>` : ''}
-             <div class="sync-acts"><button type="button" class="btn" data-sync="in">Đăng nhập Google</button></div>
+             ${iab ? iabHelp : '<div class="sync-acts"><button type="button" class="btn" data-sync="in">Đăng nhập Google</button></div>'}
              <p class="muted sync-small">Không đăng nhập vẫn dùng bình thường; tiến độ chỉ lưu trên trình duyệt này.</p>`}
       </div>`;
   }
 
   async function act(a) {
     if (a === 'toggle') { open = !open; render(); return; }
+    if (a === 'copy') {
+      const url = location.href;
+      let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch { ok = false; }
+      if (!ok) prompt('Chép link này rồi dán vào Safari / Chrome:', url);
+      const m = el.querySelector('#sync-copied');
+      if (m && ok) m.textContent = 'Đã chép — mở Safari, dán vào ô địa chỉ.';
+      return;
+    }
     try {
       // Đăng nhập phải chạy ngay trong lúc bấm (trình duyệt chặn cửa sổ bật lên nếu chậm)
       if (a === 'in') await sync.signIn(false);
