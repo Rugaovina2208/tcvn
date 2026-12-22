@@ -137,12 +137,12 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 
 ### Checklist từng phần
 
-**P0 — Chuẩn bị** (anh làm, Claude hướng dẫn)
-- ☐ Google Cloud Console → *OAuth consent screen*: loại **External**, tên app "Đọc TCVN", chế độ **Testing**, thêm Gmail của anh vào *Test users*.
-- ☐ *Credentials → Create credentials → OAuth client ID*, loại **Web application**; *Authorized JavaScript origins*: `http://localhost:5173`, `https://rugaovina2208.github.io`.
-- ☐ Bật quyền `drive.appdata` trong consent screen (*Data access → Add scopes*).
-- ☐ Đưa Client ID cho webapp: thêm `VITE_GOOGLE_CLIENT_ID=…` vào `.env.local` **và** secret cùng tên trên GitHub (Client ID không phải bí mật như mật khẩu, nhưng vẫn để chung chỗ với API key cho gọn).
-- ☐ Kiểm tra thư mục `D:\TCVN` vẫn đủ 40 PDF (cho P3, P5).
+**P0 — Chuẩn bị** (anh làm, Claude hướng dẫn) — ✔ **XONG 22/12/2026**
+- ☑ Google Cloud Console → *OAuth consent screen*: loại **External**, tên app "Đọc TCVN", chế độ **Testing**, thêm Gmail của anh vào *Test users*.
+- ☑ *Credentials → Create credentials → OAuth client ID*, loại **Web application**; *Authorized JavaScript origins*: `http://localhost:5173`, `https://rugaovina2208.github.io`.
+- ☑ Bật quyền `drive.appdata` trong consent screen (*Data access → Add scopes*).
+- ☑ Đưa Client ID cho webapp: thêm `VITE_GOOGLE_CLIENT_ID=…` vào `.env.local` **và** secret cùng tên trên GitHub (Client ID không phải bí mật như mật khẩu, nhưng vẫn để chung chỗ với API key cho gọn).
+- ☑ Kiểm tra thư mục `D:\TCVN` vẫn đủ 40 PDF (cho P3, P5). → có 40 PDF.
 
 **P1 — Nền dữ liệu phiên bản 2**
 - ☐ Cấu trúc `tcvn.progress.v2`: trang đã xem, trang hiện tại, đã xong, dấu trang, ghi chú — mỗi mục có thời điểm sửa; xoá = đánh dấu "đã xoá".
@@ -239,3 +239,4 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | Ngày | Phần | Nội dung | Trạng thái |
 |---|---|---|---|
 | 22/12/2026 | — | Lập kế hoạch V02: 1 người dùng; đồng bộ qua Google Drive `appDataFolder`; tìm nội dung + OCR; ghi chú / tô sáng; offline (PWA); C-06 để mức B ở P8; C-04 để V03 | Xong |
+| 22/12/2026 | P0 | Claude kiểm tra: Client ID trong `.env.local` đúng dạng; Google chấp nhận đăng nhập từ `localhost:5173` và `rugaovina2208.github.io`, chặn trang lạ; `D:\\TCVN` đủ 40 PDF. Chưa kiểm được (sẽ thấy ở P2): quyền `drive.appdata`, test user, secret trên GitHub | Xong |
