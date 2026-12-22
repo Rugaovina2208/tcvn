@@ -1,0 +1,10 @@
+{
+  "_ghichu": "Sửa tay một số trường theo STT khi tên file không đủ thông tin. Các khoá bắt đầu bằng _ bị bỏ qua.",
+  "docs": {
+    "023": {
+      "_ghichu": "Tên file 'VBHN 03-BXD' không ghi năm. Người dùng xác nhận ngày ban hành 20/01/2026.",
+      "nam": 2026,
+      "ngayBanHanh": "2026-01-20"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_ghichu": "Nhóm lĩnh vực. Sửa nhóm của một tài liệu: chuyển STT (3 chữ số) sang danh sách 'stt' của nhóm khác, rồi chạy lại: npm run catalog",
+  "groups": [
+    { "id": "coc-nen-mong",  "name": "Cọc & nền móng",               "stt": ["006","008","011","026","036","037","038","039","040"] },
+    { "id": "be-tong",       "name": "Bê tông & BTCT",               "stt": ["002","005","007","009","010","029","031","034"] },
+    { "id": "thep-son",      "name": "Kết cấu thép & sơn",           "stt": ["004","014","017","018","019","020","022","033"] },
+    { "id": "xay-hoan-thien","name": "Khối xây & hoàn thiện",        "stt": ["012","013","015","016","028","032","035"] },
+    { "id": "quan-ly-cl",    "name": "Quản lý CL / an toàn / pháp quy", "stt": ["021","023","024","025","027","030"] },
+    { "id": "dat-tcthi-cong","name": "Đất & tổ chức thi công",       "stt": ["001","003"] }
+  ]
+}

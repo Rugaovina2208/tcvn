@@ -1,0 +1,4 @@
+body { font-family: system-ui, "Segoe UI", sans-serif; margin: 24px; color: #1f2328; }
+table { border-collapse: collapse; font-size: 14px; }
+th, td { border-bottom: 1px solid #ddd; padding: 4px 8px; text-align: left; }
+.ok { color: #1a7f37; } .bad { color: #cf222e; }
