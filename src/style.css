@@ -198,3 +198,50 @@ a.ib { text-decoration: none; gap: 6px; }
 }
 .reader:fullscreen { background: var(--bg); }
 .toast { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; max-width: min(480px, 90%); padding: 10px 16px; border-radius: 8px; background: #17201b; color: #fff; font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+
+/* P5 — bảng tiến độ */
+.rpanel { flex: none; width: 300px; background: #fff; border-left: 1px solid var(--line); overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 22px; }
+.panel-closed .rpanel { display: none; }
+@media (max-width: 1199px) {
+  .rpanel { position: absolute; inset: 0 0 0 auto; z-index: 6; width: min(320px, 90vw); box-shadow: -4px 0 16px rgba(0, 0, 0, 0.15); }
+}
+.psec { display: flex; flex-direction: column; gap: 8px; }
+.psec h2 { font-size: 15px; }
+.plabel { font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.pbig { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pbig > span:first-child { font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; color: var(--green); line-height: 1; }
+.st-reading { color: var(--amber-text); } .st-done { color: var(--green-dark); } .st-unread { color: var(--muted); }
+.suggest { background: var(--green-soft); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.suggest p { margin: 0; font-size: 14px; }
+.suggest .btn, .bmform .btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.pmap { display: grid; grid-template-columns: repeat(auto-fill, 16px); gap: 3px; }
+.cell { width: 16px; height: 16px; padding: 0; border: 0; border-radius: 2px; background: #e2e6e3; cursor: pointer; display: inline-block; }
+.cell.seen { background: var(--green); }
+.cell.cur { background: var(--amber); outline: 2px solid #9a6a00; outline-offset: -2px; }
+.cell:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
+.plegend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+.plegend .cell { width: 10px; height: 10px; vertical-align: -1px; cursor: default; }
+.plegend .cell:hover { outline: none; }
+.prow { display: flex; justify-content: space-between; align-items: center; }
+.bmform { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.bmform input { font: inherit; font-size: 14px; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
+.bmlist { display: flex; flex-direction: column; gap: 6px; }
+.bm { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; }
+.bmgo { flex: 1; display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; font-size: 14px; padding: 8px 10px; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: 8px 0 0 8px; }
+.bmgo b { color: var(--green); min-width: 28px; font-variant-numeric: tabular-nums; }
+.bmgo:hover { background: var(--head); }
+.bmdel { border: 0; background: none; color: var(--muted); min-width: 40px; cursor: pointer; font-size: 14px; border-radius: 0 8px 8px 0; }
+.bmdel:hover { background: #fdecec; color: #a40e26; }
+.pfoot { margin-top: auto; gap: 6px; }
+.pcheck { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 32px; }
+.pcheck input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; }
+.linkbtn.danger { color: #a40e26; align-self: flex-start; padding-left: 0; }
+.finish { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+.finish:hover { background: var(--green-dark); }
+.finish[aria-pressed='true'] { background: var(--green-soft); color: var(--green-dark); border-color: var(--green-soft); }
+.finish.suggest { box-shadow: 0 0 0 3px var(--amber); }
+.backup { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.backup h2 { font-size: 14px; }
+.backup p { line-height: 1.45; font-size: 12px; }
+.bk-actions { display: flex; flex-direction: column; gap: 6px; }
+.bk-actions .btn { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; justify-content: center; }

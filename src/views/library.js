@@ -1,9 +1,10 @@
 // Màn hình Thư viện: thanh trên, cột lọc, dải "Tiếp tục đọc", bảng tài liệu.
 // P3: tìm tức thì + tô sáng, lọc (trạng thái, loại, lĩnh vực, năm) có đếm số,
 // chip bộ lọc, Xoá lọc, sắp xếp, giữ trạng thái trên URL, phím tắt "/".
+// P5: tiến độ thật (localStorage) + Xuất/Nhập file sao lưu.
 
 import { esc, timeAgo } from '../util.js';
-import { getProgress, recentlyRead, summary, STATUS, IS_DEMO } from '../progress.js';
+import { getProgress, recentlyRead, summary, STATUS, exportBackup, importBackup, storageIsPersistent } from '../progress.js';
 import { tokenize, matches, highlight } from '../search.js';
 
 const docHref = (doc) => `#/doc/${encodeURIComponent(doc.id)}`;
@@ -130,6 +131,15 @@ function sidebar(cat) {
         (y) => `<button type="button" class="chip" data-year="${y.id}" aria-pressed="false">${y.name} <span class="count" data-count="nam:${y.id}"></span></button>`,
       ).join('')}</div>
     </fieldset>
+    <section class="backup" aria-labelledby="bk-h">
+      <h2 id="bk-h">Sao lưu tiến độ</h2>
+      <p class="muted">Tiến độ chỉ lưu trên trình duyệt này. Xoá dữ liệu trình duyệt hoặc đổi máy sẽ mất — hãy xuất file sao lưu thỉnh thoảng.</p>
+      <div class="bk-actions">
+        <button type="button" class="btn ghost" data-backup="export">Xuất file sao lưu</button>
+        <button type="button" class="btn ghost" data-backup="import">Nhập file sao lưu</button>
+        <input type="file" id="bk-file" accept=".json,application/json" hidden />
+      </div>
+    </section>
   </aside>`;
 }
 
@@ -144,8 +154,8 @@ function continueStrip(docs) {
       <h3>${esc(doc.ten)}</h3>
       ${progressBar(p.percent)}
       <div class="card-foot">
-        <span>Trang ${p.currentPage}/${doc.soTrang} · ${p.percent}% · ${timeAgo(p.lastRead)}</span>
-        <a class="btn" href="${docHref(doc)}" aria-label="Tiếp tục đọc ${esc(doc.soHieu)}">Tiếp tục</a>
+        <span>Trang ${p.currentPage}/${p.total} · ${p.percent}% · ${timeAgo(p.lastRead)}</span>
+        <a class="btn" href="${docHref(doc)}?p=${p.currentPage}" aria-label="Tiếp tục đọc ${esc(doc.soHieu)} từ trang ${p.currentPage}">Tiếp tục</a>
       </div>
     </article>`,
     )
@@ -162,7 +172,7 @@ function rowsHtml(items, tokens) {
         <td>${highlight(doc.ten, tokens, esc)}</td>
         <td>${highlight(doc.nhomTen, tokens, esc)}</td>
         <td class="num">${highlight(doc.nam ?? '—', tokens, esc)}</td>
-        <td class="num">${doc.soTrang}</td>
+        <td class="num">${p.total}</td>
         <td>${progressBar(p.percent, 'thin')}<div class="pct">${p.percent}%</div></td>
         <td>${statusBadge(p.status)}</td>
       </tr>`)
@@ -190,7 +200,7 @@ export function renderLibrary(root, cat) {
 
   root.innerHTML = `
     ${header(s)}
-    ${IS_DEMO ? '<div class="demo-note" role="note">Số liệu tiến độ đang là <b>minh hoạ</b>. Tiến độ thật sẽ được ghi tự động khi làm xong phần P5.</div>' : ''}
+    ${storageIsPersistent() ? '' : '<div class="demo-note" role="note">Trình duyệt đang chặn lưu dữ liệu (có thể do chế độ ẩn danh). Tiến độ sẽ <b>mất khi đóng trang</b> — hãy xuất file sao lưu trước khi đóng.</div>'}
     <div class="layout">
       ${sidebar(cat)}
       <main class="main">
@@ -257,7 +267,7 @@ export function renderLibrary(root, cat) {
       else n = list.filter((x) => x.doc[key] === id).length;
       el.textContent = n;
     });
-    root.querySelectorAll('.filters input').forEach((el) => {
+    root.querySelectorAll('.filters input[name=st], .filters input[name=loai], .filters input[name=nhom]').forEach((el) => {
       el.checked = el.name === 'st' ? s.st === el.value : s[el.name].includes(el.value);
     });
     root.querySelectorAll('[data-year]').forEach((el) => el.setAttribute('aria-pressed', String(s.nam.includes(el.dataset.year))));
@@ -281,6 +291,7 @@ export function renderLibrary(root, cat) {
   });
   $('.filters').addEventListener('change', (e) => {
     const el = e.target;
+    if (!['st', 'loai', 'nhom'].includes(el.name)) return;
     if (el.name === 'st') s.st = el.value;
     else if (el.name === 'loai' || el.name === 'nhom') s[el.name] = toggle(s[el.name], el.value);
     update();
@@ -298,6 +309,34 @@ export function renderLibrary(root, cat) {
       else s[key] = s[key].filter((x) => x !== val);
       update();
       input.focus();
+    }
+  });
+
+  // ---------- Sao lưu (F-34) ----------
+  const fileInput = $('#bk-file');
+  root.querySelector('.backup').addEventListener('click', (e) => {
+    const act = e.target.closest('[data-backup]')?.dataset.backup;
+    if (act === 'export') {
+      const blob = new Blob([exportBackup()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `tien-do-doc-tcvn-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } else if (act === 'import') fileInput.click();
+  });
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+    if (!file) return;
+    try {
+      const { docs } = importBackup(await file.text());
+      alert(`Đã nhập tiến độ của ${docs} tài liệu từ "${file.name}".\nTiến độ trong file được gộp với tiến độ đang có, không mất gì.`);
+      renderLibrary(root, cat);
+    } catch (err) {
+      alert(`Không nhập được file sao lưu: ${err.message}`);
     }
   });
 

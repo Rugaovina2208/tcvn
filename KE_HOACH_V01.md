@@ -212,13 +212,13 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Commit.
 
 **P5 — Tiến độ**
-- ☐ Module `progress.js`: đọc/ghi localStorage, có số phiên bản dữ liệu.
-- ☐ Theo dõi trang hiển thị ≥ 5 giây → đánh dấu đã xem; lưu trang hiện tại.
-- ☐ % và trạng thái tự động; nút Đã đọc xong / Đặt lại.
-- ☐ Bản đồ trang, dấu trang (mức B).
-- ☐ Nối dữ liệu thật vào bảng thư viện, dải Tiếp tục, tổng quan, bộ lọc trạng thái.
-- ☐ Xuất/Nhập sao lưu .json.
-- ☐ Commit.
+- ☑ Module `progress.js`: đọc/ghi localStorage (key `tcvn.progress.v1`, có `version`), chế độ ẩn danh thì giữ tạm + cảnh báo; tự cập nhật giữa 2 tab. Kiểm thử: `npm run test:progress` (16 trường hợp).
+- ☑ Theo dõi trang hiển thị ≥ 5 giây → đánh dấu đã xem (lật nhanh qua không tính); lưu trang hiện tại, mở lại tự về đúng trang. F-07: số trang lệch thì theo file thật.
+- ☑ % và trạng thái tự động (Chưa đọc → Đang đọc → Đã xong), xem ≥ 95% thì gợi ý; nút Đã đọc xong (bấm lại để bỏ) / Đặt lại (giữ dấu trang); lần đọc cuối.
+- ☑ Bản đồ trang (bấm ô để nhảy trang), dấu trang có nhãn (thêm/sửa/xoá) — bảng "Tiến độ của bạn": `src/views/reader-panel.js`.
+- ☑ Nối dữ liệu thật vào bảng thư viện, dải Tiếp tục (mở thẳng trang dở), tổng quan, bộ lọc trạng thái; bỏ dải "minh hoạ".
+- ☑ Xuất/Nhập sao lưu .json (khung "Sao lưu tiến độ" ở cột lọc Thư viện); nhập = gộp, không mất dữ liệu đang có.
+- ☑ Commit.
 
 **P6 — Điện thoại + hoàn thiện**
 - ☐ Bố cục điện thoại cho 2 màn hình (theo wireframe bảng 3).

@@ -11,7 +11,9 @@
     "test:search": "node scripts/test-search.mjs",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
     "predev": "node scripts/copy-pdfjs-assets.mjs",
-    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "test:progress": "node scripts/test-progress.mjs",
+    "test": "npm run -s test:search && npm run -s test:progress"
   },
   "devDependencies": {
     "pdf-lib": "^1.17.1",

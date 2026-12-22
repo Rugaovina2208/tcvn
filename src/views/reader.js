@@ -1,17 +1,20 @@
 // Màn hình Trình đọc: tải PDF từ Google Drive, hiển thị bằng PDF.js,
 // cuộn dọc liên tục (chỉ vẽ các trang gần màn hình), chuyển trang, phóng to/thu nhỏ (P4a);
-// cột bên Mục lục / ảnh thu nhỏ, toàn màn hình, nút mở trên Drive (P4b).
+// cột bên Mục lục / ảnh thu nhỏ, toàn màn hình, nút mở trên Drive (P4b);
+// tự ghi nhận trang đã xem (hiện trên màn hình ≥ 5 giây), lưu trang đang đọc,
+// bảng Tiến độ, dấu trang, nút Đã đọc xong (P5).
 //
-// Cho P5: mỗi khi đổi trang, phát sự kiện `reader:pagechange` trên document
+// Mỗi khi đổi trang còn phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
 
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { esc } from '../util.js';
-import { getProgress } from '../progress.js';
+import * as progress from '../progress.js';
 import { getLibraryHash } from './library.js';
 import { downloadFile, driveViewUrl, DriveError } from '../drive.js';
 import { createSidebar } from './reader-sidebar.js';
+import { createPanel } from './reader-panel.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -20,6 +23,8 @@ const CSS_UNITS = 96 / 72; // 100% = đúng kích thước thật của trang gi
 const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 const PAGE_GAP = 16;
 const SIDE_KEY = 'tcvn.ui.sidebar'; // nhớ đóng/mở cột bên
+const PANEL_KEY = 'tcvn.ui.panel'; // nhớ đóng/mở bảng tiến độ
+const SEEN_SECONDS = 5; // trang hiện trên màn hình bao lâu thì tính là đã xem
 const MAX_CANVAS_PIXELS = 16_000_000; // giới hạn bộ nhớ cho mỗi trang (điện thoại)
 
 const mb = (bytes) => (bytes / 1048576).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -46,13 +51,14 @@ export function renderReader(root, cat, id, params = {}) {
   if (!doc) return notFound(root, id);
   document.title = `${doc.soHieu} — Đọc TCVN`;
 
-  const startPage = params.page || getProgress(doc).currentPage || 1;
+  const startPage = params.page || progress.getProgress(doc).currentPage || 1;
 
   const sideOpen = localStorage.getItem(SIDE_KEY) ? localStorage.getItem(SIDE_KEY) === '1' : window.innerWidth >= 1100;
+  const panelOpen = localStorage.getItem(PANEL_KEY) ? localStorage.getItem(PANEL_KEY) === '1' : window.innerWidth >= 1280;
   const canFullscreen = Boolean(document.fullscreenEnabled);
 
   root.innerHTML = `
-    <div class="reader${sideOpen ? '' : ' side-closed'}">
+    <div class="reader${sideOpen ? '' : ' side-closed'}${panelOpen ? '' : ' panel-closed'}">
       <header class="rbar">
         <a class="back" href="${getLibraryHash()}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Thư viện</a>
@@ -74,6 +80,11 @@ export function renderReader(root, cat, id, params = {}) {
           <button type="button" class="ib wide" data-act="fit" title="Vừa chiều ngang màn hình">Vừa khổ</button>
         </div>
         <div class="rtools">
+          <button type="button" class="ib" data-act="bm" aria-label="Thêm dấu trang" title="Thêm dấu trang cho trang đang đọc">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button>
+          <button type="button" class="ib wide finish" data-act="finish" aria-pressed="false">✓ Đã đọc xong</button>
+          <button type="button" class="ib" data-act="panel" aria-controls="panel" aria-expanded="${panelOpen}" aria-label="Bảng tiến độ" title="Tiến độ, bản đồ trang, dấu trang">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></button>
           ${canFullscreen ? `<button type="button" class="ib" data-act="fs" aria-pressed="false" aria-label="Toàn màn hình" title="Toàn màn hình (F)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>` : ''}
           ${doc.driveId ? `<a class="ib wide" href="${driveViewUrl(doc.driveId)}" target="_blank" rel="noopener" title="Mở file này trên Google Drive (tab mới)">
@@ -89,6 +100,7 @@ export function renderReader(root, cat, id, params = {}) {
           <div class="rstatus" id="status" role="status"></div>
         </div>
         <div class="toast" id="toast" role="status" hidden></div>
+        <aside class="rpanel" id="panel" aria-label="Tiến độ đọc"></aside>
       </div>
     </div>`;
 
@@ -108,6 +120,9 @@ export function renderReader(root, cat, id, params = {}) {
   const rendered = new Map(); // số trang -> { canvas, task }
   let observer = null;
   let sidebar = null;
+  let panel = null;
+  let unsubscribe = null;
+  let trackTimer = null;
   let scale = 1;
   let zoomMode = 'auto'; // auto: vừa khổ nhưng tối đa 150% · fit: vừa khổ · manual
   let current = startPage;
@@ -196,6 +211,21 @@ export function renderReader(root, cat, id, params = {}) {
       });
       if (destroyed) return sidebar.destroy();
       sidebar.setCurrent(current);
+
+      // ---- Tiến độ (P5) ----
+      if (total !== doc.soTrang) progress.setActualPages(doc.id, total); // F-07: sửa theo số trang thật
+      panel = createPanel($('#panel'), {
+        doc,
+        total,
+        getCurrent: () => current,
+        goTo,
+        onPick: () => { if (isNarrowPanel()) togglePanel(false); },
+      });
+      progress.setCurrentPage(doc.id, current);
+      lastSuggest = progress.getProgress(doc).suggestDone;
+      unsubscribe = progress.subscribe(onProgressChange);
+      onProgressChange();
+      trackTimer = setInterval(trackVisiblePages, 1000);
       viewer.focus({ preventScroll: true });
     } catch (e) {
       if (destroyed || e?.kind === 'aborted') return;
@@ -335,8 +365,9 @@ export function renderReader(root, cat, id, params = {}) {
     announced = true;
     current = n;
     sidebar?.setCurrent(n);
+    panel?.setCurrent(n);
+    if (panel) progress.setCurrentPage(doc.id, n);
     if (document.activeElement !== pgInput) pgInput.value = n;
-    $('#posBar').style.width = `${(n / total) * 100}%`;
     document.dispatchEvent(new CustomEvent('reader:pagechange', { detail: { docId: doc.id, page: n, total } }));
     clearTimeout(urlTimer);
     urlTimer = setTimeout(() => {
@@ -373,6 +404,9 @@ export function renderReader(root, cat, id, params = {}) {
     else if (act === 'retry') load();
     else if (act === 'side') toggleSide();
     else if (act === 'fs') toggleFullscreen();
+    else if (act === 'panel') togglePanel();
+    else if (act === 'bm' && panel) { togglePanel(true); panel.openBookmarkForm(); }
+    else if (act === 'finish' && panel) progress.setFinished(doc.id, !progress.getProgress(doc).finished);
   }
 
   function onPageInput(e) {
@@ -420,6 +454,50 @@ export function renderReader(root, cat, id, params = {}) {
     if (open) sidebar?.reveal();
   }
 
+  // ---------- Ghi nhận trang đã xem (P5) ----------
+  // Mỗi giây: trang nào đang hiện rõ trên màn hình (≥ nửa trang, hoặc ≥ nửa màn hình
+  // khi phóng to) thì cộng 1 giây; đủ SEEN_SECONDS giây liên tục thì đánh dấu đã xem.
+  const dwell = new Map();
+  function trackVisiblePages() {
+    if (!pdf || !pageEls.length || document.visibilityState !== 'visible' || !progress.getSettings().autoTrack) return;
+    const top = viewer.scrollTop;
+    const bottom = top + viewer.clientHeight;
+    const visible = new Set();
+    for (let n = Math.max(1, current - 3); n <= Math.min(total, current + 3); n++) {
+      const el = pageEls[n - 1];
+      const shown = Math.min(bottom, el.offsetTop + el.offsetHeight) - Math.max(top, el.offsetTop);
+      if (shown >= Math.min(el.offsetHeight, viewer.clientHeight) * 0.5) visible.add(n);
+    }
+    for (const n of [...dwell.keys()]) if (!visible.has(n)) dwell.delete(n);
+    for (const n of visible) {
+      const t = (dwell.get(n) ?? 0) + 1;
+      dwell.set(n, t);
+      if (t === SEEN_SECONDS) progress.markSeen(doc.id, n);
+    }
+  }
+
+  let lastSuggest = false;
+  function onProgressChange() {
+    if (!panel) return;
+    const p = panel.renderStats();
+    $('#posBar').style.width = `${p.percent}%`;
+    const btn = $('[data-act=finish]');
+    btn.setAttribute('aria-pressed', String(p.finished));
+    btn.textContent = p.finished ? 'Đã đọc xong ✓' : '✓ Đã đọc xong';
+    btn.title = p.finished ? 'Bấm để bỏ đánh dấu đã đọc xong' : 'Đánh dấu tài liệu này đã đọc xong';
+    btn.classList.toggle('suggest', p.suggestDone);
+    if (p.suggestDone && !lastSuggest) toast(`Bạn đã xem ${p.percent}% số trang. Bấm “✓ Đã đọc xong” nếu đã đọc hết.`);
+    lastSuggest = p.suggestDone;
+  }
+
+  // ---------- Bảng tiến độ ----------
+  const isNarrowPanel = () => window.innerWidth < 1200;
+  function togglePanel(open = readerEl.classList.contains('panel-closed')) {
+    readerEl.classList.toggle('panel-closed', !open);
+    $('[data-act=panel]').setAttribute('aria-expanded', String(open));
+    localStorage.setItem(PANEL_KEY, open ? '1' : '0');
+  }
+
   // ---------- Thông báo ngắn ----------
   let toastTimer = null;
   function toast(text) {
@@ -453,6 +531,11 @@ export function renderReader(root, cat, id, params = {}) {
   document.addEventListener('fullscreenchange', onFullscreenChange);
 
   function cleanupPdf() {
+    clearInterval(trackTimer);
+    unsubscribe?.();
+    unsubscribe = null;
+    panel = null;
+    $('#panel').innerHTML = '';
     sidebar?.destroy();
     sidebar = null;
     $('#side').innerHTML = '';
