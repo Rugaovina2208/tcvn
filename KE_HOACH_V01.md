@@ -201,11 +201,11 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Commit.
 
 **P4a — Trình đọc (lõi)**
-- ☐ Tải PDF từ Drive API có thanh %; báo lỗi rõ ràng.
-- ☐ Cuộn liên tục, chỉ vẽ trang gần màn hình.
-- ☐ Trang trước/sau, nhập số trang, phím tắt, zoom.
-- ☐ Thử với file nhỏ (TCVN 3116 – 8 trang) và file lớn (TCVN 5573 – 35 MB).
-- ☐ Commit.
+- ☑ Tải PDF từ Drive API có thanh % (MB đã tải / tổng); báo lỗi rõ ràng: mất mạng, sai ID, chưa chia sẻ, API key bị chặn, quá lượt tải — kèm nút Thử lại + Mở trên Google Drive. Mã: `src/drive.js`, `src/views/reader.js`.
+- ☑ Cuộn liên tục, chỉ vẽ trang gần màn hình (khoảng 2–3 trang cùng lúc), trang xa được giải phóng bộ nhớ.
+- ☑ Trang trước/sau, nhập số trang (Enter), phím ← → và + −, zoom 50–400%, nút Vừa khổ; địa chỉ `#/doc/<id>?p=N` giữ trang khi F5.
+- ☑ Thử với file nhỏ (TCVN 3116 – 8 trang) và file lớn (TCVN 5573 – 35 MB: tải ~4 giây, 97 trang, nhảy trang 50 / 97 mượt).
+- ☑ Commit.
 
 **P4b — Trình đọc (phụ)**
 - ☐ Mục lục / ảnh thu nhỏ; toàn màn hình; nút mở trên Drive.

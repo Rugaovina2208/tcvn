@@ -8,10 +8,16 @@
     "build": "vite build",
     "preview": "vite preview",
     "catalog": "node scripts/build-catalog.mjs",
-    "test:search": "node scripts/test-search.mjs"
+    "test:search": "node scripts/test-search.mjs",
+    "postinstall": "node scripts/copy-pdfjs-assets.mjs",
+    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs"
   },
   "devDependencies": {
     "pdf-lib": "^1.17.1",
     "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438"
   }
 }

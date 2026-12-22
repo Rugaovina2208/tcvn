@@ -1,29 +1,399 @@
-// Màn hình Trình đọc — BẢN TẠM CHO P2: chỉ hiện thông tin tài liệu.
-// P4a sẽ thay bằng trình đọc PDF thật (PDF.js, tải từ Google Drive).
+// Màn hình Trình đọc (P4a): tải PDF từ Google Drive, hiển thị bằng PDF.js,
+// cuộn dọc liên tục (chỉ vẽ các trang gần màn hình), chuyển trang, phóng to/thu nhỏ.
+//
+// Cho P5: mỗi khi đổi trang, phát sự kiện `reader:pagechange` trên document
+//   detail = { docId, page, total }
 
+import * as pdfjsLib from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { esc } from '../util.js';
 import { getProgress } from '../progress.js';
 import { getLibraryHash } from './library.js';
+import { downloadFile, driveViewUrl, DriveError } from '../drive.js';
 
-export function renderReader(root, cat, id) {
-  const doc = cat.byId.get(id);
-  if (!doc) {
-    root.innerHTML = `
-      <div class="page-msg">
-        <h1>Không tìm thấy tài liệu</h1>
-        <p>Mã <code>${esc(id)}</code> không có trong danh mục.</p>
-        <a class="btn" href="#/">← Về Thư viện</a>
-      </div>`;
-    return;
-  }
-  const p = getProgress(doc);
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
+const ASSETS = `${import.meta.env.BASE_URL}pdfjs/`;
+const CSS_UNITS = 96 / 72; // 100% = đúng kích thước thật của trang giấy trên màn hình
+const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
+const PAGE_GAP = 16;
+const MAX_CANVAS_PIXELS = 16_000_000; // giới hạn bộ nhớ cho mỗi trang (điện thoại)
+
+const mb = (bytes) => (bytes / 1048576).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function notFound(root, id) {
   root.innerHTML = `
     <div class="page-msg">
-      <a href="${getLibraryHash()}">← Thư viện</a>
-      <div class="code">${esc(doc.soHieu)}</div>
-      <h1>${esc(doc.ten)}</h1>
-      <p>${esc(doc.loaiTen)} · ${esc(doc.nhomTen)} · năm ${doc.nam} · ${doc.soTrang} trang</p>
-      <p>Sẽ mở tại <b>trang ${p.currentPage}</b>.</p>
-      <p class="muted">Trình đọc PDF sẽ được làm ở phần P4a.</p>
+      <h1>Không tìm thấy tài liệu</h1>
+      <p>Mã <code>${esc(id)}</code> không có trong danh mục.</p>
+      <a class="btn" href="${getLibraryHash()}">← Về Thư viện</a>
     </div>`;
+  return () => {};
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {object} cat danh mục
+ * @param {string} id  id tài liệu
+ * @param {{page?:number}} params
+ * @returns {() => void} hàm dọn dẹp khi rời màn hình
+ */
+export function renderReader(root, cat, id, params = {}) {
+  const doc = cat.byId.get(id);
+  if (!doc) return notFound(root, id);
+  document.title = `${doc.soHieu} — Đọc TCVN`;
+
+  const startPage = params.page || getProgress(doc).currentPage || 1;
+
+  root.innerHTML = `
+    <div class="reader">
+      <header class="rbar">
+        <a class="back" href="${getLibraryHash()}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Thư viện</a>
+        <div class="rtitle">
+          <div class="code">${esc(doc.soHieu)}</div>
+          <h1 title="${esc(doc.ten)}">${esc(doc.ten)}</h1>
+        </div>
+        <div class="rnav" role="group" aria-label="Chuyển trang">
+          <button type="button" class="ib" data-act="prev" aria-label="Trang trước" title="Trang trước (←)">‹</button>
+          <label>Trang <input id="pg" type="text" inputmode="numeric" autocomplete="off" aria-label="Số trang" value="${startPage}" /> / <span id="pgTotal">${doc.soTrang}</span></label>
+          <button type="button" class="ib" data-act="next" aria-label="Trang sau" title="Trang sau (→)">›</button>
+        </div>
+        <div class="rzoom" role="group" aria-label="Thu phóng">
+          <button type="button" class="ib" data-act="out" aria-label="Thu nhỏ" title="Thu nhỏ (−)">−</button>
+          <span id="zoomTxt" class="zoomtxt" aria-live="polite">—</span>
+          <button type="button" class="ib" data-act="in" aria-label="Phóng to" title="Phóng to (+)">+</button>
+          <button type="button" class="ib wide" data-act="fit" title="Vừa chiều ngang màn hình">Vừa khổ</button>
+        </div>
+      </header>
+      <div class="rprog" aria-hidden="true"><div id="posBar"></div></div>
+      <div class="viewer" id="viewer" tabindex="-1">
+        <div class="pages" id="pages"></div>
+        <div class="rstatus" id="status" role="status"></div>
+      </div>
+    </div>`;
+
+  const $ = (s) => root.querySelector(s);
+  const viewer = $('#viewer');
+  const pagesEl = $('#pages');
+  const statusEl = $('#status');
+  const pgInput = $('#pg');
+
+  // ---------- Trạng thái ----------
+  let destroyed = false;
+  let abort = null;
+  let loadingTask = null;
+  let pdf = null;
+  let sizes = []; // kích thước trang ở 100% (đơn vị điểm PDF)
+  let pageEls = [];
+  const rendered = new Map(); // số trang -> { canvas, task }
+  let observer = null;
+  let scale = 1;
+  let zoomMode = 'auto'; // auto: vừa khổ nhưng tối đa 150% · fit: vừa khổ · manual
+  let current = startPage;
+  let total = doc.soTrang;
+
+  // ---------- Thông báo tải / lỗi ----------
+  function showLoading(loaded, size) {
+    const pct = size ? Math.min(100, Math.round((loaded / size) * 100)) : 0;
+    statusEl.hidden = false;
+    statusEl.innerHTML = `
+      <div class="scard">
+        <h2>Đang tải từ Google Drive…</h2>
+        <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Đã tải ${pct}%"><div style="width:${pct}%"></div></div>
+        <p class="muted">${size ? `${mb(loaded)} / ${mb(size)} MB · ${pct}%` : `${mb(loaded)} MB`}</p>
+      </div>`;
+  }
+
+  function showMessage(text) {
+    statusEl.hidden = false;
+    statusEl.innerHTML = `<div class="scard"><h2>${esc(text)}</h2></div>`;
+  }
+
+  function showError(err) {
+    let msg = err.message;
+    let detail = err.detail ?? '';
+    if (!(err instanceof DriveError)) {
+      if (err?.name === 'InvalidPDFException') msg = 'File tải về không phải PDF hợp lệ (có thể file trên Drive bị hỏng).';
+      else if (err?.name === 'PasswordException') msg = 'File PDF này có mật khẩu nên không mở được trong webapp.';
+      else msg = 'Không mở được tài liệu.';
+      detail = err?.message ?? String(err);
+    }
+    statusEl.hidden = false;
+    statusEl.innerHTML = `
+      <div class="scard error" role="alert">
+        <h2>Không mở được tài liệu</h2>
+        <p>${esc(msg)}</p>
+        ${detail ? `<p class="muted">Chi tiết: ${esc(detail)}</p>` : ''}
+        <div class="sactions">
+          <button type="button" class="btn" data-act="retry">Thử lại</button>
+          ${doc.driveId ? `<a class="btn ghost" href="${driveViewUrl(doc.driveId)}" target="_blank" rel="noopener">Mở trên Google Drive</a>` : ''}
+          <a class="btn ghost" href="${getLibraryHash()}">← Thư viện</a>
+        </div>
+      </div>`;
+  }
+
+  // ---------- Tải ----------
+  async function load() {
+    cleanupPdf();
+    showLoading(0, doc.dungLuong);
+    abort = new AbortController();
+    try {
+      const data = await downloadFile(doc.driveId, {
+        expectedSize: doc.dungLuong,
+        signal: abort.signal,
+        onProgress: (l, t) => !destroyed && showLoading(l, t),
+      });
+      if (destroyed) return;
+      showMessage('Đang mở tài liệu…');
+      loadingTask = pdfjsLib.getDocument({
+        data,
+        cMapUrl: `${ASSETS}cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `${ASSETS}standard_fonts/`,
+        wasmUrl: `${ASSETS}wasm/`,
+        iccUrl: `${ASSETS}iccs/`,
+      });
+      pdf = await loadingTask.promise;
+      if (destroyed) return;
+      total = pdf.numPages;
+      $('#pgTotal').textContent = total;
+
+      sizes = [];
+      for (let i = 1; i <= total; i++) {
+        const page = await pdf.getPage(i);
+        if (destroyed) return;
+        const vp = page.getViewport({ scale: 1 });
+        sizes.push({ w: vp.width, h: vp.height });
+      }
+      buildPages();
+      statusEl.hidden = true;
+      viewer.focus({ preventScroll: true });
+    } catch (e) {
+      if (destroyed || e?.kind === 'aborted') return;
+      console.error(e);
+      showError(e);
+    }
+  }
+
+  // ---------- Bố trí trang ----------
+  function typicalWidth() {
+    // Chiều rộng hay gặp nhất (bỏ qua vài trang khổ ngang)
+    const freq = new Map();
+    for (const s of sizes) freq.set(Math.round(s.w), (freq.get(Math.round(s.w)) || 0) + 1);
+    return [...freq.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  }
+
+  function fitScale() {
+    const avail = viewer.clientWidth - 2 * PAGE_GAP - 2; // chừa 2px tránh thanh cuộn ngang do làm tròn
+    return Math.max(0.25, avail / (typicalWidth() * CSS_UNITS));
+  }
+
+  function computeScale() {
+    if (zoomMode === 'fit') return fitScale();
+    if (zoomMode === 'auto') return Math.min(1.5, fitScale());
+    return scale;
+  }
+
+  function buildPages() {
+    pagesEl.innerHTML = sizes
+      .map((_, i) => `<div class="page" data-page="${i + 1}" aria-label="Trang ${i + 1}"><span class="pnum">${i + 1}</span></div>`)
+      .join('');
+    pageEls = [...pagesEl.children];
+    scale = computeScale();
+    applyLayout();
+    goTo(Math.min(Math.max(1, startPage), total), false);
+  }
+
+  function applyLayout() {
+    pageEls.forEach((el, i) => {
+      el.style.width = `${Math.floor(sizes[i].w * CSS_UNITS * scale)}px`;
+      el.style.height = `${Math.floor(sizes[i].h * CSS_UNITS * scale)}px`;
+    });
+    $('#zoomTxt').textContent = `${Math.round(scale * 100)}%`;
+    // Vẽ lại các trang đang hiện ở tỉ lệ mới
+    for (const n of [...rendered.keys()]) unrender(n);
+    observer?.disconnect();
+    observer = new IntersectionObserver(onIntersect, { root: viewer, rootMargin: '150% 0px' });
+    pageEls.forEach((el) => observer.observe(el));
+  }
+
+  function setScale(newScale, mode) {
+    if (!pdf) return;
+    zoomMode = mode;
+    newScale = Math.min(4, Math.max(0.25, newScale));
+    // Giữ nguyên chỗ đang đọc khi đổi tỉ lệ
+    const el = pageEls[current - 1];
+    const frac = el ? (viewer.scrollTop - el.offsetTop) / el.offsetHeight : 0;
+    const centerX = (viewer.scrollLeft + viewer.clientWidth / 2) / Math.max(1, viewer.scrollWidth);
+    scale = newScale;
+    applyLayout();
+    if (el) viewer.scrollTop = el.offsetTop + frac * el.offsetHeight;
+    viewer.scrollLeft = centerX * viewer.scrollWidth - viewer.clientWidth / 2;
+  }
+
+  const zoomIn = () => setScale(ZOOMS.find((z) => z > scale + 0.001) ?? 4, 'manual');
+  const zoomOut = () => setScale([...ZOOMS].reverse().find((z) => z < scale - 0.001) ?? 0.25, 'manual');
+
+  // ---------- Vẽ trang (chỉ các trang gần màn hình) ----------
+  function onIntersect(entries) {
+    for (const en of entries) {
+      const n = Number(en.target.dataset.page);
+      if (en.isIntersecting) renderPage(n);
+      else unrender(n);
+    }
+  }
+
+  async function renderPage(n) {
+    if (rendered.has(n) || !pdf) return;
+    const entry = { canvas: document.createElement('canvas'), task: null };
+    rendered.set(n, entry);
+    try {
+      const page = await pdf.getPage(n);
+      if (rendered.get(n) !== entry) return; // đã bị huỷ trong lúc chờ
+      const vp = page.getViewport({ scale: scale * CSS_UNITS });
+      let out = Math.min(window.devicePixelRatio || 1, 2);
+      if (vp.width * vp.height * out * out > MAX_CANVAS_PIXELS) out = Math.sqrt(MAX_CANVAS_PIXELS / (vp.width * vp.height));
+      const { canvas } = entry;
+      canvas.width = Math.floor(vp.width * out);
+      canvas.height = Math.floor(vp.height * out);
+      pageEls[n - 1].append(canvas);
+      entry.task = page.render({
+        canvas,
+        viewport: vp,
+        transform: out !== 1 ? [out, 0, 0, out, 0, 0] : undefined,
+      });
+      await entry.task.promise;
+      pageEls[n - 1].classList.add('ready');
+    } catch (e) {
+      if (e?.name !== 'RenderingCancelledException') console.warn(`Lỗi vẽ trang ${n}`, e);
+    }
+  }
+
+  function unrender(n) {
+    const entry = rendered.get(n);
+    if (!entry) return;
+    rendered.delete(n);
+    entry.task?.cancel();
+    entry.canvas.remove();
+    entry.canvas.width = entry.canvas.height = 0; // trả bộ nhớ
+    pageEls[n - 1]?.classList.remove('ready');
+  }
+
+  // ---------- Trang hiện tại ----------
+  function pageAtScroll() {
+    const y = viewer.scrollTop + viewer.clientHeight * 0.3;
+    let lo = 0;
+    let hi = pageEls.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (pageEls[mid].offsetTop <= y) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  }
+
+  let urlTimer = null;
+  let announced = false;
+  function setCurrent(n) {
+    if (n === current && announced) return;
+    announced = true;
+    current = n;
+    if (document.activeElement !== pgInput) pgInput.value = n;
+    $('#posBar').style.width = `${(n / total) * 100}%`;
+    document.dispatchEvent(new CustomEvent('reader:pagechange', { detail: { docId: doc.id, page: n, total } }));
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(() => {
+      if (!destroyed) history.replaceState(null, '', `#/doc/${encodeURIComponent(doc.id)}?p=${current}`);
+    }, 400);
+  }
+
+  function goTo(n, smooth = false) {
+    if (!pageEls.length) return;
+    n = Math.min(Math.max(1, n), total);
+    const top = pageEls[n - 1].offsetTop - PAGE_GAP / 2;
+    viewer.scrollTo({ top, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+    setCurrent(n);
+  }
+
+  let scrollRaf = 0;
+  function onScroll() {
+    if (scrollRaf || !pageEls.length) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      setCurrent(pageAtScroll());
+    });
+  }
+
+  // ---------- Sự kiện ----------
+  function onClick(e) {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'prev') goTo(current - 1);
+    else if (act === 'next') goTo(current + 1);
+    else if (act === 'in') zoomIn();
+    else if (act === 'out') zoomOut();
+    else if (act === 'fit') setScale(fitScale(), 'fit');
+    else if (act === 'retry') load();
+  }
+
+  function onPageInput(e) {
+    if (e.key === 'Enter') {
+      const n = parseInt(pgInput.value, 10);
+      if (Number.isFinite(n)) goTo(n);
+      pgInput.value = current;
+      viewer.focus({ preventScroll: true });
+    } else if (e.key === 'Escape') {
+      pgInput.value = current;
+      pgInput.blur();
+    }
+  }
+
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest?.('input, textarea, select')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomIn(); }
+    else if (e.key === '-') { e.preventDefault(); zoomOut(); }
+  }
+
+  let resizeTimer = null;
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (pdf && zoomMode !== 'manual') setScale(computeScale(), zoomMode);
+    }, 150);
+  }
+
+  root.addEventListener('click', onClick);
+  pgInput.addEventListener('keydown', onPageInput);
+  pgInput.addEventListener('blur', () => { pgInput.value = current; });
+  pgInput.addEventListener('focus', () => pgInput.select());
+  viewer.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('resize', onResize);
+
+  function cleanupPdf() {
+    abort?.abort();
+    observer?.disconnect();
+    for (const n of [...rendered.keys()]) unrender(n);
+    loadingTask?.destroy();
+    loadingTask = null;
+    pdf = null;
+    pageEls = [];
+    pagesEl.innerHTML = '';
+  }
+
+  load();
+
+  return function destroy() {
+    destroyed = true;
+    clearTimeout(urlTimer);
+    clearTimeout(resizeTimer);
+    cancelAnimationFrame(scrollRaf);
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', onResize);
+    cleanupPdf();
+  };
 }

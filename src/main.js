@@ -1,6 +1,6 @@
 // Điểm khởi động: tải danh mục rồi điều hướng theo địa chỉ sau dấu #.
-//   #/             -> Thư viện
-//   #/doc/<id>     -> Trình đọc
+//   #/[?bộ lọc]        -> Thư viện
+//   #/doc/<id>[?p=N]   -> Trình đọc (mở tại trang N)
 
 import { loadCatalog } from './catalog.js';
 import { renderLibrary } from './views/library.js';
@@ -8,13 +8,16 @@ import { renderReader } from './views/reader.js';
 import { esc } from './util.js';
 
 const app = document.getElementById('app');
+let cleanup = null; // hàm dọn dẹp của màn hình đang hiện
 
 function route(cat) {
+  cleanup?.();
+  cleanup = null;
   const hash = location.hash.replace(/^#/, '') || '/';
-  const m = hash.match(/^\/doc\/([^/?]+)/);
+  const m = hash.match(/^\/doc\/([^/?]+)(?:\?(.*))?/);
   if (m) {
-    document.title = 'Đọc TCVN';
-    renderReader(app, cat, decodeURIComponent(m[1]));
+    const page = parseInt(new URLSearchParams(m[2] ?? '').get('p'), 10);
+    cleanup = renderReader(app, cat, decodeURIComponent(m[1]), { page: page > 0 ? page : undefined });
   } else {
     document.title = 'Thư viện — Đọc TCVN';
     renderLibrary(app, cat);
