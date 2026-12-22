@@ -231,9 +231,9 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Commit.
 
 **P8 — Triển khai**
-- ☐ Đẩy lên GitHub, bật GitHub Pages (hoặc Netlify).
+- ☑ Đẩy lên GitHub, bật GitHub Pages: https://rugaovina2208.github.io/tcvn/ (kho công khai Rugaovina2208/tcvn, nhánh `main`; GitHub Actions tự build mỗi lần push, API key lấy từ secret `VITE_GDRIVE_API_KEY`).
 - ☐ Thêm tên miền webapp vào giới hạn API key.
-- ☐ README: cách dùng, cách thêm tài liệu, cách sao lưu tiến độ.
+- ☑ README: cách dùng, cách thêm tài liệu, cách sao lưu tiến độ.
 - ☐ Gắn nhãn phiên bản `v0.1.0`.
 
 ---
