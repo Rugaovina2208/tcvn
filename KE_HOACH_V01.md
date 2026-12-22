@@ -193,12 +193,12 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Commit.
 
 **P3 — Tìm & lọc**
-- ☐ Hàm bỏ dấu + chuẩn hoá số hiệu (`4453:1995` = `4453-1995`).
-- ☐ Ô tìm lọc tức thì, tô sáng.
-- ☐ Lọc trạng thái, loại, nhóm, năm; đếm số lượng; chip; Xoá lọc.
-- ☐ Sắp xếp; giữ trạng thái trên URL.
-- ☐ Kiểm tra với 10 câu tìm mẫu (Claude viết sẵn).
-- ☐ Commit.
+- ☑ Hàm bỏ dấu + chuẩn hoá số hiệu (`4453:1995` = `4453-1995`): `src/search.js`.
+- ☑ Ô tìm lọc tức thì, tô sáng; phím tắt `/`, phím Esc xoá ô tìm.
+- ☑ Lọc trạng thái, loại, nhóm, năm; đếm số lượng (theo các bộ lọc khác đang bật); chip; Xoá lọc; báo "Không tìm thấy".
+- ☑ Sắp xếp; giữ trạng thái trên URL (vd `#/?q=coc+khoan&nhom=be-tong,thep-son`), quay về từ tài liệu vẫn giữ bộ lọc.
+- ☑ Kiểm tra với 15 câu tìm mẫu + tô sáng: `npm run test:search` → tất cả đúng.
+- ☑ Commit.
 
 **P4a — Trình đọc (lõi)**
 - ☐ Tải PDF từ Drive API có thanh %; báo lỗi rõ ràng.

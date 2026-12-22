@@ -3,6 +3,7 @@
 
 import { esc } from '../util.js';
 import { getProgress } from '../progress.js';
+import { getLibraryHash } from './library.js';
 
 export function renderReader(root, cat, id) {
   const doc = cat.byId.get(id);
@@ -18,7 +19,7 @@ export function renderReader(root, cat, id) {
   const p = getProgress(doc);
   root.innerHTML = `
     <div class="page-msg">
-      <a href="#/">← Thư viện</a>
+      <a href="${getLibraryHash()}">← Thư viện</a>
       <div class="code">${esc(doc.soHieu)}</div>
       <h1>${esc(doc.ten)}</h1>
       <p>${esc(doc.loaiTen)} · ${esc(doc.nhomTen)} · năm ${doc.nam} · ${doc.soTrang} trang</p>
