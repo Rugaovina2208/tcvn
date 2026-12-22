@@ -175,12 +175,12 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 - ☑ Ghép kết quả vào dữ liệu chữ; kết quả từ OCR có nhãn "chữ nhận dạng, có thể sai".
 - ☑ Commit + push.
 
-**P6 — Ghi chú / tô sáng**
-- ☐ Khoanh vùng tô sáng (chuột + ngón tay), bôi chữ để tô; chọn màu; thêm ghi chú.
-- ☐ Bảng "Ghi chú" trong trình đọc: theo trang, nhảy tới, sửa, xoá.
-- ☐ Ghi chú vào đồng bộ (P2) + sao lưu (P1); thử 2 máy.
-- ☐ (B) Số ghi chú + lọc "Có ghi chú" ở Thư viện; xuất ghi chú ra văn bản.
-- ☐ Commit + push.
+**P6 — Ghi chú / tô sáng** — ✔ **XONG 23/12/2026** (còn anh thử đồng bộ 2 máy)
+- ☑ Khoanh vùng tô sáng (chuột + ngón tay), bôi chữ để tô; chọn màu; thêm ghi chú.
+- ☑ Bảng "Ghi chú" trong trình đọc: theo trang, nhảy tới, sửa, xoá.
+- ◐ Ghi chú vào đồng bộ (P2) + sao lưu (P1); ☐ thử 2 máy (anh làm).
+- ☑ (B) Số ghi chú + lọc "Có ghi chú" ở Thư viện; xuất ghi chú ra văn bản.
+- ☑ Commit + push.
 
 **P7 — Đọc offline (PWA)**
 - ☐ Cài được như ứng dụng (máy tính: biểu tượng cài trên thanh địa chỉ; iPhone: Chia sẻ → Thêm vào MH chính).
@@ -246,3 +246,4 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | 22/12/2026 | P4 | Trình đọc: lớp chữ trong suốt của PDF.js trên các trang đang hiện (vẽ **sau** ảnh trang nên không làm chậm lật trang); đo bằng điểm ảnh: 99,9% chữ in nằm trong lớp chữ, lệch 0 px. Ô tìm (nút 🔍 / Ctrl+F / F3): tìm đúng cụm, không dấu, qua xuống dòng; tô vàng, chỗ đang xem tô cam, "4 / 8", Enter / Shift+Enter, Esc đóng; không có đúng cụm thì tô từng từ. Mở từ Thư viện (`&q=`) tự tô từ khoá và nhảy tới kết quả đầu từ trang đó. Tài liệu font cũ TCVN3 (4453, 5637): tìm được, chép chữ tự đổi sang Unicode. Bản scan / chữ mã hoá lạ: báo rõ lý do. Bộ ghép chữ dùng chung với `npm run text` (`src/pagetext.js`, dữ liệu chữ xuất ra không đổi); thêm 8 kiểm thử. Chưa thử trên iPhone thật | Xong |
 | 22/12/2026 | P4 (sửa) | Người dùng mở TCVN 4453 trên web: "Không kết nối được tới Google Drive — Failed to fetch". Nguyên nhân: Google **tạm chặn tải file từ mạng nhà** (trang "Sorry… your computer or network may be sending automated queries"), do hôm nay mở/tải PDF nhiều lần lúc thử nghiệm; đọc thông tin file vẫn được, chỉ tải nội dung bị chặn. Không phải lỗi code, thường tự hết sau vài giờ. Sửa: webapp nhận ra trường hợp này và báo đúng lý do + cách xử lý (đợi, dùng 4G, Mở trên Google Drive). Bản đọc offline (P7) sẽ giảm số lần tải lại | Xong |
 | 22/12/2026 | P5 | `npm run ocr`: Tesseract tiếng Việt (tesseract.js, chạy bằng Node, không cần cài phần mềm), 300 dpi, 6 luồng; **958 trang scan trong ≈9 phút (0,5 giây/trang)**; lưu từng trang vào `data/ocr/` nên ngắt giữa chừng chạy lại làm tiếp; in thời gian còn lại. Kết quả: độ tin cậy 73–93% ở 19 tài liệu scan (số liệu thống kê giống tài liệu có chữ thật: ~80% từ có dấu, đủ từ thông dụng); bỏ các trang tin cậy < 50% (trang hình vẽ / bảng trong TCVN 8790, 7201, 6477). Dùng được **913 trang OCR, 40/40 tài liệu tìm được trong nội dung** (dữ liệu chữ 4,5 MB). Thư viện: kết quả ở trang OCR có nhãn vàng "chữ nhận dạng, có thể sai". Trình đọc: tài liệu scan tìm theo chữ OCR — nhảy đúng trang nhưng không tô được vị trí. `npm run text` chạy lại vẫn giữ chữ OCR. Claude chỉ xem số liệu, không đọc chữ | Xong |
+| 23/12/2026 | P6 | Tô sáng: bôi chữ → thanh 4 màu (vàng, xanh lá, xanh dương, hồng) → tô (đo: vùng tô phủ 100% chữ đã bôi); nút ✎ khoanh vùng bằng chuột / ngón tay (dùng được bản scan). Vị trí lưu theo tỉ lệ trang → đúng ở mọi mức phóng to, mọi máy. Bấm vùng tô → ô ghi chú (đổi màu, viết, xoá; điện thoại: ô nằm ở cuối màn hình). Bảng bên phải: mục Ghi chú (nhảy tới + nháy sáng, sửa, xoá, **Xuất văn bản** .txt). Thư viện: dấu ✎ số ghi chú + lọc "Có ghi chú" (`nt=1`). Dữ liệu `notes` trong tiến độ v2 → tự đồng bộ (bản sửa sau cùng thắng, xoá = đánh dấu) + nằm trong file sao lưu; 7 kiểm thử mới (có khớp 2 máy). Chưa thử thật trên 2 máy / iPhone | Xong (chờ anh thử 2 máy) |

@@ -13,7 +13,8 @@
 //       total: 97|null,                   // số trang thật của file (F-07)
 //       finished: { value: true, at: ISO } | null,
 //       bookmarks: { "12": { label, createdAt, at, deleted? } },  // xoá = đánh dấu deleted (không biến mất)
-//       notes: {}                         // ghi chú / tô sáng (V02-P6), cùng kiểu với bookmarks
+//       notes: { "<id>": { page, rects: [[x, y, w, h], …], color, text, quote, createdAt, at, deleted? } }
+//                                         // tô sáng / ghi chú (V02-P6): rects tính theo tỉ lệ trang (0–1)
 //     }
 //   }
 // }
@@ -99,11 +100,20 @@ function cleanDoc(r) {
     for (const [k, v] of Object.entries(r[key] ?? {})) {
       if (!v || typeof v !== 'object' || !isTime(v.at)) continue;
       if (key === 'bookmarks' && !posInt(k)) continue;
+      if (key === 'notes' && !v.deleted && !validNote(v)) continue;
       d[key][k] = { ...v, ...(key === 'bookmarks' ? { label: String(v.label ?? '') } : {}), deleted: v.deleted ? true : undefined };
       if (!d[key][k].deleted) delete d[key][k].deleted;
     }
   }
   return d;
+}
+
+// ---------- Ghi chú / tô sáng (V02-P6) ----------
+export const NOTE_COLORS = ['yellow', 'green', 'blue', 'pink'];
+const num01 = (x) => typeof x === 'number' && Number.isFinite(x) && x >= -0.01 && x <= 1.01;
+function validNote(v) {
+  return Boolean(posInt(v.page) && Array.isArray(v.rects) && v.rects.length > 0 && v.rects.length <= 200
+    && v.rects.every((r) => Array.isArray(r) && r.length === 4 && r.every(num01)));
 }
 
 /** Dữ liệu bất kỳ phiên bản (1 hoặc 2) → v2 sạch. */
@@ -402,6 +412,58 @@ export function removeBookmark(docId, page) {
   r.bookmarks[page] = { ...r.bookmarks[page], deleted: true, at: now() };
   save();
 }
+
+const clean = (n) => ({
+  page: posInt(n.page),
+  rects: n.rects.map((r) => r.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 10000) / 10000)),
+  color: NOTE_COLORS.includes(n.color) ? n.color : 'yellow',
+  text: String(n.text ?? '').slice(0, 4000),
+  quote: String(n.quote ?? '').slice(0, 2000),
+});
+
+/**
+ * Thêm vùng tô sáng / ghi chú.
+ * @param {{page:number, rects:number[][], color?:string, text?:string, quote?:string}} note
+ * @returns {string} id của ghi chú
+ */
+export function addNote(docId, note) {
+  if (!validNote(note)) throw new Error('Vùng tô sáng không hợp lệ.');
+  const r = rec(docId, true);
+  const t = now();
+  const id = `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+  r.notes[id] = { ...clean(note), createdAt: t, at: t };
+  save();
+  return id;
+}
+
+/** Sửa màu / nội dung ghi chú. */
+export function updateNote(docId, id, patch) {
+  const r = rec(docId);
+  const old = r?.notes[id];
+  if (!old || old.deleted) return;
+  r.notes[id] = { ...old, ...clean({ ...old, ...patch }), at: now() };
+  save();
+}
+
+export function removeNote(docId, id) {
+  const r = rec(docId);
+  const old = r?.notes[id];
+  if (!old || old.deleted) return;
+  r.notes[id] = { ...old, deleted: true, at: now() };
+  save();
+}
+
+/** Ghi chú của 1 tài liệu, theo trang rồi theo vị trí từ trên xuống. */
+export function getNotes(docId) {
+  const r = rec(docId);
+  if (!r) return [];
+  return Object.entries(r.notes)
+    .filter(([, n]) => !n.deleted)
+    .map(([id, n]) => ({ id, ...n }))
+    .sort((a, b) => a.page - b.page || a.rects[0][1] - b.rects[0][1] || a.rects[0][0] - b.rects[0][0]);
+}
+
+export const noteCount = (docId) => getNotes(docId).length;
 
 // ---------- Cài đặt ----------
 

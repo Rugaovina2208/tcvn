@@ -1,6 +1,6 @@
 // Bảng "Tiến độ của bạn" bên phải Trình đọc (P5):
 // % đã xem, trạng thái, lần đọc cuối, gợi ý "Đã đọc xong", bản đồ trang, dấu trang,
-// công tắc tự ghi nhận, đặt lại tiến độ.
+// ghi chú / tô sáng (V02-P6, danh sách do reader-notes.js vẽ), công tắc tự ghi nhận, đặt lại tiến độ.
 
 import { esc, timeAgo } from '../util.js';
 import * as progress from '../progress.js';
@@ -11,9 +11,10 @@ const dateTime = (iso) =>
 
 /**
  * @param {HTMLElement} el
- * @param {{doc:object, total:number, getCurrent:()=>number, goTo:(n:number)=>void, onPick?:()=>void}} opt
+ * @param {{doc:object, total:number, getCurrent:()=>number, goTo:(n:number)=>void, onPick?:()=>void,
+ *   onNotesClick?:(e:MouseEvent)=>boolean, onExport?:()=>void}} opt
  */
-export function createPanel(el, { doc, total, getCurrent, goTo, onPick }) {
+export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesClick, onExport }) {
   el.innerHTML = `
     <section class="psec" aria-labelledby="p-h">
       <h2 id="p-h">Tiến độ của bạn</h2>
@@ -41,6 +42,11 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick }) {
         <div class="sactions"><button type="submit" class="btn">Lưu</button><button type="button" class="btn ghost" data-pact="bm-cancel">Huỷ</button></div>
       </form>
       <div class="bmlist" id="bm-list"></div>
+    </section>
+    <section class="psec" aria-labelledby="nt-h">
+      <div class="prow"><h3 id="nt-h" class="plabel">Ghi chú (<span id="nt-n">0</span>)</h3>
+        <button type="button" class="linkbtn" data-pact="nt-export" title="Tải file .txt gồm các đoạn tô sáng và ghi chú (để dán vào báo cáo)">Xuất văn bản</button></div>
+      <div class="ntlist" id="nt-list"></div>
     </section>
     <section class="psec pfoot">
       <label class="pcheck"><input type="checkbox" id="p-auto" /> Tự động ghi nhận trang đã xem</label>
@@ -98,6 +104,7 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick }) {
   }
 
   el.addEventListener('click', (e) => {
+    if (onNotesClick?.(e)) return;
     const cell = e.target.closest('.cell[data-page]');
     if (cell) { goTo(Number(cell.dataset.page)); onPick?.(); return; }
     const go = e.target.closest('[data-go]');
@@ -107,9 +114,10 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick }) {
     const act = e.target.closest('[data-pact]')?.dataset.pact;
     if (act === 'finish') progress.setFinished(doc.id, true);
     else if (act === 'bm-new') openBookmarkForm();
+    else if (act === 'nt-export') onExport?.();
     else if (act === 'bm-cancel') $('#bm-form').hidden = true;
     else if (act === 'reset') {
-      if (confirm(`Đặt lại tiến độ của ${doc.soHieu}?\nCác trang đã xem và trạng thái "Đã xong" sẽ bị xoá. Dấu trang được giữ lại.`)) progress.resetDoc(doc.id);
+      if (confirm(`Đặt lại tiến độ của ${doc.soHieu}?\nCác trang đã xem và trạng thái "Đã xong" sẽ bị xoá. Dấu trang và ghi chú được giữ lại.`)) progress.resetDoc(doc.id);
     }
   });
 

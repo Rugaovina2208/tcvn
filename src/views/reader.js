@@ -4,7 +4,8 @@
 // tự ghi nhận trang đã xem (hiện trên màn hình ≥ 5 giây), lưu trang đang đọc,
 // bảng Tiến độ, dấu trang, nút Đã đọc xong (P5);
 // điện thoại: thanh điều khiển dưới, chụm 2 ngón để phóng to, báo mất mạng (P6);
-// V02-P4: lớp chữ trên trang (bôi chọn, chép chữ) + ô tìm trong tài liệu (reader-find.js).
+// V02-P4: lớp chữ trên trang (bôi chọn, chép chữ) + ô tìm trong tài liệu (reader-find.js);
+// V02-P6: tô sáng + ghi chú (reader-notes.js).
 //
 // Mỗi khi đổi trang còn phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
@@ -20,6 +21,7 @@ import { downloadFile, driveViewUrl, DriveError } from '../drive.js';
 import { createSidebar } from './reader-sidebar.js';
 import { createPanel } from './reader-panel.js';
 import { createFind } from './reader-find.js';
+import { createNotes } from './reader-notes.js';
 import { fromTcvn3 } from '../pagetext.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -90,6 +92,8 @@ export function renderReader(root, cat, id, params = {}) {
         <div class="rtools">
           <button type="button" class="ib" data-act="find" aria-label="Tìm trong tài liệu" title="Tìm trong tài liệu (Ctrl+F)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+          <button type="button" class="ib" data-act="area" aria-pressed="false" aria-label="Khoanh vùng để tô sáng" title="Khoanh vùng để tô sáng / ghi chú (dùng được cả bản scan). Hoặc bôi chữ rồi chọn màu.">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></button>
           <button type="button" class="ib" data-act="bm" aria-label="Thêm dấu trang" title="Thêm dấu trang cho trang đang đọc">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button>
           <button type="button" class="ib wide finish" data-act="finish" aria-pressed="false">✓ Đã đọc xong</button>
@@ -159,6 +163,17 @@ export function renderReader(root, cat, id, params = {}) {
     getText,
     goTo: (n) => goTo(n),
     viewer,
+  });
+  const notes = createNotes({
+    root,
+    doc,
+    viewer,
+    pagesEl,
+    pageEl: (n) => pageEls[n - 1],
+    isTcvn3: (n) => find.isTcvn3(n),
+    toast: (t, ms) => toast(t, ms),
+    onPick: () => { if (isNarrowPanel()) togglePanel(false); },
+    onModeChange: (on) => root.querySelectorAll('[data-act=area]').forEach((b) => b.setAttribute('aria-pressed', String(on))),
   });
 
   // ---------- Thông báo tải / lỗi ----------
@@ -254,7 +269,10 @@ export function renderReader(root, cat, id, params = {}) {
         getCurrent: () => current,
         goTo,
         onPick: () => { if (isNarrowPanel()) togglePanel(false); },
+        onNotesClick: (e) => notes.onListClick(e),
+        onExport: () => notes.exportText(),
       });
+      notes.attachList($('#nt-list'), $('#nt-n'));
       progress.setCurrentPage(doc.id, current);
       lastSuggest = progress.getProgress(doc).suggestDone;
       unsubscribe = progress.subscribe(onProgressChange);
@@ -299,6 +317,7 @@ export function renderReader(root, cat, id, params = {}) {
     pageEls = [...pagesEl.children];
     scale = computeScale();
     applyLayout();
+    notes.draw(true);
     goTo(Math.min(Math.max(1, startPage), total), false);
   }
 
@@ -484,6 +503,7 @@ export function renderReader(root, cat, id, params = {}) {
     else if (act === 'goto') askPage();
     else if (act === 'fs') toggleFullscreen();
     else if (act === 'panel') { if (isNarrow()) toggleSide(false); togglePanel(); }
+    else if (act === 'area') notes.toggleArea();
     else if (act === 'find') { if (find.isOpen() && document.activeElement?.id !== 'fq') find.open(); else if (find.isOpen()) find.close(); else find.open(); }
     else if (act === 'bm' && panel) { togglePanel(true); panel.openBookmarkForm(); }
     else if (act === 'finish' && panel) progress.setFinished(doc.id, !progress.getProgress(doc).finished);
@@ -503,6 +523,7 @@ export function renderReader(root, cat, id, params = {}) {
 
   function onKey(e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); find.open(); return; }
+    if (e.key === 'Escape' && notes.escape()) { e.preventDefault(); return; }
     if (e.key === 'F3') { e.preventDefault(); if (!find.isOpen()) find.open(); else if (e.shiftKey) find.prev(); else find.next(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest?.('input, textarea, select')) return;
@@ -564,6 +585,8 @@ export function renderReader(root, cat, id, params = {}) {
   let warnedSave = false;
   function onProgressChange() {
     if (!panel) return;
+    notes.draw();
+    notes.renderList();
     const p = panel.renderStats();
     $('#posBar').style.width = `${p.percent}%`;
     $('#mPct').textContent = `${p.percent}%`;
@@ -714,6 +737,7 @@ export function renderReader(root, cat, id, params = {}) {
   return function destroy() {
     destroyed = true;
     find.destroy();
+    notes.destroy();
     clearTimeout(urlTimer);
     clearTimeout(resizeTimer);
     clearTimeout(toastTimer);

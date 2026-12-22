@@ -168,5 +168,34 @@ try { P.importBackup(JSON.stringify({ app: 'doc-tcvn', version: 3, docs: {} }));
 check('file của phiên bản mới hơn → báo lỗi', err.includes('mới hơn'), err);
 check('dữ liệu hỏng trong file bị bỏ qua, không làm vỡ webapp', (() => { try { P.importBackup(JSON.stringify({ version: 2, docs: { x: { seen: { abc: 1, 3: 'không phải giờ' }, current: 'x', bookmarks: { 0: {} } } } })); return P.getProgress({ id: 'x', soTrang: 5 }).seenCount === 0; } catch { return false; } })());
 
+// ---------- V02-P6: ghi chú / tô sáng ----------
+console.log('\n— Ghi chú / tô sáng —');
+P._setStorage(store(new Map()));
+const n1 = P.addNote(D.id, { page: 3, rects: [[0.1, 0.2, 0.5, 0.02]], color: 'green', quote: 'chữ bôi', text: '' });
+const n2 = P.addNote(D.id, { page: 1, rects: [[0.1, 0.5, 0.3, 0.1]] });
+let ns = P.getNotes(D.id);
+check('thêm 2 ghi chú → xếp theo trang', ns.length === 2 && ns[0].id === n2 && ns[1].id === n1 && ns[0].color === 'yellow');
+P.updateNote(D.id, n1, { text: 'Kiểm tra lại bảng này', color: 'pink' });
+ns = P.getNotes(D.id);
+check('sửa ghi chú: đổi màu + thêm lời ghi', ns[1].text === 'Kiểm tra lại bảng này' && ns[1].color === 'pink' && ns[1].quote === 'chữ bôi');
+check('vùng tô không hợp lệ → báo lỗi', (() => { try { P.addNote(D.id, { page: 0, rects: [] }); return false; } catch { return true; } })());
+const bk3 = P.exportBackup();
+P.removeNote(D.id, n2);
+check('xoá ghi chú → còn 1, ghi chú đã xoá vẫn lưu dấu (để đồng bộ)', P.noteCount(D.id) === 1 && P.snapshot().docs[D.id].notes[n2].deleted === true);
+P.importBackup(bk3);
+check('nhập file sao lưu → ghi chú đã xoá được khôi phục', P.noteCount(D.id) === 2);
+// 2 máy: máy A sửa ghi chú, máy B xoá ghi chú khác, máy B thêm ghi chú mới
+P._setStorage(store(new Map()));
+const base = P.addNote(D.id, { page: 2, rects: [[0, 0, 1, 0.1]] });
+const other = P.addNote(D.id, { page: 4, rects: [[0, 0, 1, 0.1]] });
+const shared = P.snapshot();
+const nA = onA(() => { P._replaceAll(shared); P.updateNote(D.id, base, { text: 'sửa ở máy A' }); });
+const nB = onB(() => { P._replaceAll(shared); P.removeNote(D.id, other); P.addNote(D.id, { page: 9, rects: [[0.2, 0.2, 0.2, 0.2]], text: 'mới ở máy B' }); });
+P._setStorage(store(new Map()));
+P._replaceAll(P.mergeData(nA, nB));
+ns = P.getNotes(D.id);
+check('khớp 2 máy: giữ lời sửa ở A, ghi chú B xoá thì mất, ghi chú B thêm thì có', ns.length === 2 && ns[0].text === 'sửa ở máy A' && ns[1].page === 9, JSON.stringify(ns.map((n) => [n.page, n.text])));
+check('ghi chú hỏng trong dữ liệu bị bỏ qua', Object.keys(P.normalize({ version: 2, docs: { x: { notes: { a: { page: 1, rects: [[5, 0, 0, 0]], at: '2026-12-22T00:00:00.000Z' }, b: { page: 2, at: '2026-12-22T00:00:00.000Z' } } } } }).docs.x.notes).length === 0);
+
 console.log(fail ? `\n${fail} trường hợp SAI` : '\nTất cả đều đúng ✔');
 process.exit(fail ? 1 : 0);

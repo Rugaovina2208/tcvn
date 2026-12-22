@@ -16,6 +16,7 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - Lọc theo Lĩnh vực, Loại văn bản, Năm, Trạng thái đọc (Chưa đọc / Đang đọc / Đã xong). Điện thoại: bấm các chip dưới ô tìm.
 - Bật **Tìm trong nội dung** (cạnh tiêu đề "Tất cả tài liệu") để tìm chữ *bên trong* các trang, ví dụ `lop be tong bao ve`. Kết quả xếp theo tài liệu → trang → đoạn trích tô vàng; bấm vào là mở đúng trang. Mỗi từ gõ vào phải có trong cùng một trang; trang có đúng cả cụm được xếp trước. Lần bật đầu tiên tải khoảng 2,4 MB dữ liệu chữ.
   Trang **bản scan** (ảnh chụp, không có lớp chữ) được tìm bằng chữ do máy nhận dạng (OCR); kết quả ở các trang đó có nhãn vàng *"chữ nhận dạng, có thể sai"* vì OCR có thể sai chữ, sai dấu.
+- Tài liệu có ghi chú hiện dấu **✎ số ghi chú** cạnh tên; lọc **Có ghi chú** ở mục Trạng thái đọc (điện thoại: chip "✎ Có ghi chú").
 - Có thể gửi link đang lọc cho người khác — họ mở ra sẽ thấy đúng bộ lọc đó.
 - Ô **Tiếp tục đọc** hiện 3 tài liệu đọc gần nhất; bấm **Tiếp tục** để mở đúng trang đang dở.
 
@@ -26,6 +27,8 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - **Toàn màn hình:** nút ⛶ hoặc phím **F** (máy tính).
 - **Mở trên Drive:** mở file gốc trên Google Drive (khi cần tải về hoặc in).
 - **Tìm trong tài liệu:** nút 🔍 hoặc **Ctrl+F**. Chỗ khớp được tô vàng ngay trên trang, chỗ đang xem tô cam; **Enter** / nút ⌄ sang kết quả sau, **Shift+Enter** / nút ⌃ về kết quả trước, góc ô ghi "3 / 17". Mở từ kết quả *Tìm trong nội dung* ở Thư viện thì từ khoá được tô sẵn.
+- **Tô sáng, ghi chú:** bôi chữ trên trang → thanh chọn màu hiện ra → bấm màu để tô. Với bản scan (hoặc muốn khoanh hình, bảng): bấm nút ✎ rồi kéo chuột / ngón tay khoanh vùng. Bấm vào vùng đã tô để đổi màu, viết ghi chú hoặc xoá.
+  Danh sách ghi chú nằm trong bảng bên phải (điện thoại: chữ "Dấu trang" ở thanh dưới): bấm để nhảy tới, ✎ sửa, ✕ xoá, **Xuất văn bản** để tải file .txt dán vào báo cáo. Ghi chú được đồng bộ qua Google Drive và nằm trong file sao lưu.
 - **Bôi chọn, chép chữ:** kéo chuột (điện thoại: chạm giữ) trên chữ của trang rồi chép như bình thường. Tài liệu bản scan không có lớp chữ nên không bôi chọn / tìm được.
 
 **Tiến độ đọc được tính thế nào**
