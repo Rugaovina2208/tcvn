@@ -17,10 +17,13 @@
     "test": "npm run -s test:search && npm run -s test:progress && npm run -s test:fulltext",
     "dev:lan": "vite --host",
     "text": "node scripts/extract-text.mjs",
-    "test:fulltext": "node scripts/test-fulltext.mjs"
+    "test:fulltext": "node scripts/test-fulltext.mjs",
+    "ocr": "node scripts/ocr.mjs"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "pdf-lib": "^1.17.1",
+    "tesseract.js": "^6.0.1",
     "vite": "^8.4.5"
   },
   "dependencies": {

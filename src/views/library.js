@@ -373,15 +373,16 @@ export function renderLibrary(root, cat) {
       return;
     }
     const idx = FT.getIndex();
-    const withText = Object.values(idx.docs).filter((d) => d.textPages > 0).length;
-    const noText = cat.taiLieu.filter((d) => !(idx.docs[d.id]?.textPages > 0));
+    const withText = Object.values(idx.docs).filter(FT.searchable).length;
+    const noText = cat.taiLieu.filter((d) => !FT.searchable(idx.docs[d.id]));
+    const ocrDocs = cat.taiLieu.filter((d) => idx.docs[d.id]?.ocrPages?.length);
     const list = shown
       .map((x) => ({ ...x, hits: hitsAll.get(x.doc.id) }))
       .sort((a, b) => b.hits.filter((h) => h.exact).length - a.hits.filter((h) => h.exact).length || b.hits.length - a.hits.length || a.doc.stt.localeCompare(b.doc.stt));
     const nPages = list.reduce((n, x) => n + x.hits.length, 0);
     $('#shown').textContent = list.length ? `${list.length} tài liệu · ${nPages} trang khớp` : '';
     const qs = encodeURIComponent(s.q.trim());
-    const note = `<p class="muted ct-note">Tìm trong chữ của ${withText}/${cat.taiLieu.length} tài liệu. ${noText.length ? `<span title="${esc(noText.map((d) => d.soHieu).join(', '))}">${noText.length} tài liệu là bản scan (chưa có lớp chữ)</span> nên chưa tìm được bên trong — sẽ có sau khi nhận dạng chữ (OCR).` : ''} Mỗi từ gõ vào phải có trong cùng một trang.</p>`;
+    const note = `<p class="muted ct-note">Tìm trong chữ của ${withText}/${cat.taiLieu.length} tài liệu. ${noText.length ? `<span title="${esc(noText.map((d) => d.soHieu).join(', '))}">${noText.length} tài liệu là bản scan (chưa có lớp chữ)</span> nên chưa tìm được bên trong.` : ''}${ocrDocs.length ? ` <span title="${esc(ocrDocs.map((d) => d.soHieu).join(', '))}">${ocrDocs.length} tài liệu</span> có trang scan đã được máy nhận dạng chữ — kết quả ở các trang đó có thể sai chữ.` : ''} Mỗi từ gõ vào phải có trong cùng một trang.</p>`;
     if (!list.length) {
       box.innerHTML = `<div class="empty"><p><b>Không trang nào có đủ các từ “${esc(s.q.trim())}”.</b> Thử ít từ hơn, hoặc bỏ bớt bộ lọc.</p></div>${note}`;
       return;
@@ -393,7 +394,7 @@ export function renderLibrary(root, cat) {
         <div class="ct-head"><a class="ct-code" href="${docHref(doc)}?p=${hits[0].page}&q=${qs}">${esc(doc.soHieu)}</a>
           <span class="ct-name">${esc(doc.ten)}</span>
           <span class="muted">${hits.length} trang khớp${exact && exact < hits.length ? ` (${exact} trang đúng cả cụm)` : ''}</span></div>
-        <ol class="ct-hits">${(open ? hits : hits.slice(0, SHOW_HITS)).map((h) => `<li><a href="${docHref(doc)}?p=${h.page}&q=${qs}"><b class="ct-pg">Tr. ${h.page}</b><span>${highlight(FT.snippet(doc.id, h.page, tokens), tokens, esc)}</span></a></li>`).join('')}</ol>
+        <ol class="ct-hits">${(open ? hits : hits.slice(0, SHOW_HITS)).map((h) => `<li><a href="${docHref(doc)}?p=${h.page}&q=${qs}"><b class="ct-pg">Tr. ${h.page}</b><span>${FT.isOcrPage(doc.id, h.page) ? '<i class="ocr-tag" title="Trang này là ảnh scan; chữ do máy nhận dạng (OCR) nên có thể sai chữ, sai dấu">chữ nhận dạng, có thể sai</i> ' : ''}${highlight(FT.snippet(doc.id, h.page, tokens), tokens, esc)}</span></a></li>`).join('')}</ol>
         ${hits.length > SHOW_HITS ? `<button type="button" class="linkbtn" data-ctmore="${esc(doc.id)}">${open ? 'Thu gọn' : `Xem thêm ${hits.length - SHOW_HITS} trang`}</button>` : ''}
       </article>`;
     }).join('') + (list.length > 60 ? `<p class="muted">Còn ${list.length - 60} tài liệu nữa — gõ thêm từ để thu hẹp.</p>` : '') + note;

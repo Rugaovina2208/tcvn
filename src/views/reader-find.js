@@ -34,7 +34,24 @@ export function createFind(bar, o) {
   const pages = new Map(); // n -> { starts, idx, rich } (chữ trang đã chuẩn bị để tìm)
   const layers = new Map(); // n -> { divs, strs, painted:Set<number> } (lớp chữ đang hiện)
   let indexing = null; // Promise khi đang chuẩn bị chữ cả tài liệu
-  let docInfo = null; // từ public/data/text/index.json: tài liệu là bản scan / chữ mã hoá lạ?
+  let docInfo = null; // từ public/data/text/index.json: tài liệu là bản scan / chữ mã hoá lạ? trang nào có chữ OCR?
+  let infoLoading = null;
+  let ocrIdx = null; // n -> chữ nhận dạng (OCR) của trang scan, đã chuẩn bị để tìm
+  let baseHint = '';
+  const loadInfo = () => (infoLoading ??= FT.loadIndex()
+    .then((idx) => { docInfo = idx.docs?.[o.docId] ?? {}; })
+    .catch(() => { docInfo = {}; }));
+  async function loadOcr() {
+    if (ocrIdx) return;
+    await loadInfo();
+    const list = docInfo.ocrPages ?? [];
+    if (!list.length) { ocrIdx = new Map(); return; }
+    try {
+      const res = await fetch(FT.docTextUrl(o.docId));
+      const { pages: txt } = await res.json();
+      ocrIdx = new Map(list.map((n) => [n, indexPage(txt[n - 1] ?? '')]));
+    } catch { ocrIdx = new Map(); }
+  }
   let matches = []; // [{ page, s, e }] theo thứ tự trang
   let byPage = new Map(); // n -> [chỉ số trong matches]
   let sel = -1;
@@ -83,9 +100,9 @@ export function createFind(bar, o) {
     const tokens = tokenize(query);
     clearAll();
     if (!tokens.length) { setCount(''); setHint(''); return; }
-    if (pages.size < o.getTotal()) {
+    if (pages.size < o.getTotal() || !ocrIdx) {
       setCount('Đang đọc chữ…');
-      try { await indexAll(); } catch (e) { if (my === gen) { setCount(''); setHint(`Không đọc được chữ của tài liệu: ${e?.message ?? e}`); } return; }
+      try { await Promise.all([indexAll(), loadOcr()]); } catch (e) { if (my === gen) { setCount(''); setHint(`Không đọc được chữ của tài liệu: ${e?.message ?? e}`); } return; }
       if (my !== gen || destroyed) return;
     }
     const total = o.getTotal();
@@ -101,14 +118,17 @@ export function createFind(bar, o) {
     byPage = new Map();
     matches.forEach((m, i) => { if (!byPage.has(m.page)) byPage.set(m.page, []); byPage.get(m.page).push(i); });
 
+    const hasOcr = ocrIdx.size > 0;
     if (!matches.length) {
       setCount('Không thấy');
-      if (docInfo?.garbled) hint = 'Chữ trong file này bị mã hoá lạ nên chưa tìm được (cần nhận dạng chữ — OCR).';
+      if (hasOcr) hint = `Có ${ocrIdx.size} trang scan được tìm bằng chữ do máy nhận dạng (có thể sai chữ) — thử gõ ít từ hơn.`;
+      else if (docInfo?.garbled) hint = 'Chữ trong file này bị mã hoá lạ nên chưa tìm được (cần nhận dạng chữ — OCR).';
       else if (rich === 0) hint = 'Tài liệu này là bản scan (ảnh chụp, không có lớp chữ) nên chưa tìm được chữ bên trong.';
       else if (rich < total * 0.5) hint = `Chỉ ${rich}/${total} trang có lớp chữ; các trang scan chưa tìm được.`;
       setHint(hint);
       return;
     }
+    baseHint = hint;
     setHint(hint);
     // Kết quả đầu tiên từ trang đang đọc trở đi
     const cur = o.getCurrent();
@@ -122,10 +142,13 @@ export function createFind(bar, o) {
     for (let n = 1; n <= total; n++) {
       const p = pages.get(n);
       if (!p) continue;
+      // Trang scan không có lớp chữ: tìm trong chữ nhận dạng (OCR) — chỉ biết trang, không tô được vị trí
+      const ocr = !p.rich && ocrIdx?.get(n);
+      const idx = ocr || p.idx;
       let list = [];
-      for (const re of regexes) list = list.concat(findInPage(p.idx, re));
+      for (const re of regexes) list = list.concat(findInPage(idx, re));
       if (regexes.length > 1) list.sort((a, b) => a.s - b.s);
-      for (const m of list) out.push({ page: n, s: m.s, e: m.e });
+      for (const m of list) out.push({ page: n, s: m.s, e: m.e, ocr: Boolean(ocr) });
     }
     return out;
   }
@@ -136,7 +159,9 @@ export function createFind(bar, o) {
     sel = (i + matches.length) % matches.length;
     const m = matches[sel];
     setCount(`${sel + 1} / ${matches.length}`);
+    setHint(m.ocr ? `Trang ${m.page} là ảnh scan: tìm thấy trong chữ do máy nhận dạng (có thể sai chữ) — không tô được vị trí trên trang.` : baseHint);
     if (old && old !== m.page) paint(old);
+    if (m.ocr) { wantScroll = false; o.goTo(m.page); return; }
     wantScroll = true;
     if (layers.has(m.page)) paint(m.page);
     else o.goTo(m.page); // trang chưa vẽ: cuộn tới, vẽ xong lớp chữ sẽ tô và cuộn tới đúng chỗ
@@ -154,6 +179,7 @@ export function createFind(bar, o) {
     const segs = new Map(); // chỉ số mẩu chữ -> [{a, b, cur}]
     const { starts } = p;
     for (const mi of list) {
+      if (matches[mi].ocr) continue;
       const { s, e } = matches[mi];
       let lo = 0, hi = starts.length - 1;
       while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= s) lo = mid; else hi = mid - 1; }
@@ -213,7 +239,7 @@ export function createFind(bar, o) {
   const isOpen = () => !bar.hidden;
   function open(query) {
     bar.hidden = false;
-    if (!docInfo) FT.loadIndex().then((idx) => { docInfo = idx.docs?.[o.docId] ?? {}; }).catch(() => { docInfo = {}; });
+    loadInfo();
     if (query != null) {
       input.value = query;
       run(query);

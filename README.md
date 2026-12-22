@@ -15,7 +15,7 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - Gõ vào ô tìm: số hiệu (`4453`, `5574:2018`), tên (gõ có dấu hoặc không dấu đều được: `coc khoan nhoi`), năm.
 - Lọc theo Lĩnh vực, Loại văn bản, Năm, Trạng thái đọc (Chưa đọc / Đang đọc / Đã xong). Điện thoại: bấm các chip dưới ô tìm.
 - Bật **Tìm trong nội dung** (cạnh tiêu đề "Tất cả tài liệu") để tìm chữ *bên trong* các trang, ví dụ `lop be tong bao ve`. Kết quả xếp theo tài liệu → trang → đoạn trích tô vàng; bấm vào là mở đúng trang. Mỗi từ gõ vào phải có trong cùng một trang; trang có đúng cả cụm được xếp trước. Lần bật đầu tiên tải khoảng 2,4 MB dữ liệu chữ.
-  Tài liệu là **bản scan** (ảnh chụp, không có lớp chữ) thì chưa tìm bên trong được — hiện có 19/40 tài liệu như vậy.
+  Trang **bản scan** (ảnh chụp, không có lớp chữ) được tìm bằng chữ do máy nhận dạng (OCR); kết quả ở các trang đó có nhãn vàng *"chữ nhận dạng, có thể sai"* vì OCR có thể sai chữ, sai dấu.
 - Có thể gửi link đang lọc cho người khác — họ mở ra sẽ thấy đúng bộ lọc đó.
 - Ô **Tiếp tục đọc** hiện 3 tài liệu đọc gần nhất; bấm **Tiếp tục** để mở đúng trang đang dở.
 
@@ -66,7 +66,12 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
    ```
    Lệnh `npm run text` trích chữ từng trang vào `public/data/text/` để **Tìm trong nội dung** tìm được tài liệu mới.
    Bảng báo cáo cho biết mỗi tài liệu có bao nhiêu trang có chữ / trang scan. Dòng ghi *"bản scan"* hoặc *"chữ bị mã hoá lạ"* nghĩa là
-   tài liệu đó chưa tìm bên trong được (cần nhận dạng chữ — OCR).
+   tài liệu đó cần nhận dạng chữ — chạy thêm:
+   ```powershell
+   npm run ocr
+   ```
+   Lệnh này đọc ảnh các trang scan bằng Tesseract tiếng Việt (chạy trên máy, khoảng 0,5–1 giây/trang), in ra thời gian còn lại.
+   Bị ngắt giữa chừng thì chạy lại lệnh — nó làm tiếp từ trang chưa xong. Kết quả lưu ở `data/ocr/` (nhớ commit cả thư mục này).
 6. Thử ở máy (`npm run dev`, mở http://localhost:5173), rồi commit và đẩy lên GitHub — web tự cập nhật sau 1–2 phút:
    ```powershell
    git add -A
@@ -84,6 +89,7 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
 | `npm test` | Kiểm thử tìm kiếm + tiến độ + tìm trong nội dung |
 | `npm run build` | Đóng gói ra thư mục `dist/` |
 | `npm run catalog` | Sinh lại `public/data/documents.json` từ `D:\TCVN` |
+| `npm run ocr` | Nhận dạng chữ (OCR) các trang scan → `data/ocr/` + ghép vào `public/data/text/` (`-- --only <id>`, `-- --limit 10` để chạy thử, `-- --redo` để làm lại) |
 | `npm run text` | Trích chữ từng trang các PDF trong `D:\TCVN` → `public/data/text/` (thêm `-- --src "E:\Thu muc"` để đổi thư mục, `-- --only <id>` để chạy 1 tài liệu) |
 
 - **API key:** đặt trong `.env.local` (không đưa lên GitHub): `VITE_GDRIVE_API_KEY=...`.

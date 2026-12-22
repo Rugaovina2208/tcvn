@@ -17,6 +17,7 @@ import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { loadOcr, applyOcr } from './ocr-store.mjs';
 import { joinItems, tidy, letters, looksTcvn3, fromTcvn3 as fromTcvn3Raw } from '../src/pagetext.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -90,13 +91,15 @@ for (const d of docs) {
   try {
     const { pages, tcvn3, garbled } = await extract(join(SRC_DIR, d.tenFile));
     const scan = pages.map((p, i) => (letters(p) < MIN_CHARS ? i + 1 : 0)).filter(Boolean);
-    const body = JSON.stringify({ id: d.id, pages });
+    // Trang scan đã nhận dạng chữ (npm run ocr) → điền chữ OCR vào
+    const { pages: filled, ocrPages, ocrConf } = applyOcr(pages, scan, await loadOcr(d.id));
+    const body = JSON.stringify({ id: d.id, pages: filled });
     const file = join(OUT_DIR, `${d.id}.json`);
     await writeFile(file, body);
     const bytes = (await stat(file)).size;
-    index.docs[d.id] = { pages: pages.length, textPages: pages.length - scan.length, scanPages: scan, bytes, ...(tcvn3 ? { tcvn3Pages: tcvn3 } : {}), ...(garbled ? { garbled: true } : {}) };
+    index.docs[d.id] = { pages: pages.length, textPages: pages.length - scan.length, scanPages: scan, bytes, ...(tcvn3 ? { tcvn3Pages: tcvn3 } : {}), ...(garbled ? { garbled: true } : {}), ...(ocrPages.length ? { ocrPages, ocrConf } : {}) };
     totalPages += pages.length; totalText += pages.length - scan.length; totalBytes += bytes;
-    console.log(`${String(d.stt).padStart(3, '0')}  ${d.soHieu.padEnd(20)} ${String(pages.length).padStart(5)}  ${String(pages.length - scan.length).padStart(6)}  ${String(scan.length).padStart(4)}   ${(bytes / 1024).toFixed(0).padStart(6)} KB${garbled ? '  ← chữ trong file bị mã hoá lạ, không dùng được (cần OCR)' : scan.length === pages.length ? '  ← bản scan (chưa có lớp chữ)' : ''}${tcvn3 ? `  (đã đổi font cũ TCVN3: ${tcvn3} trang)` : ''}`);
+    console.log(`${String(d.stt).padStart(3, '0')}  ${d.soHieu.padEnd(20)} ${String(pages.length).padStart(5)}  ${String(pages.length - scan.length).padStart(6)}  ${String(scan.length).padStart(4)}   ${(bytes / 1024).toFixed(0).padStart(6)} KB${garbled ? '  ← chữ trong file bị mã hoá lạ, không dùng được (cần OCR)' : scan.length === pages.length ? '  ← bản scan (chưa có lớp chữ)' : ''}${tcvn3 ? `  (đã đổi font cũ TCVN3: ${tcvn3} trang)` : ''}${ocrPages.length ? `  (+ ${ocrPages.length} trang chữ OCR)` : ''}`);
   } catch (e) {
     errors.push(`${d.soHieu} (${d.tenFile}): ${e.message}`);
     console.log(`${String(d.stt).padStart(3, '0')}  ${d.soHieu.padEnd(20)} LỖI`);

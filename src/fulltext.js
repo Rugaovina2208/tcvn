@@ -22,6 +22,9 @@ const docs = new Map(); // id -> prepared pages
 let loading = null;
 
 /** Thông tin tổng hợp: tài liệu nào có chữ, tài liệu nào là bản scan. */
+/** Địa chỉ file chữ của 1 tài liệu. */
+export const docTextUrl = (id) => `${BASE}${encodeURIComponent(id)}.json`;
+
 export async function loadIndex() {
   if (index) return index;
   const res = await fetch(`${BASE}index.json`);
@@ -37,7 +40,7 @@ export async function loadIndex() {
 export function loadAll(onProgress) {
   loading ??= (async () => {
     const idx = await loadIndex();
-    const ids = Object.entries(idx.docs).filter(([, d]) => d.textPages > 0).map(([id]) => id);
+    const ids = Object.entries(idx.docs).filter(([, d]) => searchable(d)).map(([id]) => id);
     let done = 0;
     onProgress?.(0, ids.length);
     const queue = [...ids];
@@ -55,6 +58,11 @@ export function loadAll(onProgress) {
   })().catch((e) => { loading = null; throw e; });
   return loading;
 }
+
+/** Tài liệu có chữ để tìm (lớp chữ thật hoặc chữ nhận dạng OCR). */
+export const searchable = (d) => Boolean(d && (d.textPages > 0 || d.ocrPages?.length));
+/** Trang n của tài liệu là chữ nhận dạng (OCR) — có thể sai chữ. */
+export const isOcrPage = (id, n) => Boolean(index?.docs?.[id]?.ocrPages?.includes(n));
 
 export const isReady = () => Boolean(index) && loading !== null && docs.size > 0;
 export const getIndex = () => index;
