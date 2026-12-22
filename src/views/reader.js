@@ -1,5 +1,6 @@
-// Màn hình Trình đọc (P4a): tải PDF từ Google Drive, hiển thị bằng PDF.js,
-// cuộn dọc liên tục (chỉ vẽ các trang gần màn hình), chuyển trang, phóng to/thu nhỏ.
+// Màn hình Trình đọc: tải PDF từ Google Drive, hiển thị bằng PDF.js,
+// cuộn dọc liên tục (chỉ vẽ các trang gần màn hình), chuyển trang, phóng to/thu nhỏ (P4a);
+// cột bên Mục lục / ảnh thu nhỏ, toàn màn hình, nút mở trên Drive (P4b).
 //
 // Cho P5: mỗi khi đổi trang, phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
@@ -10,6 +11,7 @@ import { esc } from '../util.js';
 import { getProgress } from '../progress.js';
 import { getLibraryHash } from './library.js';
 import { downloadFile, driveViewUrl, DriveError } from '../drive.js';
+import { createSidebar } from './reader-sidebar.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -17,6 +19,7 @@ const ASSETS = `${import.meta.env.BASE_URL}pdfjs/`;
 const CSS_UNITS = 96 / 72; // 100% = đúng kích thước thật của trang giấy trên màn hình
 const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 const PAGE_GAP = 16;
+const SIDE_KEY = 'tcvn.ui.sidebar'; // nhớ đóng/mở cột bên
 const MAX_CANVAS_PIXELS = 16_000_000; // giới hạn bộ nhớ cho mỗi trang (điện thoại)
 
 const mb = (bytes) => (bytes / 1048576).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -45,11 +48,16 @@ export function renderReader(root, cat, id, params = {}) {
 
   const startPage = params.page || getProgress(doc).currentPage || 1;
 
+  const sideOpen = localStorage.getItem(SIDE_KEY) ? localStorage.getItem(SIDE_KEY) === '1' : window.innerWidth >= 1100;
+  const canFullscreen = Boolean(document.fullscreenEnabled);
+
   root.innerHTML = `
-    <div class="reader">
+    <div class="reader${sideOpen ? '' : ' side-closed'}">
       <header class="rbar">
         <a class="back" href="${getLibraryHash()}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Thư viện</a>
+        <button type="button" class="ib" data-act="side" aria-controls="side" aria-expanded="${sideOpen}" aria-label="Mục lục và ảnh thu nhỏ" title="Mục lục / ảnh thu nhỏ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
         <div class="rtitle">
           <div class="code">${esc(doc.soHieu)}</div>
           <h1 title="${esc(doc.ten)}">${esc(doc.ten)}</h1>
@@ -65,11 +73,22 @@ export function renderReader(root, cat, id, params = {}) {
           <button type="button" class="ib" data-act="in" aria-label="Phóng to" title="Phóng to (+)">+</button>
           <button type="button" class="ib wide" data-act="fit" title="Vừa chiều ngang màn hình">Vừa khổ</button>
         </div>
+        <div class="rtools">
+          ${canFullscreen ? `<button type="button" class="ib" data-act="fs" aria-pressed="false" aria-label="Toàn màn hình" title="Toàn màn hình (F)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>` : ''}
+          ${doc.driveId ? `<a class="ib wide" href="${driveViewUrl(doc.driveId)}" target="_blank" rel="noopener" title="Mở file này trên Google Drive (tab mới)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+            <span>Mở trên Drive</span></a>` : ''}
+        </div>
       </header>
       <div class="rprog" aria-hidden="true"><div id="posBar"></div></div>
-      <div class="viewer" id="viewer" tabindex="-1">
-        <div class="pages" id="pages"></div>
-        <div class="rstatus" id="status" role="status"></div>
+      <div class="rbody">
+        <aside class="rside" id="side" aria-label="Mục lục và ảnh thu nhỏ"></aside>
+        <div class="viewer" id="viewer" tabindex="-1">
+          <div class="pages" id="pages"></div>
+          <div class="rstatus" id="status" role="status"></div>
+        </div>
+        <div class="toast" id="toast" role="status" hidden></div>
       </div>
     </div>`;
 
@@ -88,6 +107,7 @@ export function renderReader(root, cat, id, params = {}) {
   let pageEls = [];
   const rendered = new Map(); // số trang -> { canvas, task }
   let observer = null;
+  let sidebar = null;
   let scale = 1;
   let zoomMode = 'auto'; // auto: vừa khổ nhưng tối đa 150% · fit: vừa khổ · manual
   let current = startPage;
@@ -168,6 +188,14 @@ export function renderReader(root, cat, id, params = {}) {
       }
       buildPages();
       statusEl.hidden = true;
+      sidebar = await createSidebar($('#side'), {
+        pdf,
+        sizes,
+        goTo,
+        onPick: () => { if (isNarrow()) toggleSide(false); },
+      });
+      if (destroyed) return sidebar.destroy();
+      sidebar.setCurrent(current);
       viewer.focus({ preventScroll: true });
     } catch (e) {
       if (destroyed || e?.kind === 'aborted') return;
@@ -205,10 +233,17 @@ export function renderReader(root, cat, id, params = {}) {
     goTo(Math.min(Math.max(1, startPage), total), false);
   }
 
+  // Tỉ lệ của từng trang: khi đang "vừa khổ", trang khổ ngang (bảng biểu) được thu cho vừa chiều ngang
+  function pageScale(i) {
+    if (zoomMode === 'manual') return scale;
+    const avail = viewer.clientWidth - 2 * PAGE_GAP - 2;
+    return Math.min(scale, avail / (sizes[i].w * CSS_UNITS));
+  }
+
   function applyLayout() {
     pageEls.forEach((el, i) => {
-      el.style.width = `${Math.floor(sizes[i].w * CSS_UNITS * scale)}px`;
-      el.style.height = `${Math.floor(sizes[i].h * CSS_UNITS * scale)}px`;
+      el.style.width = `${Math.floor(sizes[i].w * CSS_UNITS * pageScale(i))}px`;
+      el.style.height = `${Math.floor(sizes[i].h * CSS_UNITS * pageScale(i))}px`;
     });
     $('#zoomTxt').textContent = `${Math.round(scale * 100)}%`;
     // Vẽ lại các trang đang hiện ở tỉ lệ mới
@@ -251,7 +286,7 @@ export function renderReader(root, cat, id, params = {}) {
     try {
       const page = await pdf.getPage(n);
       if (rendered.get(n) !== entry) return; // đã bị huỷ trong lúc chờ
-      const vp = page.getViewport({ scale: scale * CSS_UNITS });
+      const vp = page.getViewport({ scale: pageScale(n - 1) * CSS_UNITS });
       let out = Math.min(window.devicePixelRatio || 1, 2);
       if (vp.width * vp.height * out * out > MAX_CANVAS_PIXELS) out = Math.sqrt(MAX_CANVAS_PIXELS / (vp.width * vp.height));
       const { canvas } = entry;
@@ -299,6 +334,7 @@ export function renderReader(root, cat, id, params = {}) {
     if (n === current && announced) return;
     announced = true;
     current = n;
+    sidebar?.setCurrent(n);
     if (document.activeElement !== pgInput) pgInput.value = n;
     $('#posBar').style.width = `${(n / total) * 100}%`;
     document.dispatchEvent(new CustomEvent('reader:pagechange', { detail: { docId: doc.id, page: n, total } }));
@@ -335,6 +371,8 @@ export function renderReader(root, cat, id, params = {}) {
     else if (act === 'out') zoomOut();
     else if (act === 'fit') setScale(fitScale(), 'fit');
     else if (act === 'retry') load();
+    else if (act === 'side') toggleSide();
+    else if (act === 'fs') toggleFullscreen();
   }
 
   function onPageInput(e) {
@@ -356,14 +394,54 @@ export function renderReader(root, cat, id, params = {}) {
     else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomIn(); }
     else if (e.key === '-') { e.preventDefault(); zoomOut(); }
+    else if ((e.key === 'f' || e.key === 'F') && canFullscreen) { e.preventDefault(); toggleFullscreen(); }
   }
 
+  // Khung đọc đổi chiều ngang (xoay máy, mở/đóng cột bên, toàn màn hình) -> tính lại "vừa khổ"
   let resizeTimer = null;
-  function onResize() {
+  let lastWidth = 0;
+  const ro = new ResizeObserver(() => {
+    if (viewer.clientWidth === lastWidth) return;
+    lastWidth = viewer.clientWidth;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (pdf && zoomMode !== 'manual') setScale(computeScale(), zoomMode);
+      if (pdf && pageEls.length && zoomMode !== 'manual') setScale(computeScale(), zoomMode);
     }, 150);
+  });
+  ro.observe(viewer);
+
+  // ---------- Cột bên ----------
+  const readerEl = $('.reader');
+  const isNarrow = () => window.innerWidth < 900;
+  function toggleSide(open = readerEl.classList.contains('side-closed')) {
+    readerEl.classList.toggle('side-closed', !open);
+    $('[data-act=side]').setAttribute('aria-expanded', String(open));
+    localStorage.setItem(SIDE_KEY, open ? '1' : '0');
+    if (open) sidebar?.reveal();
+  }
+
+  // ---------- Thông báo ngắn ----------
+  let toastTimer = null;
+  function toast(text) {
+    const t = $('#toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+  }
+
+  // ---------- Toàn màn hình ----------
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else readerEl.requestFullscreen?.().catch(() => toast('Trình duyệt này không cho phép toàn màn hình. Trên máy tính có thể bấm F11.'));
+  }
+  function onFullscreenChange() {
+    const on = document.fullscreenElement === readerEl;
+    const btn = $('[data-act=fs]');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? 'Thoát toàn màn hình' : 'Toàn màn hình');
+    btn.title = on ? 'Thoát toàn màn hình (F hoặc Esc)' : 'Toàn màn hình (F)';
   }
 
   root.addEventListener('click', onClick);
@@ -372,9 +450,12 @@ export function renderReader(root, cat, id, params = {}) {
   pgInput.addEventListener('focus', () => pgInput.select());
   viewer.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('keydown', onKey);
-  window.addEventListener('resize', onResize);
+  document.addEventListener('fullscreenchange', onFullscreenChange);
 
   function cleanupPdf() {
+    sidebar?.destroy();
+    sidebar = null;
+    $('#side').innerHTML = '';
     abort?.abort();
     observer?.disconnect();
     for (const n of [...rendered.keys()]) unrender(n);
@@ -391,9 +472,12 @@ export function renderReader(root, cat, id, params = {}) {
     destroyed = true;
     clearTimeout(urlTimer);
     clearTimeout(resizeTimer);
+    clearTimeout(toastTimer);
     cancelAnimationFrame(scrollRaf);
     document.removeEventListener('keydown', onKey);
-    window.removeEventListener('resize', onResize);
+    document.removeEventListener('fullscreenchange', onFullscreenChange);
+    ro.disconnect();
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     cleanupPdf();
   };
 }

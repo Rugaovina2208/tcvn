@@ -208,8 +208,8 @@ Mức ưu tiên: **A** = bắt buộc cho V01 · **B** = nên có trong V01 (là
 - ☑ Commit.
 
 **P4b — Trình đọc (phụ)**
-- ☐ Mục lục / ảnh thu nhỏ; toàn màn hình; nút mở trên Drive.
-- ☐ Commit.
+- ☑ Mục lục / ảnh thu nhỏ (`src/views/reader-sidebar.js`); toàn màn hình (nút + phím F); nút "Mở trên Drive". Ghi chú: cả 10 file có "mục lục" đều là nhãn tự sinh (tên ảnh scan, "Word Bookmarks") nên bị lọc bỏ → mọi tài liệu hiện tại mở tab "Trang" (ảnh thu nhỏ). Toàn màn hình chưa thử được trong khung trình duyệt của Claude (bị chặn) → kiểm ở P7 trên Chrome/Edge thật.
+- ☑ Commit.
 
 **P5 — Tiến độ**
 - ☐ Module `progress.js`: đọc/ghi localStorage, có số phiên bản dữ liệu.
