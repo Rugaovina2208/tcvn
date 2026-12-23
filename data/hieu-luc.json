@@ -18,7 +18,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-4453-1995": {
       "stt": "002",
@@ -35,7 +35,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-4447-2012": {
       "stt": "003",
@@ -53,7 +53,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-5575-2024": {
       "stt": "004",
@@ -71,7 +71,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-3116-2022": {
       "stt": "005",
@@ -89,7 +89,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9362-2012": {
       "stt": "006",
@@ -114,7 +114,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-3105-2022": {
       "stt": "007",
@@ -132,7 +132,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9395-2012": {
       "stt": "008",
@@ -159,7 +159,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-14586-2025": {
       "stt": "009",
@@ -177,7 +177,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-14334-2025": {
       "stt": "010",
@@ -193,7 +193,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9393-2012": {
       "stt": "011",
@@ -218,7 +218,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-6477-2016": {
       "stt": "012",
@@ -234,7 +234,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9377-2-2012": {
       "stt": "013",
@@ -261,7 +261,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-10351-2014": {
       "stt": "014",
@@ -277,7 +277,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-4085-2025": {
       "stt": "015",
@@ -295,7 +295,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-5573-2025": {
       "stt": "016",
@@ -313,7 +313,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-8790-2011": {
       "stt": "017",
@@ -331,7 +331,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-12705-5-2019": {
       "stt": "018",
@@ -360,7 +360,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-12705-6-2019": {
       "stt": "019",
@@ -389,7 +389,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9760-2013": {
       "stt": "020",
@@ -405,7 +405,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "qcvn-18-2021": {
       "stt": "021",
@@ -424,7 +424,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Khá cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-2097-2015": {
       "stt": "022",
@@ -442,7 +442,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "vbhn-03-bxd": {
       "stt": "023",
@@ -465,7 +465,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Khá cao",
-      "duyet": false
+      "duyet": true
     },
     "nd-207-2026-nd-cp": {
       "stt": "024",
@@ -490,7 +490,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "qcvn-07-2023": {
       "stt": "025",
@@ -513,7 +513,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9396-2012": {
       "stt": "026",
@@ -535,7 +535,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-5637-1991": {
       "stt": "027",
@@ -551,7 +551,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-8264-2009": {
       "stt": "028",
@@ -596,7 +596,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9381-2012": {
       "stt": "030",
@@ -614,7 +614,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-5574-2018": {
       "stt": "031",
@@ -632,7 +632,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9377-1-2012": {
       "stt": "032",
@@ -659,7 +659,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-1651-1-2018": {
       "stt": "033",
@@ -681,7 +681,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-5718-1993": {
       "stt": "034",
@@ -697,7 +697,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-7505-2005": {
       "stt": "035",
@@ -713,7 +713,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-7201-2015": {
       "stt": "036",
@@ -759,7 +759,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9355-2012": {
       "stt": "038",
@@ -782,7 +782,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9361-2012": {
       "stt": "039",
@@ -800,7 +800,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     },
     "tcvn-9394-2012": {
       "stt": "040",
@@ -824,7 +824,7 @@
       ],
       "ngayTra": "2026-12-23",
       "mucChac": "Cao",
-      "duyet": false
+      "duyet": true
     }
   }
 }

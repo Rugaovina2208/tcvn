@@ -137,12 +137,12 @@ P2 không phụ thuộc phần nào nên làm lúc nào cũng được, nhưng p
 - ☑ Anh thử: tiến độ và ghi chú cũ còn đủ trên máy tính và iPhone.
 - ☑ Commit + push.
 
-**P2 — Tra hiệu lực**
+**P2 — Tra hiệu lực** — ✔ **XONG 23/12/2026** (còn 028, 036 để trống)
 - ☑ Claude tra 40 số hiệu trên trang công khai, ghi nguồn + ngày tra + mức chắc chắn. Không tìm thấy thì ghi "chưa rõ", không đoán.
 - ☑ Soạn `DUYET_HIEU_LUC.md`, xếp dòng cần chú ý lên đầu.
-- ☐ **Anh duyệt** từng dòng (đúng / sai / để trống).
-- ☐ Ghi các dòng đã duyệt vào `data/hieu-luc.json`.
-- ☐ Commit + push.
+- ☑ **Anh duyệt** từng dòng (đúng / sai / để trống): 38 dòng duyệt; 028, 036 chưa duyệt.
+- ☑ Ghi các dòng đã duyệt vào `data/hieu-luc.json`.
+- ☑ Commit + push.
 
 **P3 — Nhãn thay thế, văn bản liên quan**
 - ☐ Nhãn đỏ / vàng ở Thư viện và Trình đọc, có ngày tra và nguồn; chỉ hiện dòng đã duyệt.
@@ -231,4 +231,4 @@ Mỗi ngày làm việc 1 phần, là mức an toàn (V01 xong trong 1 ngày, V0
 |---|---|---|---|
 | 23/12/2026 | — | Lập kế hoạch V03, chốt phạm vi với anh | Xong |
 | 23/12/2026 | P1 | Mỗi tài khoản một ngăn dữ liệu riêng trên máy; dữ liệu V02 tự vào ngăn của tài khoản đang đăng nhập (giữ bản chụp 30 ngày). Hỏi trước khi gộp tiến độ chưa thuộc ai, hỏi khi chọn nhầm tài khoản; đăng xuất chọn giữ / xoá; trang `#/huong-dan`. Tự thử 34 mục "hai người một máy" với 2 Drive giả lập (gồm 2 tab, đang đồng bộ thì đăng xuất) và lại bộ thử V02: đều đạt | Xong: anh thử, dữ liệu cũ còn đủ |
-| 23/12/2026 | P2 | Tra 40 số hiệu (TCVN: trang Viện Tiêu chuẩn Chất lượng VN; còn lại: Bộ Xây dựng, Cổng Chính phủ, trang pháp luật). 4 dòng hết hiệu lực (9362:2012, 9393:2012, 8264:2009, 03/VBHN-BXD), 1 chưa rõ (7201:2015), 1 đã sửa đổi (QCVN 07:2023), 2 còn hiệu lực nhưng cần chú ý, 32 còn hiệu lực. Mọi dòng trong `data/hieu-luc.json` đang để `duyet: false` | Chờ anh duyệt `DUYET_HIEU_LUC.md` |
+| 23/12/2026 | P2 | Tra 40 số hiệu (TCVN: trang Viện Tiêu chuẩn Chất lượng VN; còn lại: Bộ Xây dựng, Cổng Chính phủ, trang pháp luật). 4 dòng hết hiệu lực (9362:2012, 9393:2012, 8264:2009, 03/VBHN-BXD), 1 chưa rõ (7201:2015), 1 đã sửa đổi (QCVN 07:2023), 2 còn hiệu lực nhưng cần chú ý, 32 còn hiệu lực. Mọi dòng trong `data/hieu-luc.json` đang để `duyet: false` | Xong: anh duyệt 38 dòng, trừ 028 và 036 |
