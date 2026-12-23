@@ -1,0 +1,830 @@
+{
+  "_ghichu": "Tình trạng hiệu lực (V03-P2). Webapp chỉ hiện dòng có duyet = true. tinhTrang: con | sua-doi | het | chua-ro. Dữ liệu để NHẮC kiểm tra lại, không thay cho tra cứu chính thức.",
+  "ngayTra": "2026-12-23",
+  "docs": {
+    "tcvn-4055-2012": {
+      "stt": "001",
+      "soHieu": "TCVN 4055:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 4055:1985"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4055%3A2012"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-4453-1995": {
+      "stt": "002",
+      "soHieu": "TCVN 4453:1995",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "Trang của Viện ghi \"Đang có kế hoạch soát xét\"; đã có dự thảo TCVN 4453 mới. Nên tra lại định kỳ.",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4453%3A1995",
+        "https://ibst.vn/upload/documents/file_upload/1755656610DU-THAO-TIEU-CHUAN.-TCVN-4453-202X.pdf"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-4447-2012": {
+      "stt": "003",
+      "soHieu": "TCVN 4447:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 4447:1987"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4447%3A2012"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-5575-2024": {
+      "stt": "004",
+      "soHieu": "TCVN 5575:2024",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 5575:2012"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5575%3A2024"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-3116-2022": {
+      "stt": "005",
+      "soHieu": "TCVN 3116:2022",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 3116:1993"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+3116%3A2022"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9362-2012": {
+      "stt": "006",
+      "soHieu": "TCVN 9362:2012",
+      "tinhTrang": "het",
+      "thayTheBoi": [
+        {
+          "soHieu": "TCVN 9362:2026",
+          "ten": "Thiết kế nền cho nhà và công trình",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9362%3A2026"
+        }
+      ],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCXD 45:1978"
+      ],
+      "lienQuan": [],
+      "ghiChu": "Bản 2026 công bố theo Quyết định 4261/QĐ-BKHCN ngày 28/10/2026.",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9362%3A2012",
+        "https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9362-2026-Thiet-ke-nen-cho-nha-va-cong-trinh-922628.aspx"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-3105-2022": {
+      "stt": "007",
+      "soHieu": "TCVN 3105:2022",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 3105:1993"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+3105%3A2022"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9395-2012": {
+      "stt": "008",
+      "soHieu": "TCVN 9395:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 9396:2012",
+          "ten": "Cọc khoan nhồi - Xác định tính đồng nhất của bê tông - Phương pháp xung siêu âm",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9396%3A2012"
+        },
+        {
+          "soHieu": "TCVN 9393:2026",
+          "ten": "Cọc – Các phương pháp thử tải hiện trường",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2026"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9395&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-14586-2025": {
+      "stt": "009",
+      "soHieu": "TCVN 14586:2025",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 9340:2012"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+14586%3A2025"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-14334-2025": {
+      "stt": "010",
+      "soHieu": "TCVN 14334:2025",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+14334%3A2025"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9393-2012": {
+      "stt": "011",
+      "soHieu": "TCVN 9393:2012",
+      "tinhTrang": "het",
+      "thayTheBoi": [
+        {
+          "soHieu": "TCVN 9393:2026",
+          "ten": "Cọc – Các phương pháp thử tải hiện trường",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2026"
+        }
+      ],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCXDVN 269:2002"
+      ],
+      "lienQuan": [],
+      "ghiChu": "Bản 2026 công bố theo Quyết định 4261/QĐ-BKHCN ngày 28/10/2026.",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2012",
+        "https://kiemdinhxaydungmiennam.com/tai-lieu/"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-6477-2016": {
+      "stt": "012",
+      "soHieu": "TCVN 6477:2016",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=6477&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9377-2-2012": {
+      "stt": "013",
+      "soHieu": "TCVN 9377-2:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 9377-1:2012",
+          "ten": "Công tác hoàn thiện trong xây dựng - Phần 1 - Công tác lát và láng",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-1%3A2012"
+        },
+        {
+          "soHieu": "TCVN 9377-3:2012",
+          "ten": "Công tác hoàn thiện - Phần 3: Công tác ốp trong xây dựng",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-3%3A2012"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9377&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-10351-2014": {
+      "stt": "014",
+      "soHieu": "TCVN 10351:2014",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=10351&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-4085-2025": {
+      "stt": "015",
+      "soHieu": "TCVN 4085:2025",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 4085:2011"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4085%3A2025"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-5573-2025": {
+      "stt": "016",
+      "soHieu": "TCVN 5573:2025",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 5573:2011"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5573%3A2025"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-8790-2011": {
+      "stt": "017",
+      "soHieu": "TCVN 8790:2011",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "22 TCN 253:1998"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+8790%3A2011"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-12705-5-2019": {
+      "stt": "018",
+      "soHieu": "TCVN 12705-5:2019",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 8789:2011"
+      ],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 12705-6:2019",
+          "ten": "Sơn và vecni - Bảo vệ chống ăn mòn kết cấu thép - Phần 6 - Các phương pháp thử trong phòng thí nghiệm",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-6%3A2019"
+        },
+        {
+          "soHieu": "TCVN 12705-7:2021",
+          "ten": "Sơn bảo vệ kết cấu thép - Phần 7: Thi công",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-7%3A2021"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-5%3A2019"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-12705-6-2019": {
+      "stt": "019",
+      "soHieu": "TCVN 12705-6:2019",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 8789:2011"
+      ],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 12705-5:2019",
+          "ten": "Sơn và vecni - Bảo vệ chống ăn mòn kết cấu thép bằng các hệ sơn phủ - Phần 5 - Các hệ sơn bảo vệ",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-5%3A2019"
+        },
+        {
+          "soHieu": "TCVN 12705-7:2021",
+          "ten": "Sơn bảo vệ kết cấu thép - Phần 7: Thi công",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-7%3A2021"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-6%3A2019"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9760-2013": {
+      "stt": "020",
+      "soHieu": "TCVN 9760:2013",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9760&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "qcvn-18-2021": {
+      "stt": "021",
+      "soHieu": "QCVN 18:2021",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "QCVN 18:2014/BXD"
+      ],
+      "lienQuan": [],
+      "ghiChu": "Không tìm thấy bản thay thế hay sửa đổi. Thông tư 42/2026/TT-BXD (tháng 6/2026) vẫn viện dẫn quy chuẩn này.",
+      "nguon": [
+        "https://luatvietnam.vn/lao-dong/thong-tu-42-2026-tt-bxd-sua-doi-quy-trinh-kiem-dinh-an-toan-trong-xay-dung-438971-d1.html",
+        "https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-16-2021-TT-BXD-Quy-chuan-ky-thuat-An-toan-trong-thi-cong-xay-dung-499054.aspx"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Khá cao",
+      "duyet": false
+    },
+    "tcvn-2097-2015": {
+      "stt": "022",
+      "soHieu": "TCVN 2097:2015",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 2097:1993"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+2097%3A2015"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "vbhn-03-bxd": {
+      "stt": "023",
+      "soHieu": "03/VBHN-BXD",
+      "tinhTrang": "het",
+      "thayTheBoi": [
+        {
+          "soHieu": "207/2026/NĐ-CP",
+          "ten": "Quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng",
+          "nguon": "https://qlda.gxd.vn/van-ban/chat-luong/nghi-dinh-207-2026"
+        }
+      ],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "Tên văn bản hợp nhất này trùng tên Nghị định 06/2021/NĐ-CP. Nghị định 06/2021 và các bản sửa đổi hết hiệu lực từ 01/7/2026 theo Điều 52 Nghị định 207/2026. Công trình khởi công trước ngày đó: xem điều khoản chuyển tiếp (Điều 53).",
+      "nguon": [
+        "https://moc.gov.vn/vn/Pages/ChiTietVanBan.aspx?vID=4838&TypeVB=2",
+        "https://qlda.gxd.vn/van-ban/chat-luong/nghi-dinh-207-2026"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Khá cao",
+      "duyet": false
+    },
+    "nd-207-2026-nd-cp": {
+      "stt": "024",
+      "soHieu": "207/2026/NĐ-CP",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "06/2021/NĐ-CP"
+      ],
+      "lienQuan": [
+        {
+          "soHieu": "32/2026/TT-BXD",
+          "ten": "Quy định chi tiết Nghị định 207/2026/NĐ-CP",
+          "nguon": "https://luatvietnam.vn/xay-dung/thong-tu-32-2026-tt-bxd-quy-dinh-chi-tiet-nghi-dinh-207-2026-nd-cp-ve-quan-ly-chat-luong-xay-dung-438345-d1.html"
+        }
+      ],
+      "ghiChu": "Hiệu lực từ 01/7/2026.",
+      "nguon": [
+        "https://qlda.gxd.vn/van-ban/chat-luong/nghi-dinh-207-2026",
+        "https://dulieuphapluat.vn/van-ban/xay-dung-van-ban/nghi-dinh-2072026nd-cp-huong-dan-luat-xay-dung-ve-quan-ly-chat-luong-thi-cong-xay-dung-va-bao-tri-cong-trinh-xay-dung-1257980.html"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "qcvn-07-2023": {
+      "stt": "025",
+      "soHieu": "QCVN 07:2023",
+      "tinhTrang": "sua-doi",
+      "thayTheBoi": [],
+      "suaDoiBoi": [
+        {
+          "soHieu": "Sửa đổi 1:2025 QCVN 07:2023/BXD",
+          "ten": "Hệ thống công trình hạ tầng kỹ thuật",
+          "nguon": "https://luatvietnam.vn/xay-dung/thong-tu-42-2025-tt-bxd-sua-doi-qcvn-072023-bxd-ve-he-thong-cong-trinh-ha-tang-ky-thuat-421205-d1.html"
+        }
+      ],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "Còn hiệu lực, nhưng đã được sửa đổi theo Thông tư 42/2025/TT-BXD, áp dụng từ 23/01/2026. Phần không nêu trong bản sửa đổi vẫn theo bản 2023.",
+      "nguon": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/81-vbhn-bxd.signed.pdf",
+        "https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-07-2023-BXD-SD1-2025-He-thong-cong-trinh-ha-tang-ky-thuat-922140.aspx?tab=7"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9396-2012": {
+      "stt": "026",
+      "soHieu": "TCVN 9396:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 9395:2012",
+          "ten": "Cọc khoan nhồi - Thi công và nghiệm thu",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9395%3A2012"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9396&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-5637-1991": {
+      "stt": "027",
+      "soHieu": "TCVN 5637:1991",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5637%3A1991"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-8264-2009": {
+      "stt": "028",
+      "soHieu": "TCVN 8264:2009",
+      "tinhTrang": "het",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 9377-1:2012",
+          "ten": "Công tác hoàn thiện trong xây dựng - Phần 1 - Công tác lát và láng",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-1%3A2012"
+        },
+        {
+          "soHieu": "TCVN 9377-3:2012",
+          "ten": "Công tác hoàn thiện - Phần 3: Công tác ốp trong xây dựng",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-3%3A2012"
+        }
+      ],
+      "ghiChu": "Trang của Viện ghi \"Hết hiệu lực\" nhưng không ghi văn bản thay thế. Chưa tìm thấy quyết định huỷ bỏ ở nguồn khác.",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+8264%3A2009"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Trung bình",
+      "duyet": false
+    },
+    "tcvn-9334-2012": {
+      "stt": "029",
+      "soHieu": "TCVN 9334:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCXDVN 162:2004"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9334%3A2012"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9381-2012": {
+      "stt": "030",
+      "soHieu": "TCVN 9381:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCXDVN 373:2006"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9381%3A2012"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-5574-2018": {
+      "stt": "031",
+      "soHieu": "TCVN 5574:2018",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 5574:2012"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5574%3A2018"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9377-1-2012": {
+      "stt": "032",
+      "soHieu": "TCVN 9377-1:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 9377-2:2012",
+          "ten": "Công tác hoàn thiện trong xây dựng - Phần 2 - Công tác trát",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-2%3A2012"
+        },
+        {
+          "soHieu": "TCVN 9377-3:2012",
+          "ten": "Công tác hoàn thiện - Phần 3: Công tác ốp trong xây dựng",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-3%3A2012"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9377&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-1651-1-2018": {
+      "stt": "033",
+      "soHieu": "TCVN 1651-1:2018",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 1651-2:2018",
+          "ten": "Thép cốt bê tông - Phần 2: Thép thanh vằn",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+1651-2%3A2018"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=1651&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-5718-1993": {
+      "stt": "034",
+      "soHieu": "TCVN 5718:1993",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5718%3A1993"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-7505-2005": {
+      "stt": "035",
+      "soHieu": "TCVN 7505:2005",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=7505&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-7201-2015": {
+      "stt": "036",
+      "soHieu": "TCVN 7201:2015",
+      "tinhTrang": "chua-ro",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 10667:2014",
+          "ten": "Cọc bê tông ly tâm - Khoan hạ cọc - Thi công và nghiệm thu",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+10667%3A2014"
+        },
+        {
+          "soHieu": "TCVN 7888:2014",
+          "ten": "Cọc bê tông ly tâm ứng lực trước",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+7888%3A2014"
+        }
+      ],
+      "ghiChu": "Trang của Viện không có số hiệu này: số 7201 ở đó là tiêu chuẩn về nhãn mã vạch (2002, 2007). Tiêu chuẩn khoan hạ cọc bê tông ly tâm đang còn hiệu lực là TCVN 10667:2014. Một trang khác vẫn liệt kê TCVN 7201:2015. Anh xem lại trang bìa của file.",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=7201",
+        "https://hethongphapluat.com/tieu-chuan-viet-nam-tcvn-7201-2015-ve-khoan-ha-coc-be-tong-ly-tam-thi-cong-va-nghiem-thu.html"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Chưa rõ",
+      "duyet": false
+    },
+    "tcvn-9360-2024": {
+      "stt": "037",
+      "soHieu": "TCVN 9360:2024",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCVN 9360:2012"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9360%3A2024"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9355-2012": {
+      "stt": "038",
+      "soHieu": "TCVN 9355:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 9355:2013",
+          "ten": "Gia cố nền đất yếu bằng bấc thấm - Thiết kế, thi công và nghiệm thu",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9355%3A2013"
+        }
+      ],
+      "ghiChu": "Có hai bản cùng còn hiệu lực: 9355:2012 (bản anh đang có) và 9355:2013 \"Gia cố nền đất yếu bằng bấc thấm - Thiết kế, thi công và nghiệm thu\". Kiểm tra hồ sơ dự án viện dẫn bản nào.",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9355%3A2012",
+        "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9355&tt=A"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9361-2012": {
+      "stt": "039",
+      "soHieu": "TCVN 9361:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCXDVN 79:1980"
+      ],
+      "lienQuan": [],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9361%3A2012"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    },
+    "tcvn-9394-2012": {
+      "stt": "040",
+      "soHieu": "TCVN 9394:2012",
+      "tinhTrang": "con",
+      "thayTheBoi": [],
+      "suaDoiBoi": [],
+      "thayTheCho": [
+        "TCXDVN 286:2003"
+      ],
+      "lienQuan": [
+        {
+          "soHieu": "TCVN 9393:2026",
+          "ten": "Cọc – Các phương pháp thử tải hiện trường",
+          "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2026"
+        }
+      ],
+      "ghiChu": "",
+      "nguon": [
+        "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9394%3A2012"
+      ],
+      "ngayTra": "2026-12-23",
+      "mucChac": "Cao",
+      "duyet": false
+    }
+  }
+}
