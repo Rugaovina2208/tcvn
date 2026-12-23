@@ -7,6 +7,8 @@ import { renderLibrary } from './views/library.js';
 import { renderReader } from './views/reader.js';
 import { esc } from './util.js';
 import { initSync } from './sync.js';
+import { initPwa } from './pwa.js';
+import * as offline from './offline.js';
 
 const app = document.getElementById('app');
 let cleanup = null; // hàm dọn dẹp của màn hình đang hiện
@@ -27,10 +29,13 @@ function route(cat) {
   window.scrollTo(0, 0);
 }
 
+// Webapp cài được + báo phiên bản mới (V02-P7). Trước khi tải lại: đóng màn hình để lưu ghi chú đang gõ dở.
+initPwa(() => { cleanup?.(); cleanup = null; });
+
 async function start() {
   app.innerHTML = '<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Đang tải danh mục tài liệu…</div>';
   try {
-    const cat = await loadCatalog();
+    const [cat] = await Promise.all([loadCatalog(), offline.init()]);
     window.addEventListener('hashchange', () => route(cat));
     // Đồng bộ (V02-P2) vừa nhận tiến độ mới từ máy khác → vẽ lại Thư viện (Trình đọc tự cập nhật bảng tiến độ).
     window.addEventListener('tcvn:synced', () => {

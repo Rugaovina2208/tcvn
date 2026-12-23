@@ -5,6 +5,8 @@
 import { esc, timeAgo } from '../util.js';
 import * as progress from '../progress.js';
 import { driveViewUrl } from '../drive.js';
+import * as offline from '../offline.js';
+import { toggleOffline, mb } from './offline-ui.js';
 
 const dateTime = (iso) =>
   iso ? `${timeAgo(iso)} ${new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : 'chưa đọc';
@@ -12,9 +14,9 @@ const dateTime = (iso) =>
 /**
  * @param {HTMLElement} el
  * @param {{doc:object, total:number, getCurrent:()=>number, goTo:(n:number)=>void, onPick?:()=>void,
- *   onNotesClick?:(e:MouseEvent)=>boolean, onExport?:()=>void}} opt
+ *   onNotesClick?:(e:MouseEvent)=>boolean, onExport?:()=>void, toast?:(t:string, ms?:number)=>void}} opt
  */
-export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesClick, onExport }) {
+export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesClick, onExport, toast }) {
   el.innerHTML = `
     <section class="psec" aria-labelledby="p-h">
       <h2 id="p-h">Tiến độ của bạn</h2>
@@ -48,6 +50,10 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesC
         <button type="button" class="linkbtn" data-pact="nt-export" title="Tải file .txt gồm các đoạn tô sáng và ghi chú (để dán vào báo cáo)">Xuất văn bản</button></div>
       <div class="ntlist" id="nt-list"></div>
     </section>
+    ${offline.supported() ? `<section class="psec" aria-labelledby="off-h">
+      <h3 id="off-h" class="plabel">Đọc offline</h3>
+      <div id="off-box" aria-live="polite"></div>
+    </section>` : ''}
     <section class="psec pfoot">
       <label class="pcheck"><input type="checkbox" id="p-auto" /> Tự động ghi nhận trang đã xem</label>
       <p class="muted">Trang hiện trên màn hình từ 5 giây trở lên được tính là đã xem.</p>
@@ -115,6 +121,7 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesC
     if (act === 'finish') progress.setFinished(doc.id, true);
     else if (act === 'bm-new') openBookmarkForm();
     else if (act === 'nt-export') onExport?.();
+    else if (act === 'off') toggleOffline(doc, toast);
     else if (act === 'bm-cancel') $('#bm-form').hidden = true;
     else if (act === 'reset') {
       if (confirm(`Đặt lại tiến độ của ${doc.soHieu}?\nCác trang đã xem và trạng thái "Đã xong" sẽ bị xoá. Dấu trang và ghi chú được giữ lại.`)) progress.resetDoc(doc.id);
@@ -136,5 +143,20 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesC
   renderStats();
   renderBookmarks();
 
-  return { renderStats, renderBookmarks, setCurrent, openBookmarkForm };
+  function renderOffline() {
+    const box = $('#off-box');
+    if (!box) return;
+    const st = offline.status(doc.id);
+    const btn = (label, cls = '') => `<button type="button" class="linkbtn${cls}" data-pact="off">${label}</button>`;
+    box.innerHTML = {
+      none: `<p class="muted">Chưa lưu trong máy này.</p>${btn('⤓ Lưu để đọc offline')}`,
+      busy: `<p class="muted">Đang lưu… ${st.pct}%</p>${btn('Huỷ')}`,
+      auto: `<p class="muted">Đang tự giữ trong máy (${mb(st.size)} MB) vì vừa mở; sẽ tự bỏ khi mở nhiều tài liệu khác.</p>${btn('⤓ Giữ hẳn để đọc offline')}`,
+      saved: `<p class="off-ok">✓ Đã lưu, đọc được khi mất mạng (${mb(st.size)} MB)</p>${btn('Xoá bản offline', ' danger')}`,
+    }[st.state];
+  }
+  renderOffline();
+  const offOffline = offline.onChange(({ id }) => { if (!id || id === doc.id) renderOffline(); });
+
+  return { renderStats, renderBookmarks, setCurrent, openBookmarkForm, destroy: offOffline };
 }

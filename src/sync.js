@@ -224,8 +224,9 @@ export function syncNow() {
 }
 
 async function doSync() {
-  if (!tokenValid()) { setStatus('login'); return null; }
+  // Mất mạng xét trước: đang ở công trường không có mạng thì nhắc đăng nhập lại cũng vô ích
   if (navigator.onLine === false) { setStatus('offline'); return null; }
+  if (!tokenValid()) { setStatus('login'); return null; }
   setStatus('syncing');
   lastTry = Date.now();
   dirty = false;
@@ -276,6 +277,7 @@ let lastTry = 0;
 /** Tải thay đổi của máy khác về nếu lần hỏi Drive gần nhất đã quá `minAge` ms; phiên hết hạn thì báo ngay. */
 function refresh(minAge) {
   if (!st.enabled || pendingAuth || document.visibilityState === 'hidden') return;
+  if (navigator.onLine === false) { if (status !== 'offline') setStatus('offline'); return; }
   if (!tokenValid()) { if (status !== 'login') setStatus('login'); return; }
   if (Date.now() - lastTry >= minAge) syncNow();
 }

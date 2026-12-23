@@ -39,6 +39,16 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - **Dấu trang:** bấm 🔖, đặt nhãn (vd "Bảng 8"), Lưu. Bấm vào dấu trang để nhảy về.
 - **Đặt lại** (trong bảng Tiến độ): xoá tiến độ của 1 tài liệu, vẫn giữ dấu trang.
 
+### Đọc khi không có mạng (offline)
+
+- **Lưu sẵn:** ở Thư viện bấm nút **⤓** cạnh số hiệu, nút đổi thành **✓** là đã lưu. Trong Trình đọc: bảng bên phải → **Đọc offline**. Bấm lại ✓ để xoá.
+- Tài liệu vừa mở được **tự giữ** (✓ viền đứt): tối đa 5 tài liệu, khoảng 100 MB, cũ thì tự bỏ. Muốn giữ hẳn thì bấm vào dấu đó.
+- Lọc **Đã lưu offline** ở Thư viện. Cuối trang có khung **Đọc offline**: dung lượng đang dùng, xoá tất cả.
+- Khi mất mạng: mở webapp như thường; tiến độ, ghi chú lưu trên máy và tự đồng bộ khi có mạng (nếu phiên Google còn hạn). Muốn *tìm trong nội dung* khi offline thì tìm thử một lần lúc có mạng.
+- **Cài thành ứng dụng:** máy tính bấm **Cài thành ứng dụng** ở khung trên (hoặc biểu tượng cài trên thanh địa chỉ Chrome / Edge). iPhone: mở bằng **Safari** → Chia sẻ → **Thêm vào Màn hình chính**. Ứng dụng trên iPhone có bộ nhớ **riêng, tách khỏi Safari** → đăng nhập ☁ và lưu tài liệu lại trong ứng dụng.
+- Có bản web mới thì hiện **"Có phiên bản mới — Tải lại"**; tài liệu đã lưu không bị mất.
+- Chế độ offline chỉ chạy ở bản trên web, không chạy với `npm run dev`.
+
 ## 2. Sao lưu tiến độ (quan trọng)
 
 Tiến độ chỉ lưu trên **trình duyệt đang dùng**, nên:

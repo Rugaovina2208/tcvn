@@ -14,11 +14,12 @@
     "predev:lan": "node scripts/copy-pdfjs-assets.mjs",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "test:progress": "node scripts/test-progress.mjs",
-    "test": "npm run -s test:search && npm run -s test:progress && npm run -s test:fulltext",
+    "test": "npm run -s test:search && npm run -s test:progress && npm run -s test:fulltext && npm run -s test:offline",
     "dev:lan": "vite --host",
     "text": "node scripts/extract-text.mjs",
     "test:fulltext": "node scripts/test-fulltext.mjs",
-    "ocr": "node scripts/ocr.mjs"
+    "ocr": "node scripts/ocr.mjs",
+    "test:offline": "node scripts/test-offline.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

@@ -182,12 +182,12 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 - ☑ (B) Số ghi chú + lọc "Có ghi chú" ở Thư viện; xuất ghi chú ra văn bản.
 - ☑ Commit + push.
 
-**P7 — Đọc offline (PWA)**
-- ☐ Cài được như ứng dụng (máy tính: biểu tượng cài trên thanh địa chỉ; iPhone: Chia sẻ → Thêm vào MH chính).
-- ☐ Lưu / xoá bản offline từng tài liệu, dấu ✓ + lọc "Đã lưu offline", xem dung lượng.
-- ☐ Tắt mạng: mở được webapp, đọc được tài liệu đã lưu, tiến độ lưu tạm rồi tự đồng bộ khi có mạng.
-- ☐ Báo "Có phiên bản mới — Tải lại".
-- ☐ Commit + push.
+**P7 — Đọc offline (PWA)** — ✔ **XONG 23/12/2026** (còn anh thử trên iPhone)
+- ◐ Cài được như ứng dụng (máy tính: biểu tượng cài trên thanh địa chỉ; iPhone: Chia sẻ → Thêm vào MH chính). ☐ Thử cài trên iPhone, gồm cả đăng nhập Google trong ứng dụng đã cài (anh làm).
+- ☑ Lưu / xoá bản offline từng tài liệu, dấu ✓ + lọc "Đã lưu offline", xem dung lượng.
+- ☑ Tắt mạng: mở được webapp, đọc được tài liệu đã lưu, tiến độ lưu tạm rồi tự đồng bộ khi có mạng.
+- ☑ Báo "Có phiên bản mới — Tải lại".
+- ☑ Commit + push.
 
 **P8 — Văn bản thay thế / liên quan** (mức B)
 - ☐ Chốt lại: làm ở V02 hay chuyển V03.
@@ -248,3 +248,4 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | 22/12/2026 | P5 | `npm run ocr`: Tesseract tiếng Việt (tesseract.js, chạy bằng Node, không cần cài phần mềm), 300 dpi, 6 luồng; **958 trang scan trong ≈9 phút (0,5 giây/trang)**; lưu từng trang vào `data/ocr/` nên ngắt giữa chừng chạy lại làm tiếp; in thời gian còn lại. Kết quả: độ tin cậy 73–93% ở 19 tài liệu scan (số liệu thống kê giống tài liệu có chữ thật: ~80% từ có dấu, đủ từ thông dụng); bỏ các trang tin cậy < 50% (trang hình vẽ / bảng trong TCVN 8790, 7201, 6477). Dùng được **913 trang OCR, 40/40 tài liệu tìm được trong nội dung** (dữ liệu chữ 4,5 MB). Thư viện: kết quả ở trang OCR có nhãn vàng "chữ nhận dạng, có thể sai". Trình đọc: tài liệu scan tìm theo chữ OCR — nhảy đúng trang nhưng không tô được vị trí. `npm run text` chạy lại vẫn giữ chữ OCR. Claude chỉ xem số liệu, không đọc chữ | Xong |
 | 23/12/2026 | P6 | Tô sáng: bôi chữ → thanh 4 màu (vàng, xanh lá, xanh dương, hồng) → tô (đo: vùng tô phủ 100% chữ đã bôi); nút ✎ khoanh vùng bằng chuột / ngón tay (dùng được bản scan). Vị trí lưu theo tỉ lệ trang → đúng ở mọi mức phóng to, mọi máy. Bấm vùng tô → ô ghi chú (đổi màu, viết, xoá; điện thoại: ô nằm ở cuối màn hình). Bảng bên phải: mục Ghi chú (nhảy tới + nháy sáng, sửa, xoá, **Xuất văn bản** .txt). Thư viện: dấu ✎ số ghi chú + lọc "Có ghi chú" (`nt=1`). Dữ liệu `notes` trong tiến độ v2 → tự đồng bộ (bản sửa sau cùng thắng, xoá = đánh dấu) + nằm trong file sao lưu; 7 kiểm thử mới (có khớp 2 máy). Chưa thử thật trên 2 máy / iPhone | Xong |
 | 23/12/2026 | P6 (sửa) | Anh thử 2 máy: ghi chú không hiện trên iPhone. Dựng lại được 2 lỗi: (1) tab mở sẵn không tự tải thay đổi từ Drive; (2) phiên Google hết hạn (~1 giờ) mà webapp vẫn báo "Đã đồng bộ", điện thoại chỉ có chấm đỏ nhỏ. Sửa: tải về khi quay lại tab + mỗi phút khi đang xem; dải nhắc "Đăng nhập lại" trong Trình đọc; Thư viện trên điện thoại hiện chữ "Đăng nhập lại". Đã thử với Drive giả lập | Xong (anh đã thử 2 máy, đúng) |
+| 23/12/2026 | P7 | Cài được như ứng dụng (biểu tượng, manifest); service worker tự viết (tạo lúc build, có mã kiểm tra từng file) giữ webapp trong máy; nút ⤓ / ✓ lưu, xoá từng tài liệu; tự giữ 5 tài liệu vừa mở (≤ 100 MB); lọc "Đã lưu offline" (`off=1`); khung dung lượng + xoá tất cả; báo mất mạng; báo "Có phiên bản mới — Tải lại". Trình đọc ưu tiên bản trong máy → đỡ tải lại từ Google. Đã thử trên bản build với **máy chủ tắt hẳn**: mở được Thư viện, tài liệu có chữ + bản scan, ghi tiến độ, tìm trong nội dung; cập nhật phiên bản không mất bản đã lưu. Chưa thử trên iPhone (rủi ro: cửa sổ đăng nhập Google trong ứng dụng cài ở màn hình chính) | Xong (chờ anh thử iPhone) |

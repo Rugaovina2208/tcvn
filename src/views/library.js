@@ -10,6 +10,8 @@ import { tokenize, matches, highlight } from '../search.js';
 import * as sync from '../sync.js';
 import { mountSync } from './sync-ui.js';
 import * as FT from '../fulltext.js';
+import * as offline from '../offline.js';
+import { offButton, paintButton, toggleOffline, mountOfflineBox } from './offline-ui.js';
 
 const docHref = (doc) => `#/doc/${encodeURIComponent(doc.id)}`;
 const MOBILE = '(max-width: 899px)'; // điện thoại + máy tính bảng dựng đứng
@@ -39,7 +41,7 @@ const SORTS = [
 ];
 const typeName = (id) => (id === 'NĐ' ? 'Nghị định' : id);
 
-const emptyState = () => ({ q: '', inText: false, nt: false, st: 'all', loai: [], nhom: [], nam: [], sort: 'recent' });
+const emptyState = () => ({ q: '', inText: false, nt: false, off: false, st: 'all', loai: [], nhom: [], nam: [], sort: 'recent' });
 
 function stateFromHash() {
   const qs = location.hash.split('?')[1] ?? '';
@@ -49,6 +51,7 @@ function stateFromHash() {
   s.q = p.get('q') ?? '';
   s.inText = p.get('in') === '1';
   s.nt = p.get('nt') === '1';
+  s.off = p.get('off') === '1';
   if (STATUSES.some((x) => x.id === p.get('st'))) s.st = p.get('st');
   if (SORTS.some((x) => x.id === p.get('sort'))) s.sort = p.get('sort');
   s.loai = list('loai');
@@ -63,6 +66,7 @@ function hashFromState(s) {
   if (s.inText) p.set('in', '1');
   if (s.st !== 'all') p.set('st', s.st);
   if (s.nt) p.set('nt', '1');
+  if (s.off) p.set('off', '1');
   if (s.loai.length) p.set('loai', s.loai.join(','));
   if (s.nhom.length) p.set('nhom', s.nhom.join(','));
   if (s.nam.length) p.set('nam', s.nam.join(','));
@@ -83,7 +87,7 @@ function rememberLibraryHash(h) {
   try { sessionStorage.setItem(LIB_HASH_KEY, h); } catch { /* bỏ qua */ }
 }
 
-const hasFilters = (s) => Boolean(s.q.trim() || s.nt || s.st !== 'all' || s.loai.length || s.nhom.length || s.nam.length);
+const hasFilters = (s) => Boolean(s.q.trim() || s.nt || s.off || s.st !== 'all' || s.loai.length || s.nhom.length || s.nam.length);
 
 // ---------- Lọc, đếm, sắp xếp ----------
 
@@ -93,6 +97,7 @@ function applyFilters(items, s, tokens, skip = null) {
     if (skip !== 'q' && !matches(doc, tokens)) return false;
     if (skip !== 'st' && s.st !== 'all' && p.status !== s.st) return false;
     if (skip !== 'nt' && s.nt && !p.notes) return false;
+    if (skip !== 'off' && s.off && !offline.isSaved(doc.id)) return false;
     if (skip !== 'loai' && s.loai.length && !s.loai.includes(doc.loai)) return false;
     if (skip !== 'nhom' && s.nhom.length && !s.nhom.includes(doc.nhom)) return false;
     if (skip !== 'nam' && s.nam.length && !YEARS.some((y) => s.nam.includes(y.id) && y.test(doc.nam))) return false;
@@ -134,6 +139,7 @@ function header(s) {
     <div class="mbar" role="group" aria-label="Lọc nhanh">
       <button type="button" class="chip" data-quick="reading" aria-pressed="false">Đang đọc <span class="count" data-count="st:reading"></span></button>
       <button type="button" class="chip" data-notes aria-pressed="false">✎ Có ghi chú <span class="count" data-count="nt:1"></span></button>
+      <button type="button" class="chip" data-offonly aria-pressed="false">✓ Đã lưu offline <span class="count" data-count="off:1"></span></button>
       <button type="button" class="chip" data-sheet="f-nhom" aria-haspopup="dialog">Lĩnh vực<span class="nsel" data-nsel="nhom"></span> ▾</button>
       <button type="button" class="chip" data-sheet="f-loai" aria-haspopup="dialog">Loại<span class="nsel" data-nsel="loai"></span> ▾</button>
       <button type="button" class="chip" data-sheet="f-nam" aria-haspopup="dialog">Năm<span class="nsel" data-nsel="nam"></span> ▾</button>
@@ -154,7 +160,8 @@ function sidebar(cat) {
       <button type="button" class="ib sheet-x" data-sheet-close aria-label="Đóng bộ lọc">✕</button></div>
     <fieldset class="fgroup" id="f-st"><legend>Trạng thái đọc</legend>
       ${STATUSES.map((x) => optionRow('radio', 'st', x.id, x.name)).join('')}
-      <label class="f-nt"><input type="checkbox" name="nt" value="1" /> Có ghi chú <span class="count" data-count="nt:1"></span></label></fieldset>
+      <label class="f-nt"><input type="checkbox" name="nt" value="1" /> Có ghi chú <span class="count" data-count="nt:1"></span></label>
+      ${offline.supported() ? '<label><input type="checkbox" name="off" value="1" /> Đã lưu offline <span class="count" data-count="off:1"></span></label>' : ''}</fieldset>
     <fieldset class="fgroup" id="f-loai"><legend>Loại văn bản</legend>
       ${cat.loai.map((l) => optionRow('checkbox', 'loai', l.id, typeName(l.id))).join('')}</fieldset>
     <fieldset class="fgroup" id="f-nhom"><legend>Lĩnh vực</legend>
@@ -202,9 +209,9 @@ function continueStrip(docs) {
 function rowsHtml(items, tokens) {
   return items
     .map(({ doc, p }) => `
-      <tr data-href="${docHref(doc)}">
+      <tr data-href="${docHref(doc)}" data-id="${esc(doc.id)}">
         <td class="num">${esc(doc.stt)}</td>
-        <th scope="row"><a href="${docHref(doc)}">${highlight(doc.soHieu, tokens, esc)}</a></th>
+        <th scope="row"><a href="${docHref(doc)}">${highlight(doc.soHieu, tokens, esc)}</a>${offButton(doc)}</th>
         <td>${highlight(doc.ten, tokens, esc)}${p.notes ? ` <span class="nbadge" title="${p.notes} ghi chú / vùng tô sáng">✎ ${p.notes}</span>` : ''}</td>
         <td>${highlight(doc.nhomTen, tokens, esc)}</td>
         <td class="num">${highlight(doc.nam ?? '—', tokens, esc)}</td>
@@ -222,6 +229,7 @@ function chipsHtml(s, cat) {
   if (s.q.trim()) chip('q', '', `“${s.q.trim()}”`);
   if (s.st !== 'all') chip('st', '', STATUSES.find((x) => x.id === s.st).name);
   if (s.nt) chip('nt', '', 'Có ghi chú');
+  if (s.off) chip('off', '', 'Đã lưu offline');
   s.loai.forEach((v) => chip('loai', v, typeName(v)));
   s.nhom.forEach((v) => chip('nhom', v, cat.nhom.find((g) => g.id === v)?.name ?? v));
   s.nam.forEach((v) => chip('nam', v, YEARS.find((y) => y.id === v).name));
@@ -261,6 +269,7 @@ export function renderLibrary(root, cat) {
 
   root.innerHTML = `
     ${header(s)}
+    <div class="demo-note" id="netnote" role="status" hidden></div>
     ${storageNotice(sum)}
     <div class="layout">
       ${sidebar(cat)}
@@ -292,11 +301,13 @@ export function renderLibrary(root, cat) {
             <button type="button" class="btn" data-clear>Xoá lọc</button></div>
           </div>
           <div class="ct" id="ct" hidden aria-live="polite"></div>
+          <section class="offbox" id="offbox"></section>
           <p class="muted">Bấm một dòng để mở tài liệu tại trang đang đọc dở (hoặc trang 1 nếu chưa đọc).</p>
           <p class="muted foot-note">${sync.info().enabled ? 'Tiến độ đọc lưu trên trình duyệt này và tự đồng bộ qua Google Drive của bạn.' : 'Tiến độ đọc lưu trên trình duyệt này (không cần đăng nhập).'} <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button> · <button type="button" class="linkbtn" data-backup="import">Nhập</button></p>
         </section>
       </main>
-    </div>`;
+    </div>
+    <div class="toast lib-toast" id="libToast" role="status" hidden></div>`;
 
   const $ = (sel) => root.querySelector(sel);
   const input = $('#q');
@@ -313,7 +324,7 @@ export function renderLibrary(root, cat) {
 
     // Kết quả
     const shown = ct ? inHits(applyFilters(items, s, metaTokens)) : sortItems(applyFilters(items, s, metaTokens), s.sort);
-    if (!ct) tbody.innerHTML = rowsHtml(shown, tokens);
+    if (!ct) { tbody.innerHTML = rowsHtml(shown, tokens); paintRows(); }
     $('#results').hidden = ct || shown.length === 0;
     $('#empty').hidden = ct || shown.length !== 0;
     $('[data-intext]').hidden = s.inText || !tokens.length;
@@ -334,6 +345,7 @@ export function renderLibrary(root, cat) {
       nhom: inHits(applyFilters(items, s, metaTokens, 'nhom')),
       nam: inHits(applyFilters(items, s, metaTokens, 'nam')),
       nt: inHits(applyFilters(items, s, metaTokens, 'nt')),
+      off: inHits(applyFilters(items, s, metaTokens, 'off')),
     };
     root.querySelectorAll('[data-count]').forEach((el) => {
       const [key, id] = el.dataset.count.split(/:(.*)/s);
@@ -342,6 +354,7 @@ export function renderLibrary(root, cat) {
       if (key === 'st') n = id === 'all' ? list.length : list.filter((x) => x.p.status === id).length;
       else if (key === 'nam') n = list.filter((x) => YEARS.find((y) => y.id === id).test(x.doc.nam)).length;
       else if (key === 'nt') n = list.filter((x) => x.p.notes).length;
+      else if (key === 'off') n = list.filter((x) => offline.isSaved(x.doc.id)).length;
       else n = list.filter((x) => x.doc[key] === id).length;
       el.textContent = n;
     });
@@ -349,6 +362,11 @@ export function renderLibrary(root, cat) {
       el.checked = el.name === 'st' ? s.st === el.value : s[el.name].includes(el.value);
     });
     root.querySelectorAll('.filters input[name=nt]').forEach((el) => { el.checked = s.nt; });
+    root.querySelectorAll('.filters input[name=off]').forEach((el) => { el.checked = s.off; });
+    root.querySelectorAll('[data-offonly]').forEach((el) => {
+      el.setAttribute('aria-pressed', String(s.off));
+      el.hidden = !s.off && !items.some((x) => offline.isSaved(x.doc.id));
+    });
     root.querySelectorAll('[data-notes]').forEach((el) => {
       el.setAttribute('aria-pressed', String(s.nt));
       el.hidden = !s.nt && !items.some((x) => x.p.notes);
@@ -371,6 +389,29 @@ export function renderLibrary(root, cat) {
     if (pushUrl && location.hash !== lastLibraryHash) history.replaceState(null, '', lastLibraryHash);
   }
 
+  // ---------- Đọc offline (V02-P7) ----------
+  function paintRows(id = null) {
+    tbody.querySelectorAll('[data-off]').forEach((el) => { if (!id || el.dataset.off === id) paintButton(el, cat.byId.get(el.dataset.off)); });
+    const net = navigator.onLine !== false;
+    tbody.querySelectorAll('tr[data-id]').forEach((tr) => tr.classList.toggle('unavail', !net && !offline.isSaved(tr.dataset.id)));
+  }
+  function showNet() {
+    const el = $('#netnote');
+    const lost = navigator.onLine === false;
+    el.hidden = !lost;
+    if (lost) {
+      const t = offline.totals();
+      el.innerHTML = `<b>Đang mất mạng.</b> ${t.saved + t.auto ? `Vẫn đọc được ${t.saved + t.auto} tài liệu có dấu ✓; tiến độ và ghi chú lưu trên máy này. <button type="button" class="linkbtn" data-offonly>Chỉ hiện tài liệu đọc được</button>` : 'Chưa có tài liệu nào được lưu trong máy để đọc offline.'}`;
+    }
+    paintRows();
+  }
+  window.addEventListener('online', showNet, on);
+  window.addEventListener('offline', showNet, on);
+  const offChange = offline.onChange(({ id, progress }) => {
+    paintRows(id);
+    if (!progress) { update({ pushUrl: false }); showNet(); }
+  });
+
   // ---------- Tìm trong nội dung (V02-P3) ----------
   const expanded = new Set();
   const SHOW_HITS = 3;
@@ -382,7 +423,7 @@ export function renderLibrary(root, cat) {
       box.innerHTML = `<div class="ct-loading" role="status"><span class="spinner" aria-hidden="true"></span>Đang tải dữ liệu tìm kiếm… ${loadMsg}</div>`;
       FT.loadAll((d, t) => { loadMsg = `${d}/${t} tài liệu`; const el = box.querySelector('.ct-loading'); if (el) el.lastChild.textContent = `Đang tải dữ liệu tìm kiếm… ${loadMsg}`; })
         .then(() => { if (!ac.signal.aborted) update({ pushUrl: false }); })
-        .catch((e) => { if (!ac.signal.aborted) box.innerHTML = `<div class="demo-note" role="alert">Không tải được dữ liệu tìm kiếm: ${esc(e.message)} <button type="button" class="linkbtn" data-ctretry>Thử lại</button></div>`; });
+        .catch((e) => { if (!ac.signal.aborted) box.innerHTML = `<div class="demo-note" role="alert">${navigator.onLine === false ? 'Đang mất mạng và máy này chưa tải đủ dữ liệu để tìm trong nội dung. Khi có mạng, tìm trong nội dung một lần là lần sau dùng được cả khi offline.' : `Không tải được dữ liệu tìm kiếm: ${esc(e.message)}`} <button type="button" class="linkbtn" data-ctretry>Thử lại</button></div>`; });
       return;
     }
     const idx = FT.getIndex();
@@ -454,6 +495,7 @@ export function renderLibrary(root, cat) {
   $('.filters').addEventListener('change', (e) => {
     const el = e.target;
     if (el.name === 'nt') { s.nt = el.checked; update(); return; }
+    if (el.name === 'off') { s.off = el.checked; update(); return; }
     if (!['st', 'loai', 'nhom'].includes(el.name)) return;
     if (el.name === 'st') s.st = el.value;
     else if (el.name === 'loai' || el.name === 'nhom') s[el.name] = toggle(s[el.name], el.value);
@@ -466,6 +508,9 @@ export function renderLibrary(root, cat) {
     if (e.target.closest('[data-ctretry]')) { update(); return; }
     const more = e.target.closest('[data-ctmore]');
     if (more) { const id = more.dataset.ctmore; expanded.has(id) ? expanded.delete(id) : expanded.add(id); update({ pushUrl: false }); return; }
+    const ob = e.target.closest('[data-off]');
+    if (ob) { toggleOffline(cat.byId.get(ob.dataset.off), libToast); return; }
+    if (e.target.closest('[data-offonly]')) { s.off = !s.off; update(); return; }
     if (e.target.closest('[data-notes]')) { s.nt = !s.nt; update(); return; }
     const quick = e.target.closest('[data-quick]');
     if (quick) { s.st = s.st === quick.dataset.quick ? 'all' : quick.dataset.quick; update(); return; }
@@ -481,6 +526,7 @@ export function renderLibrary(root, cat) {
       if (key === 'q') { s.q = ''; input.value = ''; }
       else if (key === 'st') s.st = 'all';
       else if (key === 'nt') s.nt = false;
+      else if (key === 'off') s.off = false;
       else s[key] = s[key].filter((x) => x !== val);
       update();
       if (!isMobile()) input.focus();
@@ -528,17 +574,32 @@ export function renderLibrary(root, cat) {
 
   // Bấm vào bất kỳ chỗ nào trên dòng -> mở tài liệu (thẻ <a> trong dòng vẫn dùng được bằng bàn phím).
   tbody.addEventListener('click', (e) => {
-    if (e.target.closest('a')) return;
+    if (e.target.closest('a, button')) return;
     const tr = e.target.closest('tr[data-href]');
     if (tr) location.hash = tr.dataset.href;
   });
 
+  let toastTimer = null;
+  function libToast(text, ms = 4000) {
+    const t = $('#libToast');
+    if (!t) return;
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+  }
+
   update({ pushUrl: false });
+  showNet();
   const unmountSync = mountSync($('#sync'));
+  const unmountOffBox = mountOfflineBox($('#offbox'), { onlySaved: () => { s.off = true; update(); window.scrollTo({ top: 0 }); } });
 
   return () => {
     closeSheet();
     ac.abort();
+    offChange();
+    clearTimeout(toastTimer);
+    unmountOffBox();
     unmountSync();
   };
 }

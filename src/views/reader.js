@@ -5,7 +5,8 @@
 // bảng Tiến độ, dấu trang, nút Đã đọc xong (P5);
 // điện thoại: thanh điều khiển dưới, chụm 2 ngón để phóng to, báo mất mạng (P6);
 // V02-P4: lớp chữ trên trang (bôi chọn, chép chữ) + ô tìm trong tài liệu (reader-find.js);
-// V02-P6: tô sáng + ghi chú (reader-notes.js).
+// V02-P6: tô sáng + ghi chú (reader-notes.js);
+// V02-P7: ưu tiên mở bản PDF đã lưu trong máy (offline.js).
 //
 // Mỗi khi đổi trang còn phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
@@ -22,6 +23,7 @@ import { createSidebar } from './reader-sidebar.js';
 import { createPanel } from './reader-panel.js';
 import { createFind } from './reader-find.js';
 import { createNotes } from './reader-notes.js';
+import * as offline from '../offline.js';
 import { mountSyncAlert } from './sync-ui.js';
 import { fromTcvn3 } from '../pagetext.js';
 
@@ -203,6 +205,9 @@ export function renderReader(root, cat, id, params = {}) {
       else if (err?.name === 'PasswordException') msg = 'File PDF này có mật khẩu nên không mở được trong webapp.';
       else msg = 'Không mở được tài liệu.';
       detail = err?.message ?? String(err);
+    } else if (err.kind === 'offline' && navigator.onLine === false) {
+      msg = 'Máy đang mất mạng và tài liệu này chưa lưu để đọc offline. Khi có mạng, bấm nút ⤓ cạnh tên tài liệu ở Thư viện để lưu sẵn.';
+      detail = '';
     }
     statusEl.hidden = false;
     statusEl.innerHTML = `
@@ -219,16 +224,33 @@ export function renderReader(root, cat, id, params = {}) {
   }
 
   // ---------- Tải ----------
+  let wasSaved = false; // người dùng đã bấm lưu: nếu phải tải lại (bản trong máy hỏng / cũ) thì vẫn là "đã lưu"
   async function load() {
     cleanupPdf();
-    showLoading(0, doc.dungLuong);
+    showMessage('Đang mở tài liệu…');
     abort = new AbortController();
+    wasSaved ||= offline.status(doc.id).state === 'saved';
+    let copy = null; // bản vừa tải, để giữ lại đọc offline sau khi mở thành công
     try {
-      const data = await downloadFile(doc.driveId, {
-        expectedSize: doc.dungLuong,
-        signal: abort.signal,
-        onProgress: (l, t) => !destroyed && showLoading(l, t),
-      });
+      let data = await offline.read(doc);
+      if (destroyed) return;
+      let local = Boolean(data);
+      if (!data) {
+        showLoading(0, doc.dungLuong);
+        try {
+          data = await downloadFile(doc.driveId, {
+            expectedSize: doc.dungLuong,
+            signal: abort.signal,
+            onProgress: (l, t) => !destroyed && showLoading(l, t),
+          });
+          copy = new Blob([data]); // PDF.js lấy luôn vùng nhớ của `data` nên phải chép trước
+        } catch (e) {
+          if (e?.kind === 'aborted') throw e;
+          data = await offline.read(doc, { stale: true }); // không tải được bản mới: dùng bản cũ đã lưu
+          if (!data) throw e;
+          local = true;
+        }
+      }
       if (destroyed) return;
       showMessage('Đang mở tài liệu…');
       loadingTask = pdfjsLib.getDocument({
@@ -239,8 +261,15 @@ export function renderReader(root, cat, id, params = {}) {
         wasmUrl: `${ASSETS}wasm/`,
         iccUrl: `${ASSETS}iccs/`,
       });
-      pdf = await loadingTask.promise;
+      try {
+        pdf = await loadingTask.promise;
+      } catch (e) {
+        if (!local || destroyed) throw e;
+        await offline.remove(doc.id); // bản trong máy bị hỏng → bỏ, tải lại từ Drive
+        return load();
+      }
       if (destroyed) return;
+      if (copy) offline.keepOpened(doc, copy, wasSaved);
       total = pdf.numPages;
       $('#pgTotal').textContent = total;
       $('#mTotal').textContent = total;
@@ -273,6 +302,7 @@ export function renderReader(root, cat, id, params = {}) {
         onPick: () => { if (isNarrowPanel()) togglePanel(false); },
         onNotesClick: (e) => notes.onListClick(e),
         onExport: () => notes.exportText(),
+        toast,
       });
       notes.attachList($('#nt-list'), $('#nt-n'));
       progress.setCurrentPage(doc.id, current);
@@ -740,6 +770,7 @@ export function renderReader(root, cat, id, params = {}) {
   return function destroy() {
     destroyed = true;
     unmountSyncAlert();
+    panel?.destroy();
     find.destroy();
     notes.destroy();
     clearTimeout(urlTimer);
