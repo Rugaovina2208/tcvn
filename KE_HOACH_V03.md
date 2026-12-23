@@ -130,12 +130,12 @@ P2 không phụ thuộc phần nào nên làm lúc nào cũng được, nhưng p
 
 **P1 — Tách dữ liệu theo tài khoản**
 - ☐ Anh xuất file sao lưu trước khi thử.
-- ☐ Dữ liệu trên máy tách theo tài khoản; dữ liệu V02 tự chuyển, giữ bản cũ thêm 30 ngày.
-- ☐ Hỏi trước khi gộp dữ liệu chưa thuộc ai; đăng xuất chọn giữ / xoá; cảnh báo khi còn ghi chú chưa gửi.
-- ☐ Kiểm thử tự động: người A và người B lần lượt dùng 1 máy, không thấy dữ liệu của nhau, Drive của ai chỉ có dữ liệu người đó.
-- ☐ Báo dễ hiểu khi Gmail chưa được thêm; (B) trang hướng dẫn cho người mới.
+- ☑ Dữ liệu trên máy tách theo tài khoản; dữ liệu V02 tự chuyển, giữ bản cũ thêm 30 ngày.
+- ☑ Hỏi trước khi gộp dữ liệu chưa thuộc ai; đăng xuất chọn giữ / xoá; cảnh báo khi còn ghi chú chưa gửi.
+- ☑ Kiểm thử tự động: người A và người B lần lượt dùng 1 máy, không thấy dữ liệu của nhau, Drive của ai chỉ có dữ liệu người đó.
+- ☑ Báo dễ hiểu khi Gmail chưa được thêm; (B) trang hướng dẫn cho người mới.
 - ☐ Anh thử: tiến độ và ghi chú cũ còn đủ trên máy tính và iPhone.
-- ☐ Commit + push.
+- ☑ Commit + push.
 
 **P2 — Tra hiệu lực**
 - ☐ Claude tra 40 số hiệu trên trang công khai, ghi nguồn + ngày tra + mức chắc chắn. Không tìm thấy thì ghi "chưa rõ", không đoán.
@@ -230,3 +230,4 @@ Mỗi ngày làm việc 1 phần, là mức an toàn (V01 xong trong 1 ngày, V0
 | Ngày | Phần | Nội dung | Trạng thái |
 |---|---|---|---|
 | 23/12/2026 | — | Lập kế hoạch V03, chốt phạm vi với anh | Xong |
+| 23/12/2026 | P1 | Mỗi tài khoản một ngăn dữ liệu riêng trên máy; dữ liệu V02 tự vào ngăn của tài khoản đang đăng nhập (giữ bản chụp 30 ngày). Hỏi trước khi gộp tiến độ chưa thuộc ai, hỏi khi chọn nhầm tài khoản; đăng xuất chọn giữ / xoá; trang `#/huong-dan`. Tự thử 34 mục "hai người một máy" với 2 Drive giả lập (gồm 2 tab, đang đồng bộ thì đăng xuất) và lại bộ thử V02: đều đạt | Chờ anh thử trên 2 máy |

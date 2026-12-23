@@ -197,5 +197,40 @@ ns = P.getNotes(D.id);
 check('khớp 2 máy: giữ lời sửa ở A, ghi chú B xoá thì mất, ghi chú B thêm thì có', ns.length === 2 && ns[0].text === 'sửa ở máy A' && ns[1].page === 9, JSON.stringify(ns.map((n) => [n.page, n.text])));
 check('ghi chú hỏng trong dữ liệu bị bỏ qua', Object.keys(P.normalize({ version: 2, docs: { x: { notes: { a: { page: 1, rects: [[5, 0, 0, 0]], at: '2026-12-22T00:00:00.000Z' }, b: { page: 2, at: '2026-12-22T00:00:00.000Z' } } } } }).docs.x.notes).length === 0);
 
+console.log('\n— Nhiều người dùng chung một máy (V03) —');
+{
+  const m = new Map();
+  const A = 'a@thu.test', B = 'b@thu.test';
+  const box = [{ page: 2, rects: [[0.1, 0.1, 0.2, 0.2]], text: 'của A' }, { page: 3, rects: [[0.1, 0.1, 0.2, 0.2]], text: 'của khách' }];
+  m.set(P.OLD_KEY, JSON.stringify(v1)); // máy đi từ V01 → V02 → V03
+  P._setStorage(store(m));
+  P.addNote(D.id, box[0]);
+  const before = JSON.stringify(P.snapshot().docs);
+  check('dữ liệu V02 chuyển vào ngăn của A, không mất gì', P.claimGuest(A) && P.account() === A && JSON.stringify(P.snapshot().docs) === before);
+  check('… giữ bản chụp để phòng', JSON.parse(m.get(P.KEPT_KEY)).acct === A);
+  check('chuyển lại lần nữa (tắt máy giữa chừng) → không đổi', P.claimGuest(A) && JSON.stringify(P.snapshot().docs) === before);
+  P.useAccount(null);
+  check('A đăng xuất → ngăn chưa đăng nhập trống, dữ liệu V01 cũ không hiện lại', P.guestData() === null && P.getNotes(D.id).length === 0);
+  P.useAccount(B);
+  check('B vào → không thấy gì của A', Object.keys(P.snapshot().docs).length === 0);
+  P.markSeen(D.id, 7);
+  P.useAccount(A);
+  check('A quay lại → còn nguyên, không có trang của B', JSON.stringify(P.snapshot().docs) === before);
+  P.useAccount(null);
+  P.setCurrentPage(D.id, 2);
+  check('chỉ lật trang lúc chưa đăng nhập → không cần hỏi', P.guestData() === null);
+  P.addNote(D.id, box[1]);
+  check('đếm đúng dữ liệu lúc chưa đăng nhập', P.guestData()?.docs === 1 && P.guestData()?.notes === 1, JSON.stringify(P.guestData()));
+  P.claimGuest(B);
+  check('gộp vào B: có cả trang đã xem lẫn ghi chú', P.seenPages(D.id).has(7) && P.getNotes(D.id)[0]?.text === 'của khách');
+  P.eraseAccount(A);
+  check('xoá A khỏi máy → không còn dấu vết', ![...m.values()].some((v) => v.includes('của A')) && !m.has(P.OLD_KEY));
+  const full = store(m); const set = full.setItem;
+  P.useAccount(null); P.addNote(D.id, box[1]);
+  full.setItem = (k, v) => { if (k.includes(':')) throw new Error('đầy'); set(k, v); };
+  P._setStorage(full);
+  check('bộ nhớ đầy khi gộp → báo lỗi, không mất dữ liệu', P.claimGuest(B) === false && P.account() === null && P.getNotes(D.id).length === 1);
+}
+
 console.log(fail ? `\n${fail} trường hợp SAI` : '\nTất cả đều đúng ✔');
 process.exit(fail ? 1 : 0);

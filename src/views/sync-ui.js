@@ -1,6 +1,7 @@
 // Nút "Đồng bộ" + trạng thái ở thanh trên của Thư viện (V02-P2, V-10, V-13).
 import { esc, timeAgo } from '../util.js';
 import * as sync from '../sync.js';
+import { signOutFlow } from './account-ui.js';
 
 const ICON = {
   cloud: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"></path></svg>',
@@ -63,7 +64,7 @@ export function mountSync(el) {
              <p class="muted">Webapp chỉ xin quyền lưu 1 file tiến độ vào vùng riêng của nó trên Google Drive của bạn — không xem được file nào khác.</p>
              ${i.error ? `<p class="sync-err" role="alert">${esc(i.error)}</p>` : ''}
              ${iab ? iabHelp : '<div class="sync-acts"><button type="button" class="btn" data-sync="in">Đăng nhập Google</button></div>'}
-             <p class="muted sync-small">Không đăng nhập vẫn dùng bình thường; tiến độ chỉ lưu trên trình duyệt này.</p>`}
+             <p class="muted sync-small">Không đăng nhập vẫn dùng bình thường; tiến độ chỉ lưu trên trình duyệt này. Lần đầu dùng? <a href="#/huong-dan">Xem hướng dẫn</a></p>`}
       </div>`;
   }
 
@@ -83,10 +84,7 @@ export function mountSync(el) {
       if (a === 'in') await sync.signIn(false);
       else if (a === 'relogin') await sync.signIn(true);
       else if (a === 'now') await sync.syncNow();
-      else if (a === 'out') {
-        if (!confirm('Đăng xuất khỏi đồng bộ?\nTiến độ trên máy này vẫn giữ nguyên; chỉ là không tự khớp với máy khác nữa.')) return;
-        sync.signOut();
-      }
+      else if (a === 'out') await signOutFlow();
     } catch { /* lỗi đã hiện trong khung (info().error) */ }
     render();
   }

@@ -49,6 +49,9 @@ tìm / lọc tài liệu, tìm chữ trong nội dung, đọc PDF, tự đếm t
 - Máy kia tự nhận trong khoảng 1 phút, hoặc ngay khi quay lại webapp. Muốn gửi ngay: ☁ → **Đồng bộ ngay**.
 - Google chỉ cho mỗi lần đăng nhập khoảng 1 giờ. Thấy **Đăng nhập lại** hoặc dải vàng **Đang ngừng đồng bộ** thì bấm để tiếp tục; ghi chú viết trong lúc đó vẫn còn trên máy.
 - Ô ☁ ghi **"Có thay đổi trên máy này chưa gửi lên Drive"** thì chưa nên xoá dữ liệu trình duyệt hay gỡ ứng dụng.
+- **Nhiều người dùng chung một máy:** mỗi tài khoản có tiến độ, ghi chú riêng. Đăng nhập trên máy đã có tiến độ chưa thuộc ai thì webapp hỏi trước khi gộp.
+- **Đăng xuất:** chọn *giữ lại* (cất trên máy, đăng nhập lại thì hiện) hoặc *xoá khỏi máy này* (dùng cho máy chung). Bản trên Google Drive luôn còn.
+- **Mời đồng nghiệp:** thêm Gmail của họ vào *Test users* trên Google Cloud, rồi gửi link https://rugaovina2208.github.io/tcvn/#/huong-dan
 - **iPhone:** đăng nhập bằng Safari hoặc ứng dụng đã cài ở màn hình chính, không đăng nhập được trong trình duyệt của Zalo / Facebook.
 
 ### Đọc khi không có mạng (offline)

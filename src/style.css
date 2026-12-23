@@ -569,3 +569,20 @@ body.no-scroll { overflow: hidden; }
   .offb { position: relative; }
   .offb::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 }
+
+/* ---------- Hộp hỏi + trang hướng dẫn (V03-P1) ---------- */
+.ask { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 12px; padding: 20px; color: var(--ink); box-shadow: 0 12px 40px rgb(0 0 0 / .25); }
+.ask::backdrop { background: rgb(0 0 0 / .45); }
+.ask h2 { font-size: 18px; margin-bottom: 12px; }
+.ask-body { display: flex; flex-direction: column; gap: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.ask-body p { margin: 0; }
+.ask-warn { background: var(--amber-soft); color: var(--amber-text); border-radius: 8px; padding: 10px 12px; }
+.ask-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.ask-acts .btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; justify-content: center; min-height: 44px; }
+.ask-acts .btn.ghost { border: 1px solid var(--line); }
+.ask-acts .btn.danger { background: #fff; color: #a40e26; border: 1px solid #a40e26; }
+.ask-acts .linkbtn { min-height: 40px; font-size: 14px; }
+.guide { margin: 24px auto; line-height: 1.6; }
+.guide h2 { font-size: 17px; margin-top: 8px; }
+.guide ol { margin: 0; padding-left: 22px; }
+@media (max-width: 760px) { .guide { margin: 12px; padding: 20px; } }

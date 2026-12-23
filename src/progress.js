@@ -20,11 +20,19 @@
 // }
 // Bản V01 (`tcvn.progress.v1`: seen là mảng, current là số…) tự được chuyển sang v2 khi mở webapp;
 // bản v1 giữ lại thêm 30 ngày để phòng.
+//
+// Nhiều người dùng chung một máy (V03-P1): mỗi tài khoản Google một NGĂN riêng, không trộn vào nhau:
+//   `tcvn.progress.v2`          ngăn lúc chưa đăng nhập
+//   `tcvn.progress.v2:<email>`  ngăn của tài khoản đó
+//   `tcvn.account.v1`           đang dùng ngăn nào (không có = chưa đăng nhập)
+//   `tcvn.progress.v2.kept`     bản chụp trước khi gộp ngăn chưa đăng nhập vào tài khoản (giữ 30 ngày)
 
 export const STORAGE_KEY = 'tcvn.progress.v2';
 export const OLD_KEY = 'tcvn.progress.v1';
 const OLD_MIGRATED_KEY = 'tcvn.progress.v1.migratedAt';
 const KEEP_OLD_DAYS = 30;
+export const ACCOUNT_KEY = 'tcvn.account.v1';
+export const KEPT_KEY = 'tcvn.progress.v2.kept';
 const SETTINGS_KEY = 'tcvn.settings.v1';
 export const VERSION = 2;
 export const DONE_SUGGEST = 0.95; // xem ≥ 95% số trang thì gợi ý "Đã đọc xong"
@@ -59,7 +67,7 @@ let storage = (() => {
 })();
 
 /** Dùng cho kiểm thử: thay nơi lưu. */
-export function _setStorage(s) { storage = s; cache = null; }
+export function _setStorage(s) { storage = s; cache = null; acct = undefined; }
 
 export const storageIsPersistent = () => !storage.memory;
 
@@ -129,14 +137,22 @@ export function normalize(data) {
 }
 
 let cache = null;
+let acct; // tài khoản đang dùng (null = chưa đăng nhập, undefined = chưa đọc)
+/** Tài khoản có ngăn dữ liệu đang dùng; null = chưa đăng nhập. */
+export function account() {
+  if (acct === undefined) { try { acct = storage.getItem(ACCOUNT_KEY) || null; } catch { acct = null; } }
+  return acct;
+}
+const slotKey = (a = account()) => (a ? `${STORAGE_KEY}:${a}` : STORAGE_KEY);
+
 function load() {
   if (cache) return cache;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(slotKey());
     if (raw) cache = normalize(JSON.parse(raw));
     else {
-      // Lần đầu mở bản V02: chuyển dữ liệu V01 sang (giữ bản V01 thêm 30 ngày).
-      const old = storage.getItem(OLD_KEY);
+      // Lần đầu mở bản V02: chuyển dữ liệu V01 sang (giữ bản V01 thêm 30 ngày). Đã chuyển rồi thì thôi.
+      const old = !account() && !storage.getItem(OLD_MIGRATED_KEY) ? storage.getItem(OLD_KEY) : null;
       cache = old ? normalize(JSON.parse(old)) : empty();
       if (old) {
         try {
@@ -159,7 +175,62 @@ function cleanupOld() {
       storage.removeItem(OLD_KEY);
       storage.removeItem(OLD_MIGRATED_KEY);
     }
+    const kept = JSON.parse(storage.getItem(KEPT_KEY) || 'null');
+    if (kept && !(clock() - Date.parse(kept.at) <= KEEP_OLD_DAYS * 86_400_000)) storage.removeItem(KEPT_KEY);
   } catch { /* bỏ qua */ }
+}
+
+// ---------- Ngăn dữ liệu theo tài khoản (V03-P1) ----------
+
+function readSlot(a) {
+  if ((a ?? null) === account()) return load();
+  try { return normalize(JSON.parse(storage.getItem(slotKey(a)) || 'null')); } catch { return empty(); }
+}
+
+/** Dùng ngăn của tài khoản `a` (null = ngăn lúc chưa đăng nhập). Không gộp gì. */
+export function useAccount(a) {
+  acct = a || null;
+  cache = null;
+  try { if (acct) storage.setItem(ACCOUNT_KEY, acct); else storage.removeItem(ACCOUNT_KEY); } catch { /* giữ trong bộ nhớ */ }
+}
+/** Tab khác vừa đổi tài khoản → theo tab đó. */
+export function followAccount() { acct = undefined; cache = null; }
+
+/** Ngăn lúc chưa đăng nhập đang có gì? null = không có gì đáng kể (chỉ mở / lật trang thì không tính). */
+export function guestData() {
+  const docs = Object.values(readSlot(null).docs);
+  const live = (m) => Object.values(m).filter((v) => !v.deleted).length;
+  const used = docs.filter((r) => liveSeen(r).length || r.finished?.value || live(r.bookmarks) || live(r.notes));
+  return used.length ? { docs: used.length, notes: used.reduce((n, r) => n + live(r.notes), 0) } : null;
+}
+
+/**
+ * Gộp ngăn chưa đăng nhập vào ngăn của `a`, dọn ngăn đó, rồi dùng ngăn của `a`.
+ * @returns {boolean} false nếu không ghi được (bộ nhớ đầy) — khi đó không có gì thay đổi
+ */
+export function claimGuest(a) {
+  const guest = readSlot(null);
+  const merged = mergeData(readSlot(a), guest);
+  try { storage.setItem(slotKey(a), JSON.stringify(merged)); } catch { return false; }
+  try {
+    if (Object.keys(guest.docs).length && !storage.getItem(KEPT_KEY)) storage.setItem(KEPT_KEY, JSON.stringify({ at: now(), acct: a, data: guest }));
+  } catch { /* bản chụp chỉ để phòng; dữ liệu đã nằm trong ngăn của tài khoản */ }
+  storage.removeItem(STORAGE_KEY);
+  useAccount(a);
+  return true;
+}
+
+/** Xoá dữ liệu của tài khoản `a` khỏi máy này (kể cả bản chụp để phòng). */
+export function eraseAccount(a) {
+  if (!a) return;
+  storage.removeItem(slotKey(a));
+  try {
+    if (JSON.parse(storage.getItem(KEPT_KEY) || 'null')?.acct === a) {
+      storage.removeItem(KEPT_KEY);
+      if (storage.getItem(OLD_MIGRATED_KEY)) { storage.removeItem(OLD_KEY); storage.removeItem(OLD_MIGRATED_KEY); }
+    }
+  } catch { /* bỏ qua */ }
+  if (a === account()) cache = null;
 }
 
 let lastSaveError = null;
@@ -167,7 +238,7 @@ function save() {
   const data = load();
   data.updatedAt = now();
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    storage.setItem(slotKey(), JSON.stringify(data));
     lastSaveError = null;
   } catch (e) {
     lastSaveError = e; // hết dung lượng… — vẫn giữ trong bộ nhớ của phiên này
@@ -185,7 +256,7 @@ export function subscribe(fn) {
 
 // Mở webapp ở 2 tab: tab này ghi thì tab kia cập nhật theo.
 globalThis.addEventListener?.('storage', (e) => {
-  if (e.key === STORAGE_KEY) { cache = null; listeners.forEach((fn) => fn()); }
+  if (e.key === slotKey()) { cache = null; listeners.forEach((fn) => fn()); }
 });
 
 function rec(id, create = false) {

@@ -47,14 +47,38 @@ export function inAppBrowser(ua = navigator.userAgent) {
 }
 
 // ---------- Trạng thái (lưu trên máy) ----------
-// { enabled, name, email, fileId, lastSyncAt, token, tokenExp, unsent }  unsent: có thay đổi chưa gửi lên Drive
+// { enabled, acct, name, email, fileId, lastSyncAt, token, tokenExp, unsent }  unsent: có thay đổi chưa gửi lên Drive
 function readState() {
   try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; }
 }
 let st = readState();
-function writeState(patch) {
-  st = { ...st, ...patch };
+function saveState() {
   try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch { /* bỏ qua */ }
+}
+function writeState(patch) {
+  // Tab khác vừa đổi tài khoản / đăng xuất: bỏ phần đang ghi dở, theo tab đó
+  if (progress.storageIsPersistent()) {
+    const now = readState();
+    if ((now.acct ?? null) !== (st.acct ?? null)) { st = now; return; }
+  }
+  st = { ...st, ...patch };
+  saveState();
+}
+
+/** Tên ngăn dữ liệu của một tài khoản (xem progress.js). */
+const acctOf = (u) => (u?.email || (u?.id ? `id-${u.id}` : '')).toLowerCase();
+
+// Màn hình cần làm gì khi đổi người dùng (main.js gắn vào).
+let hooks = { before() {}, after() {}, askOwner: async () => 'other', askSwitch: async () => null };
+export function setHooks(h) { hooks = { ...hooks, ...h }; }
+
+// Khởi động: đưa dữ liệu V02 (chưa chia ngăn) của tài khoản đang đăng nhập vào đúng ngăn của tài khoản đó.
+if (st.enabled && !st.acct && st.email) {
+  const a = acctOf(st);
+  if (progress.claimGuest(a)) { st = { ...st, acct: a }; saveState(); }
+} else if (!st.enabled || st.acct) {
+  const want = st.enabled ? st.acct : null;
+  if (progress.account() !== want) progress.useAccount(want);
 }
 
 /** 'off' | 'synced' | 'syncing' | 'pending' (có thay đổi chưa gửi) | 'offline' | 'login' (cần đăng nhập lại) | 'error' */
@@ -74,6 +98,9 @@ function setStatus(s, err = '') {
 export function info() {
   return { status, error: lastError, enabled: Boolean(st.enabled), name: st.name || '', email: st.email || '', lastSyncAt: st.lastSyncAt || null, dirty, unsent: Boolean(st.unsent) };
 }
+
+// Ứng dụng ở chế độ thử nghiệm: Google chặn Gmail chưa có trong danh sách, và không báo lý do về webapp.
+const NOT_LISTED = 'Nếu Google báo quyền truy cập bị chặn (Access blocked, lỗi 403) thì Gmail này chưa được thêm vào danh sách: hãy nhờ người gửi link cho bạn thêm Gmail của bạn.';
 
 const tokenValid = () => st.token && st.tokenExp && Date.now() < st.tokenExp - 60_000;
 
@@ -126,18 +153,19 @@ export async function signIn(again = false) {
     },
     error_callback: (err) => {
       const p = pendingAuth; pendingAuth = null;
-      p?.reject(new Error(err?.type === 'popup_closed' ? 'Bạn đã đóng cửa sổ đăng nhập.' : err?.type === 'popup_failed_to_open' ? 'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên (pop-up) cho trang này rồi thử lại.' : `Đăng nhập không thành công (${err?.type || 'lỗi'}).`));
+      p?.reject(new Error(err?.type === 'popup_closed' ? `Cửa sổ đăng nhập đã đóng. ${NOT_LISTED}` : err?.type === 'popup_failed_to_open' ? 'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên (pop-up) cho trang này rồi thử lại.' : `Đăng nhập không thành công (${err?.type || 'lỗi'}).`));
     },
   });
   setStatus('syncing');
   try {
     const resp = await requestToken(again && st.email ? '' : 'select_account');
-    writeState({ token: resp.access_token, tokenExp: Date.now() + Number(resp.expires_in || 3600) * 1000 });
-    // Tên tài khoản chỉ để hiển thị — lấy không được cũng không sao.
-    const about = await api(`${API}/about?fields=user(displayName,emailAddress)`).catch(() => ({}));
-    const wasEnabled = st.enabled;
-    writeState({ enabled: true, name: about.user?.displayName || '', email: about.user?.emailAddress || '' });
-    if (!wasEnabled) writeState({ fileId: null }); // tài khoản mới: tìm lại file
+    const tokenExp = Date.now() + Number(resp.expires_in || 3600) * 1000;
+    // PHẢI biết là ai trước khi đụng tới dữ liệu — nếu không, tiến độ của hai người có thể trộn vào nhau.
+    const me = await whoAmI(resp.access_token);
+    if (!(await adopt(me, { token: resp.access_token, tokenExp }))) {
+      if (st.enabled) { await syncNow(); } else setStatus('off');
+      return null;
+    }
     attach();
     return await syncNow();
   } catch (e) {
@@ -146,24 +174,78 @@ export async function signIn(again = false) {
   }
 }
 
+/** Hỏi Google xem mã đăng nhập này của tài khoản nào. */
+async function whoAmI(token, signal) {
+  let res;
+  try { res = await fetch(`${API}/about?fields=user(displayName,emailAddress,permissionId)`, { signal, headers: { Authorization: `Bearer ${token}` } }); }
+  catch { throw new TypeError('Mất mạng khi đăng nhập. Hãy thử lại.'); }
+  if (res.status === 401) throw new AuthError('Phiên đăng nhập Google đã hết hạn.');
+  const u = res.ok ? (await res.json()).user : null;
+  const me = { name: u?.displayName || '', email: u?.emailAddress || '', id: u?.permissionId || '' };
+  if (!acctOf(me)) throw new Error('Không xác định được tài khoản Google. Hãy thử đăng nhập lại.');
+  return { ...me, acct: acctOf(me) };
+}
+
+/** Chuyển máy này sang tài khoản vừa đăng nhập. @returns {Promise<boolean>} false = người dùng huỷ */
+async function adopt(me, tok) {
+  const known = { name: me.name, email: me.email, ...tok };
+  if (st.enabled && st.acct === me.acct) { writeState(known); return true; }
+  // Bản V02 không lưu được email: dữ liệu trên máy vẫn là của tài khoản đang bật đồng bộ
+  const legacy = st.enabled && !st.acct;
+  let claim = legacy;
+  if (st.enabled && st.acct && (await hooks.askSwitch(me, st.email)) !== 'switch') return false;
+  const guest = legacy ? null : progress.guestData();
+  if (guest) {
+    const v = await hooks.askOwner(me, guest);
+    if (!v) return false;
+    claim = v === 'mine';
+  }
+  await stopRunning();
+  hooks.before();
+  try {
+    if (claim) {
+      if (!progress.claimGuest(me.acct)) throw new Error('Bộ nhớ trình duyệt đã đầy, chưa gộp được tiến độ. Hãy xoá bớt tài liệu đã lưu offline rồi thử lại.');
+    } else progress.useAccount(me.acct);
+    st = { enabled: true, acct: me.acct, fileId: null, ...known };
+    saveState();
+    dirty = false;
+  } finally { hooks.after(); }
+  return true;
+}
+
+/** Bỏ lần đồng bộ đang chạy, chờ nó dừng hẳn (để không ghi nhầm sang người khác). */
+async function stopRunning() {
+  inFlight?.abort();
+  await running?.catch(() => {});
+}
+
 function authMessage(code) {
-  if (code === 'access_denied') return 'Bạn đã từ chối cho phép. Tiến độ vẫn lưu trên máy này như cũ.';
+  if (code === 'access_denied') return `Google chưa cho phép đăng nhập. ${NOT_LISTED}`;
   return `Google báo lỗi đăng nhập: ${code}`;
 }
 
-/** Đăng xuất: ngừng đồng bộ, GIỮ NGUYÊN tiến độ trên máy (và bản trên Drive). */
-export function signOut() {
-  const token = st.token;
+/**
+ * Đăng xuất: ngừng đồng bộ, cất ngăn dữ liệu của tài khoản này (đăng nhập lại thì hiện lại).
+ * erase = xoá hẳn ngăn đó khỏi máy. Bản trên Drive luôn được giữ.
+ */
+export async function signOut({ erase = false } = {}) {
+  await stopRunning();
+  hooks.before();
+  const { token, acct } = st;
   if (token && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(token, () => {});
+  if (erase) progress.eraseAccount(acct);
   st = {};
   try { localStorage.removeItem(STATE_KEY); } catch { /* bỏ qua */ }
+  progress.useAccount(null);
   dirty = false;
+  hooks.after();
   setStatus('off');
 }
 
 // ---------- Gọi Drive API ----------
 
 class AuthError extends Error {}
+class Switched extends Error {} // đổi tài khoản trong lúc đang gọi Drive → bỏ kết quả
 
 let inFlight = null; // AbortController của lần đồng bộ đang chạy
 
@@ -178,12 +260,14 @@ async function reachable() {
 
 async function api(url, opts = {}) {
   if (!tokenValid()) throw new AuthError('Phiên đăng nhập Google đã hết hạn.');
+  const who = st.acct;
   let res;
   try {
     res = await fetch(url, { signal: inFlight?.signal, ...opts, headers: { Authorization: `Bearer ${st.token}`, ...(opts.headers || {}) } });
   } catch {
     throw new TypeError('offline');
   }
+  if (st.acct !== who) throw new Switched();
   if (res.status === 401) { writeState({ token: null, tokenExp: 0 }); throw new AuthError('Phiên đăng nhập Google đã hết hạn.'); }
   if (res.status === 403) {
     let reason = '';
@@ -192,7 +276,10 @@ async function api(url, opts = {}) {
     throw new Error(`Google Drive từ chối (403 ${reason}).`);
   }
   if (!res.ok) throw new Error(`Google Drive báo lỗi ${res.status}.`);
-  return opts.raw ? res : res.status === 204 ? null : res.json();
+  if (res.status === 204) return null;
+  const out = opts.raw ? await res.text() : await res.json();
+  if (st.acct !== who) throw new Switched();
+  return out;
 }
 
 async function findFile() {
@@ -206,8 +293,7 @@ async function findFile() {
 
 async function download(id) {
   try {
-    const res = await api(`${API}/files/${id}?alt=media`, { raw: true, cache: 'no-store' });
-    return JSON.parse(await res.text());
+    return JSON.parse(await api(`${API}/files/${id}?alt=media`, { raw: true, cache: 'no-store' }));
   } catch (e) {
     if (e instanceof SyntaxError) return null; // file hỏng → coi như trống, sẽ ghi lại bản đúng
     if (/ 404/.test(e.message)) { writeState({ fileId: null }); return undefined; }
@@ -261,6 +347,14 @@ async function doSync() {
   else if (status !== 'offline') setStatus('offline');
   dirty = false;
   try {
+    if (!st.acct) {
+      // Bản V02 chưa biết email: hỏi Google rồi đưa dữ liệu vào đúng ngăn, trước khi gửi / nhận gì
+      const me = await whoAmI(st.token, inFlight?.signal);
+      if (!progress.claimGuest(me.acct)) throw new Error('Bộ nhớ trình duyệt đã đầy.');
+      st = { ...st, acct: me.acct, name: me.name, email: me.email };
+      saveState();
+    }
+    if (progress.account() !== st.acct) throw new Switched();
     let id = await findFile();
     let remote = id ? await download(id) : null;
     if (remote === undefined) { id = await findFile(); remote = id ? await download(id) : null; }
@@ -279,6 +373,7 @@ async function doSync() {
     if (changedHere) window.dispatchEvent(new CustomEvent('tcvn:synced', { detail: { changedHere } }));
     return { changedHere, changedThere };
   } catch (e) {
+    if (e instanceof Switched) return null;
     dirty = true;
     if (e instanceof AuthError) setStatus('login', e.message);
     else if (e instanceof TypeError || e?.name === 'AbortError') setStatus('offline');
@@ -315,6 +410,20 @@ function refresh(minAge) {
   if (running && (minAge === 0 || (minAge <= BACK_MS && age > BACK_MS))) { inFlight?.abort(); running.finally(() => syncNow()); return; }
   syncNow();
 }
+
+// Tab khác đổi tài khoản / đăng xuất → tab này đóng màn hình đang mở và theo tab đó.
+globalThis.addEventListener?.('storage', (e) => {
+  if (e.key === progress.ACCOUNT_KEY) {
+    hooks.before();
+    progress.followAccount();
+    st = readState();
+    dirty = false;
+    hooks.after();
+  } else if (e.key === STATE_KEY) st = readState();
+  else return;
+  if (!st.enabled) setStatus('off');
+  else { attach(); if (st.acct === progress.account()) syncNow(); }
+});
 
 let attached = false;
 /** Gắn các bộ theo dõi tự đồng bộ (1 lần) — khi khởi động nếu đã đăng nhập, hoặc ngay sau lần đăng nhập đầu. */

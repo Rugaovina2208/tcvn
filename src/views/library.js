@@ -303,6 +303,7 @@ export function renderLibrary(root, cat) {
           <div class="ct" id="ct" hidden aria-live="polite"></div>
           <section class="offbox" id="offbox"></section>
           <p class="muted">Bấm một dòng để mở tài liệu tại trang đang đọc dở (hoặc trang 1 nếu chưa đọc).</p>
+          <p class="muted foot-note"><a href="#/huong-dan">Hướng dẫn cho người mới</a></p>
           <p class="muted foot-note">${sync.info().enabled ? 'Tiến độ đọc lưu trên trình duyệt này và tự đồng bộ qua Google Drive của bạn.' : 'Tiến độ đọc lưu trên trình duyệt này (không cần đăng nhập).'} <button type="button" class="linkbtn" data-backup="export">Xuất file sao lưu</button> · <button type="button" class="linkbtn" data-backup="import">Nhập</button></p>
         </section>
       </main>
