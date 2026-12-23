@@ -19,6 +19,8 @@ export function renderGuide(app) {
     <p>Tiến độ, ghi chú nằm trong Drive của chính bạn, người khác không xem được. Khoảng mỗi giờ Google bắt đăng nhập lại: thấy <b>Đăng nhập lại</b> thì bấm.</p>` : ''}
     <h2>${sync.available() ? 4 : 3}. Lưu sẵn để đọc ở công trường</h2>
     <p>Bấm <b>⤓</b> cạnh số hiệu, nút đổi thành <b>✓</b> là đọc được khi không có mạng.</p>
+    <h2>Xem lại mọi ghi chú</h2>
+    <p>Ở Thư viện, bấm <b>✎ Ghi chú</b>: ghi chú, vùng tô và dấu trang của mọi tài liệu nằm một chỗ, tìm và lọc được, bấm là mở đúng trang.</p>
     <h2>Dùng chung một máy</h2>
     <p>Dùng xong thì bấm <b>☁</b> → <b>Đăng xuất</b> → <b>xoá khỏi máy này</b>. Mỗi tài khoản có tiến độ riêng, không lẫn vào nhau.</p>
     <a class="btn" href="#/">Vào Thư viện</a>

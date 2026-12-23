@@ -1,6 +1,7 @@
 // Điểm khởi động: tải danh mục rồi điều hướng theo địa chỉ sau dấu #.
 //   #/[?bộ lọc]        -> Thư viện
 //   #/doc/<id>[?p=N]   -> Trình đọc (mở tại trang N)
+//   #/ghi-chu[?lọc]    -> Sổ ghi chú chung
 //   #/huong-dan        -> Hướng dẫn cho người mới
 
 import { loadCatalog } from './catalog.js';
@@ -8,6 +9,7 @@ import { renderLibrary } from './views/library.js';
 import { renderReader } from './views/reader.js';
 import { esc } from './util.js';
 import { renderGuide } from './views/guide.js';
+import { renderNotebook } from './views/notebook.js';
 import { initSync, setHooks } from './sync.js';
 import { askOwner, askSwitch } from './views/account-ui.js';
 import { initPwa } from './pwa.js';
@@ -24,7 +26,9 @@ function route(cat) {
   if (m) {
     const qs = new URLSearchParams(m[2] ?? '');
     const page = parseInt(qs.get('p'), 10);
-    cleanup = renderReader(app, cat, decodeURIComponent(m[1]), { page: page > 0 ? page : undefined, q: qs.get('q') || undefined });
+    cleanup = renderReader(app, cat, decodeURIComponent(m[1]), { page: page > 0 ? page : undefined, q: qs.get('q') || undefined, n: qs.get('n') || undefined });
+  } else if (/^\/ghi-chu(\?|$)/.test(hash)) {
+    cleanup = renderNotebook(app, cat);
   } else if (hash === '/huong-dan') {
     cleanup = renderGuide(app);
   } else {
@@ -53,9 +57,9 @@ async function start() {
     const [cat] = await Promise.all([loadCatalog(), offline.init()]);
     catalog = cat;
     window.addEventListener('hashchange', () => route(cat));
-    // Đồng bộ (V02-P2) vừa nhận tiến độ mới từ máy khác → vẽ lại Thư viện (Trình đọc tự cập nhật bảng tiến độ).
+    // Đồng bộ (V02-P2) vừa nhận tiến độ mới từ máy khác → vẽ lại Thư viện (Trình đọc, Ghi chú tự cập nhật).
     window.addEventListener('tcvn:synced', () => {
-      if (location.hash.startsWith('#/doc/')) return;
+      if (/^#\/(doc\/|ghi-chu)/.test(location.hash)) return;
       const y = window.scrollY;
       route(cat);
       window.scrollTo(0, y); // giữ chỗ đang xem

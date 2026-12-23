@@ -8,10 +8,10 @@
 import { esc } from '../util.js';
 import * as progress from '../progress.js';
 import { fromTcvn3 } from '../pagetext.js';
+import { colorLabel } from '../notebook.js';
 
-export const COLOR_NAMES = { yellow: 'vàng', green: 'xanh lá', blue: 'xanh dương', pink: 'hồng' };
 const COLORS = progress.NOTE_COLORS;
-const swatches = (cur) => COLORS.map((c) => `<button type="button" class="nsw nc-${c}" data-color="${c}" aria-label="Màu ${COLOR_NAMES[c]}" aria-pressed="${c === cur}" title="${COLOR_NAMES[c]}"></button>`).join('');
+const swatches = (cur) => COLORS.map((c) => `<button type="button" class="nsw nc-${c}" data-color="${c}" aria-label="Màu ${esc(colorLabel(c))}" aria-pressed="${c === cur}" title="${esc(colorLabel(c))}"></button>`).join('');
 
 /**
  * @param {object} o
@@ -61,7 +61,7 @@ export function createNotes(o) {
     countEl.textContent = notes.length;
     listEl.innerHTML = notes.length
       ? notes.map((n) => `<div class="nt" data-nid="${n.id}">
-          <button type="button" class="ntgo" data-ngo="${n.id}"><b>${n.page}</b><i class="ncol nc-${n.color}" aria-label="màu ${COLOR_NAMES[n.color]}"></i>
+          <button type="button" class="ntgo" data-ngo="${n.id}"><b>${n.page}</b><i class="ncol nc-${n.color}" aria-label="màu ${esc(colorLabel(n.color))}" title="${esc(colorLabel(n.color))}"></i>
             <span>${n.quote ? `<q>${esc(n.quote.length > 140 ? `${n.quote.slice(0, 140)}…` : n.quote)}</q>` : '<em>Vùng khoanh</em>'}${n.text ? `<small>${esc(n.text)}</small>` : ''}</span></button>
           <button type="button" class="bmdel" data-nedit="${n.id}" aria-label="Sửa ghi chú trang ${n.page}" title="Sửa">✎</button>
           <button type="button" class="bmdel" data-ndel="${n.id}" aria-label="Xoá ghi chú trang ${n.page}" title="Xoá">✕</button></div>`).join('')
@@ -113,7 +113,7 @@ export function createNotes(o) {
     box.innerHTML = `
       <div class="nedit-head"><b>Trang ${n.page}</b>${n.quote ? `<q title="${esc(n.quote)}">${esc(n.quote.length > 80 ? `${n.quote.slice(0, 80)}…` : n.quote)}</q>` : '<span class="muted">Vùng khoanh</span>'}
         <button type="button" class="ib" data-ne="close" aria-label="Đóng">✕</button></div>
-      <div class="ncolors" role="group" aria-label="Màu tô">${swatches(n.color)}</div>
+      <div class="ncolors" role="group" aria-label="Màu tô">${swatches(n.color)}<span class="muted" data-cn>${esc(progress.getColorNames()[n.color] ?? '')}</span></div>
       <textarea rows="3" maxlength="4000" placeholder="Viết ghi chú (không bắt buộc)…" aria-label="Ghi chú"></textarea>
       <div class="nedit-acts"><button type="button" class="btn" data-ne="save">Lưu</button>
         <button type="button" class="linkbtn danger" data-ne="del">Xoá vùng tô</button></div>`;
@@ -127,6 +127,7 @@ export function createNotes(o) {
       if (c) {
         progress.updateNote(doc.id, n.id, { color: c });
         box.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === c)));
+        box.querySelector('[data-cn]').textContent = progress.getColorNames()[c] ?? '';
         return;
       }
       const a = e.target.closest('[data-ne]')?.dataset.ne;
@@ -293,7 +294,7 @@ export function createNotes(o) {
     const stamp = new Date().toLocaleString('vi-VN');
     const lines = [`GHI CHÚ — ${doc.soHieu} — ${doc.ten}`, `Xuất lúc ${stamp} · ${notes.length} ghi chú`, ''];
     for (const n of notes) {
-      lines.push(`Trang ${n.page} · ${COLOR_NAMES[n.color]}${n.quote ? '' : ' · vùng khoanh'}`);
+      lines.push(`Trang ${n.page} · ${colorLabel(n.color)}${n.quote ? '' : ' · vùng khoanh'}`);
       if (n.quote) lines.push(`  “${n.quote}”`);
       if (n.text) lines.push(...n.text.split('\n').map((l, i) => `  ${i ? '         ' : 'Ghi chú: '}${l}`));
       lines.push('');
@@ -323,6 +324,8 @@ export function createNotes(o) {
     renderList,
     onListClick,
     exportText,
+    /** Nhảy tới một ghi chú (mở từ sổ Ghi chú). Đã bị xoá thì thôi. */
+    focusNote(id) { const n = find(id); if (n) scrollToNote(n); },
     toggleArea: () => setArea(!area),
     isArea: () => area,
     /** Esc: huỷ khoanh vùng / đóng ô ghi chú. @returns {boolean} đã xử lý */

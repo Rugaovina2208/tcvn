@@ -34,6 +34,7 @@ const KEEP_OLD_DAYS = 30;
 export const ACCOUNT_KEY = 'tcvn.account.v1';
 export const KEPT_KEY = 'tcvn.progress.v2.kept';
 const SETTINGS_KEY = 'tcvn.settings.v1';
+const COLORS_KEY = 'tcvn.colors.v1'; // tên màu tự đặt, mỗi tài khoản một ngăn (V03-P4)
 export const VERSION = 2;
 export const DONE_SUGGEST = 0.95; // xem ≥ 95% số trang thì gợi ý "Đã đọc xong"
 
@@ -216,6 +217,9 @@ export function claimGuest(a) {
     if (Object.keys(guest.docs).length && !storage.getItem(KEPT_KEY)) storage.setItem(KEPT_KEY, JSON.stringify({ at: now(), acct: a, data: guest }));
   } catch { /* bản chụp chỉ để phòng; dữ liệu đã nằm trong ngăn của tài khoản */ }
   storage.removeItem(STORAGE_KEY);
+  const names = { ...getColorNames(null), ...getColorNames(a) };
+  if (Object.keys(names).length) try { storage.setItem(colorsKey(a), JSON.stringify(names)); } catch { /* bỏ qua */ }
+  storage.removeItem(COLORS_KEY);
   useAccount(a);
   return true;
 }
@@ -224,6 +228,7 @@ export function claimGuest(a) {
 export function eraseAccount(a) {
   if (!a) return;
   storage.removeItem(slotKey(a));
+  storage.removeItem(colorsKey(a));
   try {
     if (JSON.parse(storage.getItem(KEPT_KEY) || 'null')?.acct === a) {
       storage.removeItem(KEPT_KEY);
@@ -551,11 +556,25 @@ export function setSetting(key, value) {
   try { storage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* bỏ qua */ }
 }
 
+// ---------- Tên màu tự đặt (V03-P4) ----------
+
+const colorsKey = (a = account()) => (a ? `${COLORS_KEY}:${a}` : COLORS_KEY);
+const cleanNames = (o) => Object.fromEntries(NOTE_COLORS.filter((c) => typeof o?.[c] === 'string' && o[c].trim()).map((c) => [c, o[c].trim().slice(0, 40)]));
+
+/** @returns {Record<string,string>} chỉ gồm các màu đã đặt tên */
+export function getColorNames(a = account()) {
+  try { return cleanNames(JSON.parse(storage.getItem(colorsKey(a)) || '{}')); } catch { return {}; }
+}
+/** Để trống = dùng lại tên màu gốc. */
+export function setColorName(color, name) {
+  try { storage.setItem(colorsKey(), JSON.stringify(cleanNames({ ...getColorNames(), [color]: name }))); } catch { /* bỏ qua */ }
+}
+
 // ---------- Sao lưu (F-34, V-04) ----------
 
 /** Nội dung file sao lưu (.json), định dạng v2. */
 export function exportBackup() {
-  return JSON.stringify({ app: 'doc-tcvn', kind: 'progress-backup', exportedAt: now(), ...load() }, null, 2);
+  return JSON.stringify({ app: 'doc-tcvn', kind: 'progress-backup', exportedAt: now(), colorNames: getColorNames(), ...load() }, null, 2);
 }
 
 /**
@@ -575,5 +594,6 @@ export function importBackup(text) {
   const mine = load();
   cache = mergeData(mine, asRestore(incoming, mine));
   save();
+  for (const [c, name] of Object.entries({ ...cleanNames(data.colorNames), ...getColorNames() })) setColorName(c, name);
   return { docs: Object.keys(incoming.docs).length };
 }

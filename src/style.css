@@ -602,3 +602,49 @@ body.no-scroll { overflow: hidden; }
 .rvalid span { flex: 1; min-width: 0; }
 .rvalid a { color: inherit; }
 .rvalid .ib { flex: none; background: none; border: 0; color: inherit; }
+
+/* ---------- Sổ ghi chú chung (V03-P4) ---------- */
+.nb-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink); font-size: 14px; text-decoration: none; white-space: nowrap; }
+.nb-link:hover { border-color: var(--green); }
+.nb { max-width: 960px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 18px; }
+.nb-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.nb-top h1 { font-size: 22px; }
+.nb-back { min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none; }
+.nb-filters { display: flex; flex-direction: column; gap: 12px; }
+.nb-filters .search { flex: none; }
+.nb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nb-row .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.nb-row .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb .ncol { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--nc-solid); }
+.nb-sel { gap: 10px 18px; font-size: 14px; }
+.nb-sel label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nb-sel select { font: inherit; min-height: 40px; min-width: 0; max-width: 260px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.nb-names summary { cursor: pointer; color: var(--green); font-size: 14px; min-height: 32px; }
+.nb-namegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 20px; margin-top: 8px; }
+.nb-namegrid label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.nb-namegrid span { width: 84px; flex: none; }
+.nb-namegrid input { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+#nbList { display: flex; flex-direction: column; gap: 16px; }
+.nb-doc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.nb-doc h2 { font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.nb-doc h2 a { font-weight: 700; margin-right: 6px; }
+.nb-doc ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.nb-doc li + li { border-top: 1px solid var(--line-soft); }
+.nb-doc li a { display: flex; align-items: flex-start; gap: 10px; padding: 10px 6px; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.5; border-radius: 6px; }
+.nb-doc li a:hover { background: #f3f8f5; }
+.nb-doc .ncol { margin-top: 4px; }
+.nb-pg { flex: none; min-width: 52px; font-weight: 600; color: var(--green); font-variant-numeric: tabular-nums; }
+.nb-bm { flex: none; width: 14px; font-size: 12px; }
+.nb-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.nb-text { white-space: pre-wrap; font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nb-all { align-self: flex-start; padding-left: 0; }
+@media (max-width: 899px) {
+  .nb { padding: 12px 16px 32px; gap: 14px; }
+  .nb-filters .search { order: 0; flex: none; }
+  .nb-filters .search input, .nb-namegrid input, .nb-sel select { font-size: 16px; }
+  .nb-sel label { flex: 1 1 100%; }
+  .nb-sel select { flex: 1; max-width: none; }
+  .nb-link { min-height: 36px; padding: 0 12px; font-size: 13px; }
+  .nb-doc { padding: 12px; }
+}

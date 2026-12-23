@@ -151,12 +151,12 @@ P2 không phụ thuộc phần nào nên làm lúc nào cũng được, nhưng p
 - ☑ Lệnh `npm run catalog` báo lỗi nếu số hiệu trong `hieu-luc.json` không khớp danh mục.
 - ☑ Commit + push.
 
-**P4 — Sổ ghi chú chung**
-- ☐ Trang "Ghi chú" + đường vào từ Thư viện; gom theo tài liệu → trang; bấm mở đúng chỗ.
-- ☐ Tìm không dấu, lọc theo màu / tài liệu / lĩnh vực.
-- ☐ (B) Đặt tên cho màu.
-- ☐ Dùng được khi mất mạng; vừa khổ iPhone.
-- ☐ Commit + push.
+**P4 — Sổ ghi chú chung** — ✔ **XONG 23/12/2026**
+- ☑ Trang "Ghi chú" + đường vào từ Thư viện; gom theo tài liệu → trang; bấm mở đúng chỗ.
+- ☑ Tìm không dấu, lọc theo màu / tài liệu / lĩnh vực.
+- ☑ (B) Đặt tên cho màu.
+- ☑ Dùng được khi mất mạng; vừa khổ iPhone.
+- ☑ Commit + push.
 
 **P5 — Xuất Word**
 - ☐ Nút "Xuất Word" xuất đúng phần đang lọc; file tạo ngay trên máy.
@@ -167,6 +167,7 @@ P2 không phụ thuộc phần nào nên làm lúc nào cũng được, nhưng p
 **P6 — Bộ tài liệu**
 - ☐ Anh xuất file sao lưu trước khi thử.
 - ☐ Tạo / đổi tên / xoá bộ; thêm, bớt, sắp thứ tự tài liệu; ghim trang kèm nhãn.
+- ☐ Đồng bộ cả tên màu tự đặt (P4 mới lưu trên từng máy) bằng cùng file riêng đó.
 - ☐ Đồng bộ bằng file riêng trong Drive; có trong file sao lưu; vẫn nhập được file sao lưu V01, V02.
 - ☐ Kiểm thử tự động: 2 máy cùng sửa 1 bộ, xoá không sống lại, máy còn chạy V02 không làm mất bộ.
 - ☐ Anh thử 2 máy.
@@ -233,3 +234,4 @@ Mỗi ngày làm việc 1 phần, là mức an toàn (V01 xong trong 1 ngày, V0
 | 23/12/2026 | P1 | Mỗi tài khoản một ngăn dữ liệu riêng trên máy; dữ liệu V02 tự vào ngăn của tài khoản đang đăng nhập (giữ bản chụp 30 ngày). Hỏi trước khi gộp tiến độ chưa thuộc ai, hỏi khi chọn nhầm tài khoản; đăng xuất chọn giữ / xoá; trang `#/huong-dan`. Tự thử 34 mục "hai người một máy" với 2 Drive giả lập (gồm 2 tab, đang đồng bộ thì đăng xuất) và lại bộ thử V02: đều đạt | Xong: anh thử, dữ liệu cũ còn đủ |
 | 23/12/2026 | P2 | Tra 40 số hiệu (TCVN: trang Viện Tiêu chuẩn Chất lượng VN; còn lại: Bộ Xây dựng, Cổng Chính phủ, trang pháp luật). 4 dòng hết hiệu lực (9362:2012, 9393:2012, 8264:2009, 03/VBHN-BXD), 1 chưa rõ (7201:2015), 1 đã sửa đổi (QCVN 07:2023), 2 còn hiệu lực nhưng cần chú ý, 32 còn hiệu lực. Mọi dòng trong `data/hieu-luc.json` đang để `duyet: false` | Xong: anh duyệt 38 dòng, trừ 028 và 036 |
 | 23/12/2026 | P3 | Nhãn đỏ (9362, 9393, 03/VBHN-BXD), nhãn vàng (QCVN 07:2023), dải cảnh báo ở Trình đọc, mục Hiệu lực + Văn bản liên quan, bộ lọc hiệu lực, `npm run catalog` kiểm tra `hieu-luc.json`. Tài liệu chưa duyệt (028, 036) ghi "Chưa có thông tin đã kiểm tra" | Đã thử máy tính, điện thoại (giả lập), mất mạng |
+| 23/12/2026 | P4 | Trang `#/ghi-chu`: gom tô sáng, vùng khoanh, dấu trang của mọi tài liệu; tìm không dấu, lọc màu / loại / tài liệu / lĩnh vực; bấm mở đúng vùng; đặt tên màu (lưu trên từng máy, có trong file sao lưu). Kiểm thử nay lấy PDF từ `D:\TCVN`, không tải Google Drive | Đã thử máy tính, điện thoại (giả lập), mất mạng, 1.500 ghi chú |

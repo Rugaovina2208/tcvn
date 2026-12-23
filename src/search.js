@@ -38,6 +38,9 @@ function hasWordPrefix(text, token) {
   return false;
 }
 
+/** Mọi từ trong `tokens` đều khớp đầu một từ của đoạn chữ ĐÃ qua fold(). */
+export const matchFolded = (folded, tokens) => tokens.every((t) => hasWordPrefix(folded, t));
+
 /** Chuỗi để tìm của một tài liệu (tính một lần rồi lưu lại). */
 const haystacks = new WeakMap();
 function haystack(doc) {

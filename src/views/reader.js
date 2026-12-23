@@ -17,7 +17,7 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { esc } from '../util.js';
 import * as progress from '../progress.js';
-import { getLibraryHash } from './library.js';
+import { getBack } from '../back.js';
 import { downloadFile, driveViewUrl, DriveError } from '../drive.js';
 import { createSidebar } from './reader-sidebar.js';
 import { createPanel } from './reader-panel.js';
@@ -47,7 +47,7 @@ function notFound(root, id) {
     <div class="page-msg">
       <h1>Không tìm thấy tài liệu</h1>
       <p>Mã <code>${esc(id)}</code> không có trong danh mục.</p>
-      <a class="btn" href="${getLibraryHash()}">← Về Thư viện</a>
+      <a class="btn" href="${esc(getBack().hash)}">← Về ${esc(getBack().name)}</a>
     </div>`;
   return () => {};
 }
@@ -59,7 +59,7 @@ const closedValidBars = new Set();
  * @param {HTMLElement} root
  * @param {object} cat danh mục
  * @param {string} id  id tài liệu
- * @param {{page?:number, q?:string}} params  q: từ khoá cần tô (mở từ kết quả "Tìm trong nội dung")
+ * @param {{page?:number, q?:string, n?:string}} params  n: ghi chú cần nhảy tới (mở từ sổ Ghi chú); q: từ khoá cần tô (mở từ kết quả "Tìm trong nội dung")
  * @returns {() => void} hàm dọn dẹp khi rời màn hình
  */
 export function renderReader(root, cat, id, params = {}) {
@@ -77,8 +77,8 @@ export function renderReader(root, cat, id, params = {}) {
   root.innerHTML = `
     <div class="reader${sideOpen ? '' : ' side-closed'}${panelOpen ? '' : ' panel-closed'}">
       <header class="rbar">
-        <a class="back" href="${getLibraryHash()}" aria-label="Về Thư viện">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span class="back-txt">Thư viện</span></a>
+        <a class="back" href="${esc(getBack().hash)}" aria-label="Về ${esc(getBack().name)}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span class="back-txt">${esc(getBack().name)}</span></a>
         <button type="button" class="ib" data-act="side" aria-controls="side" aria-expanded="${sideOpen}" aria-label="Mục lục và ảnh thu nhỏ" title="Mục lục / ảnh thu nhỏ">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
         <div class="rtitle">
@@ -224,7 +224,7 @@ export function renderReader(root, cat, id, params = {}) {
         <div class="sactions">
           <button type="button" class="btn" data-act="retry">Thử lại</button>
           ${doc.driveId ? `<a class="btn ghost" href="${driveViewUrl(doc.driveId)}" target="_blank" rel="noopener">Mở trên Google Drive</a>` : ''}
-          <a class="btn ghost" href="${getLibraryHash()}">← Thư viện</a>
+          <a class="btn ghost" href="${esc(getBack().hash)}">← ${esc(getBack().name)}</a>
         </div>
       </div>`;
   }
@@ -318,6 +318,7 @@ export function renderReader(root, cat, id, params = {}) {
       onProgressChange();
       trackTimer = setInterval(trackVisiblePages, 1000);
       if (params.q) find.open(params.q);
+      if (params.n) notes.focusNote(params.n);
       viewer.focus({ preventScroll: true });
       if (isTouch() && !localStorage.getItem(PINCH_HINT_KEY)) {
         localStorage.setItem(PINCH_HINT_KEY, '1');

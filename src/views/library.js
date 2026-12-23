@@ -8,6 +8,7 @@ import { esc, timeAgo } from '../util.js';
 import { getProgress, recentlyRead, summary, STATUS, exportBackup, importBackup, storageIsPersistent, saveError, getSettings, setSetting, noteCount } from '../progress.js';
 import { tokenize, matches, highlight } from '../search.js';
 import * as sync from '../sync.js';
+import { setBack } from '../back.js';
 import { mountSync } from './sync-ui.js';
 import * as FT from '../fulltext.js';
 import * as offline from '../offline.js';
@@ -87,6 +88,7 @@ let lastLibraryHash = (() => {
 export const getLibraryHash = () => lastLibraryHash;
 function rememberLibraryHash(h) {
   lastLibraryHash = h;
+  setBack(h, 'Thư viện');
   try { sessionStorage.setItem(LIB_HASH_KEY, h); } catch { /* bỏ qua */ }
 }
 
@@ -139,6 +141,7 @@ function header(s) {
       <kbd title="Phím tắt: bấm / để tìm">/</kbd>
     </label>
     <div class="overview" id="overview"></div>
+    <a class="nb-link" href="#/ghi-chu">✎ Ghi chú <span class="count" id="nbTotal"></span></a>
     <div class="sync" id="sync"></div>
     <div class="mbar" role="group" aria-label="Lọc nhanh">
       <button type="button" class="chip" data-quick="reading" aria-pressed="false">Đang đọc <span class="count" data-count="st:reading"></span></button>
@@ -321,6 +324,7 @@ export function renderLibrary(root, cat) {
 
   const $ = (sel) => root.querySelector(sel);
   const input = $('#q');
+  $('#nbTotal').textContent = items.reduce((n, x) => n + x.p.notes + x.p.bookmarks.length, 0) || '';
   const tbody = $('tbody');
 
   function update({ pushUrl = true } = {}) {

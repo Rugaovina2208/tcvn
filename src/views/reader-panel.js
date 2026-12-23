@@ -52,6 +52,7 @@ export function createPanel(el, { doc, cat, total, getCurrent, goTo, onPick, onN
       <div class="prow"><h3 id="nt-h" class="plabel">Ghi chú (<span id="nt-n">0</span>)</h3>
         <button type="button" class="linkbtn" data-pact="nt-export" title="Tải file .txt gồm các đoạn tô sáng và ghi chú (để dán vào báo cáo)">Xuất văn bản</button></div>
       <div class="ntlist" id="nt-list"></div>
+      <a class="linkbtn nb-all" href="#/ghi-chu">Ghi chú của mọi tài liệu →</a>
     </section>
     ${offline.supported() ? `<section class="psec" aria-labelledby="off-h">
       <h3 id="off-h" class="plabel">Đọc offline</h3>
