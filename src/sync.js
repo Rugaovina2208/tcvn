@@ -7,7 +7,8 @@
 // - Mỗi lần đồng bộ: tải file trên Drive → KHỚP với dữ liệu trên máy (progress.mergeData)
 //   → ghi kết quả vào máy và (nếu khác) lên Drive. Không bao giờ ghi đè mất dữ liệu.
 // - Tự đồng bộ: khi mở webapp, khi vừa đăng nhập, khi ẩn tab / rời trang, vài phút một lần
-//   nếu có thay đổi, và khi có mạng trở lại.
+//   nếu có thay đổi, khi có mạng trở lại; và TẢI VỀ thay đổi của máy khác khi quay lại tab
+//   (iPhone thường giữ tab mở sẵn, không tải lại trang) và mỗi phút khi đang xem.
 // - Mã đăng nhập (access token) Google cấp chỉ dùng được ~1 giờ; hết hạn thì cần bấm
 //   "Đăng nhập lại" (nút ở Thư viện). Trong lúc đó tiến độ vẫn lưu trên máy như V01.
 
@@ -20,6 +21,8 @@ const STATE_KEY = 'tcvn.sync.v1';
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const EVERY_MS = 3 * 60_000; // đồng bộ định kỳ khi có thay đổi
+const PULL_MS = 60_000; // đang xem: hỏi Drive xem máy khác có gì mới
+const BACK_MS = 5_000; // quay lại tab: hỏi ngay, trừ khi vừa hỏi xong
 const DEBOUNCE_MS = 20_000; // sau một thay đổi, chờ chút rồi mới gửi (gom nhiều trang)
 
 export const available = () => Boolean(CLIENT_ID);
@@ -180,7 +183,7 @@ async function findFile() {
 
 async function download(id) {
   try {
-    const res = await api(`${API}/files/${id}?alt=media`, { raw: true });
+    const res = await api(`${API}/files/${id}?alt=media`, { raw: true, cache: 'no-store' });
     return JSON.parse(await res.text());
   } catch (e) {
     if (e instanceof SyntaxError) return null; // file hỏng → coi như trống, sẽ ghi lại bản đúng
@@ -224,6 +227,7 @@ async function doSync() {
   if (!tokenValid()) { setStatus('login'); return null; }
   if (navigator.onLine === false) { setStatus('offline'); return null; }
   setStatus('syncing');
+  lastTry = Date.now();
   dirty = false;
   try {
     let id = await findFile();
@@ -268,6 +272,14 @@ export function initSync() {
   syncNow();
 }
 
+let lastTry = 0;
+/** Tải thay đổi của máy khác về nếu lần hỏi Drive gần nhất đã quá `minAge` ms; phiên hết hạn thì báo ngay. */
+function refresh(minAge) {
+  if (!st.enabled || pendingAuth || document.visibilityState === 'hidden') return;
+  if (!tokenValid()) { if (status !== 'login') setStatus('login'); return; }
+  if (Date.now() - lastTry >= minAge) syncNow();
+}
+
 let attached = false;
 /** Gắn các bộ theo dõi tự đồng bộ (1 lần) — khi khởi động nếu đã đăng nhập, hoặc ngay sau lần đăng nhập đầu. */
 function attach() {
@@ -279,7 +291,13 @@ function attach() {
     if (status === 'synced') setStatus('pending');
     scheduleSoon();
   });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) syncNow(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden') refresh(BACK_MS);
+    else if (dirty) syncNow();
+  });
+  window.addEventListener('pageshow', () => refresh(BACK_MS));
+  window.addEventListener('focus', () => refresh(BACK_MS));
+  setInterval(() => refresh(PULL_MS), 15_000);
   window.addEventListener('pagehide', () => { if (dirty) syncNow(); });
   window.addEventListener('online', () => syncNow());
   window.addEventListener('offline', () => { if (st.enabled) setStatus('offline'); });

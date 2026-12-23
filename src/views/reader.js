@@ -22,6 +22,7 @@ import { createSidebar } from './reader-sidebar.js';
 import { createPanel } from './reader-panel.js';
 import { createFind } from './reader-find.js';
 import { createNotes } from './reader-notes.js';
+import { mountSyncAlert } from './sync-ui.js';
 import { fromTcvn3 } from '../pagetext.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -107,6 +108,7 @@ export function renderReader(root, cat, id, params = {}) {
         </div>
       </header>
       <div class="rprog" aria-hidden="true"><div id="posBar"></div></div>
+      <div class="rsync" id="syncAlert" role="status" hidden></div>
       <div class="rfind" id="find" role="search" hidden></div>
       <div class="rbody">
         <aside class="rside" id="side" aria-label="Mục lục và ảnh thu nhỏ"></aside>
@@ -733,9 +735,11 @@ export function renderReader(root, cat, id, params = {}) {
   }
 
   load();
+  const unmountSyncAlert = mountSyncAlert($('#syncAlert'));
 
   return function destroy() {
     destroyed = true;
+    unmountSyncAlert();
     find.destroy();
     notes.destroy();
     clearTimeout(urlTimer);

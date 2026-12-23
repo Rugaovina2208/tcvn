@@ -28,7 +28,7 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - **Mở trên Drive:** mở file gốc trên Google Drive (khi cần tải về hoặc in).
 - **Tìm trong tài liệu:** nút 🔍 hoặc **Ctrl+F**. Chỗ khớp được tô vàng ngay trên trang, chỗ đang xem tô cam; **Enter** / nút ⌄ sang kết quả sau, **Shift+Enter** / nút ⌃ về kết quả trước, góc ô ghi "3 / 17". Mở từ kết quả *Tìm trong nội dung* ở Thư viện thì từ khoá được tô sẵn.
 - **Tô sáng, ghi chú:** bôi chữ trên trang → thanh chọn màu hiện ra → bấm màu để tô. Với bản scan (hoặc muốn khoanh hình, bảng): bấm nút ✎ rồi kéo chuột / ngón tay khoanh vùng. Bấm vào vùng đã tô để đổi màu, viết ghi chú hoặc xoá.
-  Danh sách ghi chú nằm trong bảng bên phải (điện thoại: chữ "Dấu trang" ở thanh dưới): bấm để nhảy tới, ✎ sửa, ✕ xoá, **Xuất văn bản** để tải file .txt dán vào báo cáo. Ghi chú được đồng bộ qua Google Drive và nằm trong file sao lưu.
+  Danh sách ghi chú nằm trong bảng bên phải (điện thoại: chữ "Dấu trang" ở thanh dưới): bấm để nhảy tới, ✎ sửa, ✕ xoá, **Xuất văn bản** để tải file .txt dán vào báo cáo. Ghi chú được đồng bộ qua Google Drive và nằm trong file sao lưu. Máy kia tự nhận trong khoảng 1 phút, hoặc ngay khi quay lại tab. Nếu thấy dải vàng **Đang ngừng đồng bộ** thì bấm **Đăng nhập lại** (Google chỉ cho mỗi lần đăng nhập khoảng 1 giờ).
 - **Bôi chọn, chép chữ:** kéo chuột (điện thoại: chạm giữ) trên chữ của trang rồi chép như bình thường. Tài liệu bản scan không có lớp chữ nên không bôi chọn / tìm được.
 
 **Tiến độ đọc được tính thế nào**
@@ -43,7 +43,7 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 
 Tiến độ chỉ lưu trên **trình duyệt đang dùng**, nên:
 - xoá dữ liệu trình duyệt, dùng tab ẩn danh, hay đổi máy thì **mất tiến độ**;
-- máy tính và điện thoại **không tự đồng bộ** với nhau.
+- máy tính và điện thoại chỉ khớp với nhau khi **cả hai máy** đã đăng nhập Google ở nút ☁ (cùng một tài khoản).
 
 Cách giữ tiến độ:
 1. Ở Thư viện, kéo xuống cuối trang → **Xuất file sao lưu** → tải về file `tien-do-doc-tcvn-<ngày>.json`.

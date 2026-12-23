@@ -109,3 +109,36 @@ export function mountSync(el) {
     document.removeEventListener('keydown', onKey);
   };
 }
+
+/**
+ * Dải nhắc trong Trình đọc khi đồng bộ đang ngừng (phiên Google hết hạn / lỗi) — nếu không,
+ * người dùng tưởng ghi chú đã sang máy kia.
+ * @returns {() => void} hàm dọn dẹp
+ */
+export function mountSyncAlert(el) {
+  if (!sync.available()) return () => {};
+  let closed = false;
+  function render(i = sync.info()) {
+    const login = i.status === 'login';
+    const show = i.enabled && !closed && (login || i.status === 'error');
+    el.hidden = !show;
+    if (!show) { el.innerHTML = ''; return; }
+    sync.preload();
+    const iab = login && sync.inAppBrowser();
+    el.innerHTML = `<span>${login
+      ? `<b>Đang ngừng đồng bộ</b> — phiên Google đã hết hạn. ${iab ? 'Hãy mở trang này bằng Safari / Chrome để đăng nhập lại.' : 'Đăng nhập lại để nhận ghi chú, tiến độ từ máy khác.'}`
+      : `<b>Chưa đồng bộ được.</b> ${esc(i.error)}`}</span>
+      ${iab ? '' : `<button type="button" class="btn" data-sa="${login ? 'login' : 'now'}">${login ? 'Đăng nhập lại' : 'Thử lại'}</button>`}
+      <button type="button" class="ib" data-sa="close" aria-label="Ẩn thông báo">✕</button>`;
+  }
+  const onClick = (e) => {
+    const a = e.target.closest('[data-sa]')?.dataset.sa;
+    if (a === 'close') { closed = true; render(); }
+    else if (a === 'now') sync.syncNow();
+    else if (a === 'login') sync.signIn(true).catch(() => {}); // phải gọi ngay trong lúc bấm (chặn pop-up)
+  };
+  el.addEventListener('click', onClick);
+  const off = sync.onStatus(render);
+  render();
+  return () => { off(); el.removeEventListener('click', onClick); };
+}
