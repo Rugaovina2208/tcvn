@@ -30,6 +30,7 @@ tìm / lọc tài liệu, tìm chữ trong nội dung, đọc PDF, tự đếm t
 - **Tìm trong tài liệu:** nút 🔍 hoặc **Ctrl+F**. Chỗ khớp được tô vàng ngay trên trang, chỗ đang xem tô cam; **Enter** / nút ⌄ sang kết quả sau, **Shift+Enter** / nút ⌃ về kết quả trước, góc ô ghi "3 / 17". Mở từ kết quả *Tìm trong nội dung* ở Thư viện thì từ khoá được tô sẵn.
 - **Tô sáng, ghi chú:** bôi chữ trên trang → thanh chọn màu hiện ra → bấm màu để tô. Với bản scan (hoặc muốn khoanh hình, bảng): bấm nút ✎ rồi kéo chuột / ngón tay khoanh vùng. Bấm vào vùng đã tô để đổi màu, viết ghi chú hoặc xoá.
   Danh sách ghi chú nằm trong bảng bên phải (điện thoại: chữ "Dấu trang" ở thanh dưới): bấm để nhảy tới, ✎ sửa, ✕ xoá, **Xuất văn bản** để tải file .txt dán vào báo cáo. Ghi chú được đồng bộ qua Google Drive (xem mục Đồng bộ) và nằm trong file sao lưu.
+- **Sổ ghi chú chung:** ở Thư viện bấm **✎ Ghi chú** để xem tô sáng, vùng khoanh, dấu trang của mọi tài liệu. Tìm không dấu, lọc theo màu / loại / tài liệu / lĩnh vực; bấm một dòng là mở đúng trang. Mở *Đặt tên cho màu* để ghi ý nghĩa từng màu (chỉ lưu trên máy đang dùng, có trong file sao lưu).
 - **Bôi chọn, chép chữ:** kéo chuột (điện thoại: chạm giữ) trên chữ của trang rồi chép như bình thường. Bản scan không có lớp chữ nên không bôi chọn được (vẫn tìm được bằng chữ nhận dạng).
 
 **Tiến độ đọc được tính thế nào**
