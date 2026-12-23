@@ -202,9 +202,9 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 - ☑ Commit + push.
 
 **P10 — Phát hành V02**
-- ☐ README: đăng nhập / đồng bộ, tìm nội dung, ghi chú, cài ứng dụng & offline.
-- ☐ Rà lại giới hạn API key và OAuth origins (chỉ localhost + github.io).
-- ☐ Nhãn phiên bản `v0.2.0`.
+- ☑ README: đăng nhập / đồng bộ, tìm nội dung, ghi chú, cài ứng dụng & offline.
+- ☑ Rà lại giới hạn API key và OAuth origins (chỉ localhost + github.io).
+- ☑ Nhãn phiên bản `v0.2.0`.
 
 ---
 
@@ -253,3 +253,4 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | 23/12/2026 | P8 | Anh chốt chuyển C-06 (văn bản thay thế / liên quan) sang V03 | Chuyển V03 |
 | 23/12/2026 | P9 | Claude tự thử trên bản web thật bằng Edge (chuột, phím, ngón tay mô phỏng; 2 máy với Google Drive giả lập): 59 mục, đều đạt, không thấy lỗi chức năng. Sửa chữ: đã bật đồng bộ mà vẫn ghi "Tiến độ chỉ lưu trên trình duyệt này". Soạn phiếu thử `KIEM_THU_V02.md` cho phần cần máy thật | Xong: anh thử 15 bước, đạt hết |
 | 23/12/2026 | P9 | Anh báo lỗi bước 14: ghi chú viết lúc máy bay không sang máy tính. Dựng 6 trường hợp có mạng lại, bản cũ hỏng 4: yêu cầu bị treo chặn các lần gửi sau; máy vẫn báo "mất mạng" dù đã có mạng; phần đăng nhập Google chưa tải sẵn (iPhone dễ chặn cửa sổ). Đã sửa `src/sync.js`, thêm dòng "chưa gửi lên Drive" ở ô ☁ | Đã sửa, anh thử lại trên iPhone: đã sang |
+| 23/12/2026 | P10 | Cập nhật README cho V02 (thêm mục Đồng bộ, viết lại Sao lưu). Key: thử từ ngoài, chỉ github.io và máy tính của anh dùng được; anh đã rà API được phép và OAuth origins. Chặn file sao lưu cá nhân khỏi GitHub (`.gitignore`). Gắn nhãn `v0.2.0` | Phát hành V02 |

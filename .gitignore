@@ -6,3 +6,6 @@ dist/
 .DS_Store
 Thumbs.db
 public/pdfjs/
+
+# File sao lưu tiến độ, ghi chú cá nhân
+tien-do-doc-tcvn-*.json

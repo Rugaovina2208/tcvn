@@ -1,11 +1,12 @@
-# Đọc TCVN — V01
+# Đọc TCVN — V02
 
 Webapp đọc 40 tiêu chuẩn, quy chuẩn xây dựng (TCVN, QCVN, Nghị định, VBHN) ngay trên trình duyệt:
-tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang, đánh dấu trang, đọc tiếp chỗ đang dở.
+tìm / lọc tài liệu, tìm chữ trong nội dung, đọc PDF, tự đếm tiến độ đọc theo trang, đánh dấu trang, tô sáng và ghi chú,
+đồng bộ máy tính – điện thoại, đọc khi không có mạng.
 
 - **Địa chỉ web:** https://rugaovina2208.github.io/tcvn/
 - File PDF nằm trên Google Drive của chủ dự án; webapp tải về bằng Google Drive API và hiển thị bằng PDF.js.
-- Tiến độ đọc lưu **trên trình duyệt** (không có máy chủ, không cần đăng nhập).
+- Tiến độ, dấu trang, ghi chú lưu **trên trình duyệt** và, nếu bật đồng bộ, trong Google Drive của chính người dùng. Không có máy chủ riêng; không đăng nhập vẫn đọc được bình thường.
 
 ---
 
@@ -28,8 +29,8 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - **Mở trên Drive:** mở file gốc trên Google Drive (khi cần tải về hoặc in).
 - **Tìm trong tài liệu:** nút 🔍 hoặc **Ctrl+F**. Chỗ khớp được tô vàng ngay trên trang, chỗ đang xem tô cam; **Enter** / nút ⌄ sang kết quả sau, **Shift+Enter** / nút ⌃ về kết quả trước, góc ô ghi "3 / 17". Mở từ kết quả *Tìm trong nội dung* ở Thư viện thì từ khoá được tô sẵn.
 - **Tô sáng, ghi chú:** bôi chữ trên trang → thanh chọn màu hiện ra → bấm màu để tô. Với bản scan (hoặc muốn khoanh hình, bảng): bấm nút ✎ rồi kéo chuột / ngón tay khoanh vùng. Bấm vào vùng đã tô để đổi màu, viết ghi chú hoặc xoá.
-  Danh sách ghi chú nằm trong bảng bên phải (điện thoại: chữ "Dấu trang" ở thanh dưới): bấm để nhảy tới, ✎ sửa, ✕ xoá, **Xuất văn bản** để tải file .txt dán vào báo cáo. Ghi chú được đồng bộ qua Google Drive và nằm trong file sao lưu. Máy kia tự nhận trong khoảng 1 phút, hoặc ngay khi quay lại tab. Nếu thấy dải vàng **Đang ngừng đồng bộ** thì bấm **Đăng nhập lại** (Google chỉ cho mỗi lần đăng nhập khoảng 1 giờ).
-- **Bôi chọn, chép chữ:** kéo chuột (điện thoại: chạm giữ) trên chữ của trang rồi chép như bình thường. Tài liệu bản scan không có lớp chữ nên không bôi chọn / tìm được.
+  Danh sách ghi chú nằm trong bảng bên phải (điện thoại: chữ "Dấu trang" ở thanh dưới): bấm để nhảy tới, ✎ sửa, ✕ xoá, **Xuất văn bản** để tải file .txt dán vào báo cáo. Ghi chú được đồng bộ qua Google Drive (xem mục Đồng bộ) và nằm trong file sao lưu.
+- **Bôi chọn, chép chữ:** kéo chuột (điện thoại: chạm giữ) trên chữ của trang rồi chép như bình thường. Bản scan không có lớp chữ nên không bôi chọn được (vẫn tìm được bằng chữ nhận dạng).
 
 **Tiến độ đọc được tính thế nào**
 - Một trang được tính là **đã xem** khi nằm trên màn hình liên tục **5 giây** (lật nhanh qua thì không tính).
@@ -38,6 +39,17 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
   (xem ≥ 95% thì webapp gợi ý; bấm **✓ Đã đọc xong** để xác nhận, bấm lại để bỏ).
 - **Dấu trang:** bấm 🔖, đặt nhãn (vd "Bảng 8"), Lưu. Bấm vào dấu trang để nhảy về.
 - **Đặt lại** (trong bảng Tiến độ): xoá tiến độ của 1 tài liệu, vẫn giữ dấu trang.
+
+### Đồng bộ máy tính – điện thoại
+
+- **Bật:** bấm nút **☁ Đồng bộ** ở Thư viện → đăng nhập Google → tích ô cho phép lưu vào Google Drive. Làm trên **cả hai máy**, **cùng một tài khoản**.
+- Chỉ những Gmail nằm trong danh sách *Test users* trên Google Cloud mới đăng nhập được.
+- **Được đồng bộ:** tiến độ, dấu trang, tô sáng, ghi chú. **Không đồng bộ:** tài liệu đã lưu offline (mỗi máy tự lưu).
+- Dữ liệu nằm ở vùng riêng của ứng dụng trong Google Drive của anh/chị; webapp không xem được các file khác trong Drive đó.
+- Máy kia tự nhận trong khoảng 1 phút, hoặc ngay khi quay lại webapp. Muốn gửi ngay: ☁ → **Đồng bộ ngay**.
+- Google chỉ cho mỗi lần đăng nhập khoảng 1 giờ. Thấy **Đăng nhập lại** hoặc dải vàng **Đang ngừng đồng bộ** thì bấm để tiếp tục; ghi chú viết trong lúc đó vẫn còn trên máy.
+- Ô ☁ ghi **"Có thay đổi trên máy này chưa gửi lên Drive"** thì chưa nên xoá dữ liệu trình duyệt hay gỡ ứng dụng.
+- **iPhone:** đăng nhập bằng Safari hoặc ứng dụng đã cài ở màn hình chính, không đăng nhập được trong trình duyệt của Zalo / Facebook.
 
 ### Đọc khi không có mạng (offline)
 
@@ -49,16 +61,16 @@ tìm / lọc tài liệu, đọc PDF, tự đếm tiến độ đọc theo trang
 - Có bản web mới thì hiện **"Có phiên bản mới — Tải lại"**; tài liệu đã lưu không bị mất.
 - Chế độ offline chỉ chạy ở bản trên web, không chạy với `npm run dev`.
 
-## 2. Sao lưu tiến độ (quan trọng)
+## 2. Sao lưu tiến độ
 
-Tiến độ chỉ lưu trên **trình duyệt đang dùng**, nên:
-- xoá dữ liệu trình duyệt, dùng tab ẩn danh, hay đổi máy thì **mất tiến độ**;
-- máy tính và điện thoại chỉ khớp với nhau khi **cả hai máy** đã đăng nhập Google ở nút ☁ (cùng một tài khoản).
+- **Chưa bật đồng bộ:** tiến độ, ghi chú chỉ nằm trên trình duyệt đang dùng. Xoá dữ liệu trình duyệt, dùng tab ẩn danh hay đổi máy là **mất**.
+- **Đã bật đồng bộ:** đăng nhập lại trên máy mới là có đủ. Vẫn nên thỉnh thoảng xuất file sao lưu cho chắc.
 
-Cách giữ tiến độ:
+Cách sao lưu bằng file:
 1. Ở Thư viện, kéo xuống cuối trang → **Xuất file sao lưu** → tải về file `tien-do-doc-tcvn-<ngày>.json`.
    Webapp nhắc sao lưu sau mỗi 14 ngày (dải vàng đầu trang).
 2. Muốn khôi phục, hoặc chuyển tiến độ sang máy khác: mở webapp trên máy đó → **Nhập file sao lưu** → chọn file `.json`.
+   File này chứa ghi chú cá nhân: nên cất ngoài thư mục dự án, vì kho mã trên GitHub là công khai.
    Dữ liệu được **gộp**: trang đã xem ở cả hai nơi đều giữ lại, không ghi đè mất.
 
 ## 3. Thêm tài liệu mới
@@ -87,7 +99,7 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
    Bị ngắt giữa chừng thì chạy lại lệnh — nó làm tiếp từ trang chưa xong. Kết quả lưu ở `data/ocr/` (nhớ commit cả thư mục này).
 6. Thử ở máy (`npm run dev`, mở http://localhost:5173), rồi commit và đẩy lên GitHub — web tự cập nhật sau 1–2 phút:
    ```powershell
-   git add -A
+   git add data public/data
    git commit -m "Thêm tài liệu TCVN xxxx"
    git push
    ```
@@ -111,4 +123,5 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
   `http://localhost:5173/*`, `http://127.0.0.1:5173/*` và địa chỉ web ở trên.
 - Triển khai: GitHub Actions (`.github/workflows/deploy.yml`) tự build và đưa lên GitHub Pages mỗi lần `git push` lên nhánh `main`.
 - Mã nguồn: `src/` (Vite + JavaScript thuần), PDF.js bản *legacy* (chạy được cả trên iPhone / trình duyệt trong Zalo).
-- Kế hoạch và nhật ký lỗi: `KE_HOACH_V01.md`; phiếu thử: `KIEM_THU_V01.md`.
+- Đăng nhập Google: `VITE_GOOGLE_CLIENT_ID` (cùng chỗ với API key); *Authorized JavaScript origins* chỉ gồm `http://localhost:5173` và `https://rugaovina2208.github.io`.
+- Kế hoạch và nhật ký lỗi: `KE_HOACH_V02.md` (cũ: `KE_HOACH_V01.md`); phiếu thử: `KIEM_THU_V02.md` (cũ: `KIEM_THU_V01.md`).
