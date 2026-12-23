@@ -47,7 +47,7 @@ Dùng **TCVN 5718:1993** (6 trang, có chữ) và **TCVN 1651-1:2018** (12 trang
 |---|---|---|---|
 | 12 | Thư viện: bấm **⤓** ở TCVN 5718, chờ thành **✓**. Bật **chế độ máy bay**, đóng hẳn ứng dụng, mở lại. | Có dải "Đang mất mạng". TCVN 5718 vẫn mở được. | ☐ |
 | 13 | Vẫn đang máy bay: thêm một ghi chú mới. | Lưu bình thường. | ☐ |
-| 14 | Tắt chế độ máy bay, chờ 1 phút. Nếu thấy **Đăng nhập lại** thì bấm. Xem trên máy tính. | Ghi chú viết lúc mất mạng hiện trên máy tính. | ☐ |
+| 14 | Tắt chế độ máy bay, chờ 1 phút. Nếu thấy **Đăng nhập lại** thì bấm. Xem trên máy tính. | Ghi chú viết lúc mất mạng hiện trên máy tính. | ☑ |
 | 15 | Máy tính: xoá các ghi chú thử. Xem lại iPhone sau 1 phút. | Ghi chú biến mất ở iPhone, không tự hiện lại. | ☐ |
 
 ---
@@ -56,7 +56,7 @@ Dùng **TCVN 5718:1993** (6 trang, có chữ) và **TCVN 1651-1:2018** (12 trang
 
 | # | Bước | Máy | Đã làm gì | Thấy gì (nên kèm ảnh) |
 |---|---|---|---|---|
-| 1 | 14 | iPhone → máy tính | Viết ghi chú lúc bật chế độ máy bay, rồi tắt | Ghi chú không sang máy tính. Claude đã sửa phần gửi lại khi có mạng (23/12/2026), **chờ thử lại** |
+| 1 | 14 | iPhone → máy tính | Viết ghi chú lúc bật chế độ máy bay, rồi tắt | Ghi chú không sang máy tính. Claude đã sửa phần gửi lại khi có mạng (23/12/2026). **Anh thử lại: đã sang** |
 | 2 |  |  |  |  |
 | 3 |  |  |  |  |
 
