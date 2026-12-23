@@ -8,16 +8,17 @@ import { driveViewUrl } from '../drive.js';
 import * as offline from '../offline.js';
 import * as sync from '../sync.js';
 import { toggleOffline, mb } from './offline-ui.js';
+import { validitySections } from '../validity.js';
 
 const dateTime = (iso) =>
   iso ? `${timeAgo(iso)} ${new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : 'chưa đọc';
 
 /**
  * @param {HTMLElement} el
- * @param {{doc:object, total:number, getCurrent:()=>number, goTo:(n:number)=>void, onPick?:()=>void,
+ * @param {{doc:object, cat:object, total:number, getCurrent:()=>number, goTo:(n:number)=>void, onPick?:()=>void,
  *   onNotesClick?:(e:MouseEvent)=>boolean, onExport?:()=>void, toast?:(t:string, ms?:number)=>void}} opt
  */
-export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesClick, onExport, toast }) {
+export function createPanel(el, { doc, cat, total, getCurrent, goTo, onPick, onNotesClick, onExport, toast }) {
   el.innerHTML = `
     <section class="psec" aria-labelledby="p-h">
       <h2 id="p-h">Tiến độ của bạn</h2>
@@ -28,6 +29,7 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesC
         <button type="button" class="btn" data-pact="finish">✓ Đánh dấu đã đọc xong</button>
       </div>
     </section>
+    ${validitySections(doc, cat)}
     <section class="psec" aria-labelledby="map-h">
       <h3 id="map-h" class="plabel">Bản đồ trang</h3>
       <div class="pmap" id="p-map" role="group" aria-label="Bản đồ trang — bấm để nhảy tới trang">${Array.from(

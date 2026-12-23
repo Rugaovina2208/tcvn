@@ -586,3 +586,19 @@ body.no-scroll { overflow: hidden; }
 .guide h2 { font-size: 17px; margin-top: 8px; }
 .guide ol { margin: 0; padding-left: 22px; }
 @media (max-width: 760px) { .guide { margin: 12px; padding: 20px; } }
+
+/* ---------- Tình trạng hiệu lực (V03-P3) ---------- */
+.vbadge { width: fit-content; max-width: 100%; margin-top: 6px; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; line-height: 1.4; }
+.v-red { background: #fde7ea; color: #8f0c21; }
+.v-amber { background: var(--amber-soft); color: var(--amber-text); }
+.v-green { background: var(--green-soft); color: var(--green-dark); }
+.card .vbadge, .vsec .vbadge { margin-top: 0; }
+.ct-head .vbadge { margin-top: 0; }
+.vsec p { margin: 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.v-stale { color: var(--amber-text); font-weight: 600; }
+.vlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; }
+.vlist a { font-weight: 600; }
+.rvalid { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 12px; font-size: 13px; line-height: 1.4; border-bottom: 1px solid var(--line); }
+.rvalid span { flex: 1; min-width: 0; }
+.rvalid a { color: inherit; }
+.rvalid .ib { flex: none; background: none; border: 0; color: inherit; }

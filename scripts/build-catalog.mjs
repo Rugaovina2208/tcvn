@@ -8,6 +8,7 @@
 //   - data/groups.json     : gán nhóm lĩnh vực theo STT
 //   - data/drive-ids.json  : Drive file ID theo tên file
 //   - data/overrides.json  : sửa tay một vài trường theo STT (vd năm của văn bản hợp nhất)
+//   - data/hieu-luc.json   : tình trạng hiệu lực; chỉ dòng duyet = true được đưa vào danh mục
 // Đầu ra:
 //   - public/data/documents.json
 //   - Báo cáo lỗi in ra màn hình. Có lỗi thì thoát với mã 1.
@@ -18,6 +19,7 @@ import { readdir, readFile, writeFile, stat, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PDFDocument } from 'pdf-lib';
+import { attachValidity } from './validity-check.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argSrc = process.argv.indexOf('--src');
@@ -202,6 +204,11 @@ async function main() {
       else seen.set(d[key], d.tenFile);
     }
   }
+  // Tình trạng hiệu lực
+  const validity = attachValidity(docs, await readJson('data/hieu-luc.json', { docs: {} }));
+  errors.push(...validity.errors);
+  warnings.push(...validity.warnings);
+
   // Cấu hình thừa (không ảnh hưởng dữ liệu, chỉ cảnh báo)
   for (const k of driveIds.keys()) {
     if (!usedDriveKeys.has(k)) warnings.push(`drive-ids.json có tên file không còn trong thư mục PDF: "${k}"`);
@@ -224,6 +231,7 @@ async function main() {
 
   const tongTrang = docs.reduce((s, d) => s + (d.soTrang ?? 0), 0);
   console.log(`\nĐã ghi ${docs.length} tài liệu (${tongTrang} trang) vào public/data/documents.json`);
+  console.log(`Tình trạng hiệu lực: ${validity.approved}/${docs.length} tài liệu đã duyệt`);
   console.log('\n=== BÁO CÁO DANH MỤC ===');
   if (errors.length === 0) console.log('Lỗi: không có ✔');
   else {

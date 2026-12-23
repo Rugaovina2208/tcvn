@@ -107,6 +107,12 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
    git push
    ```
 
+### Tình trạng hiệu lực
+
+Nhãn "Đã bị thay thế bởi …" và mục *Hiệu lực*, *Văn bản liên quan* lấy từ `data/hieu-luc.json`. Chỉ dòng có `"duyet": true` mới hiện.
+Sửa file này xong phải chạy `npm run catalog`; lệnh báo lỗi nếu số hiệu không khớp danh mục, thiếu nguồn hoặc sai ngày.
+Đây là thông tin để nhắc, không thay cho tra cứu chính thức. Quá 6 tháng chưa tra lại, webapp ghi là có thể đã cũ.
+
 ## 4. Dành cho người phát triển
 
 | Lệnh | Việc |

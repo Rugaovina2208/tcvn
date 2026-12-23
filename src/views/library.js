@@ -11,6 +11,7 @@ import * as sync from '../sync.js';
 import { mountSync } from './sync-ui.js';
 import * as FT from '../fulltext.js';
 import * as offline from '../offline.js';
+import { VALIDITY, validityKind, badgeHtml } from '../validity.js';
 import { offButton, paintButton, toggleOffline, mountOfflineBox } from './offline-ui.js';
 
 const docHref = (doc) => `#/doc/${encodeURIComponent(doc.id)}`;
@@ -41,7 +42,7 @@ const SORTS = [
 ];
 const typeName = (id) => (id === 'NĐ' ? 'Nghị định' : id);
 
-const emptyState = () => ({ q: '', inText: false, nt: false, off: false, st: 'all', loai: [], nhom: [], nam: [], sort: 'recent' });
+const emptyState = () => ({ q: '', inText: false, nt: false, off: false, st: 'all', loai: [], nhom: [], nam: [], hl: [], sort: 'recent' });
 
 function stateFromHash() {
   const qs = location.hash.split('?')[1] ?? '';
@@ -57,6 +58,7 @@ function stateFromHash() {
   s.loai = list('loai');
   s.nhom = list('nhom');
   s.nam = list('nam').filter((y) => YEARS.some((x) => x.id === y));
+  s.hl = list('hl').filter((v) => VALIDITY.some((x) => x.id === v));
   return s;
 }
 
@@ -70,6 +72,7 @@ function hashFromState(s) {
   if (s.loai.length) p.set('loai', s.loai.join(','));
   if (s.nhom.length) p.set('nhom', s.nhom.join(','));
   if (s.nam.length) p.set('nam', s.nam.join(','));
+  if (s.hl.length) p.set('hl', s.hl.join(','));
   if (s.sort !== 'recent') p.set('sort', s.sort);
   const qs = p.toString().replace(/%2C/gi, ','); // giữ dấu phẩy cho link dễ đọc
   return qs ? `#/?${qs}` : '#/';
@@ -87,7 +90,7 @@ function rememberLibraryHash(h) {
   try { sessionStorage.setItem(LIB_HASH_KEY, h); } catch { /* bỏ qua */ }
 }
 
-const hasFilters = (s) => Boolean(s.q.trim() || s.nt || s.off || s.st !== 'all' || s.loai.length || s.nhom.length || s.nam.length);
+const hasFilters = (s) => Boolean(s.q.trim() || s.nt || s.off || s.st !== 'all' || s.loai.length || s.nhom.length || s.nam.length || s.hl.length);
 
 // ---------- Lọc, đếm, sắp xếp ----------
 
@@ -101,6 +104,7 @@ function applyFilters(items, s, tokens, skip = null) {
     if (skip !== 'loai' && s.loai.length && !s.loai.includes(doc.loai)) return false;
     if (skip !== 'nhom' && s.nhom.length && !s.nhom.includes(doc.nhom)) return false;
     if (skip !== 'nam' && s.nam.length && !YEARS.some((y) => s.nam.includes(y.id) && y.test(doc.nam))) return false;
+    if (skip !== 'hl' && s.hl.length && !s.hl.includes(validityKind(doc))) return false;
     return true;
   });
 }
@@ -142,6 +146,7 @@ function header(s) {
       <button type="button" class="chip" data-offonly aria-pressed="false">✓ Đã lưu offline <span class="count" data-count="off:1"></span></button>
       <button type="button" class="chip" data-sheet="f-nhom" aria-haspopup="dialog">Lĩnh vực<span class="nsel" data-nsel="nhom"></span> ▾</button>
       <button type="button" class="chip" data-sheet="f-loai" aria-haspopup="dialog">Loại<span class="nsel" data-nsel="loai"></span> ▾</button>
+      <button type="button" class="chip" data-sheet="f-hl" aria-haspopup="dialog">Hiệu lực<span class="nsel" data-nsel="hl"></span> ▾</button>
       <button type="button" class="chip" data-sheet="f-nam" aria-haspopup="dialog">Năm<span class="nsel" data-nsel="nam"></span> ▾</button>
       <button type="button" class="chip" data-sheet="f-st" aria-haspopup="dialog">Trạng thái ▾</button>
     </div>
@@ -164,6 +169,8 @@ function sidebar(cat) {
       ${offline.supported() ? '<label><input type="checkbox" name="off" value="1" /> Đã lưu offline <span class="count" data-count="off:1"></span></label>' : ''}</fieldset>
     <fieldset class="fgroup" id="f-loai"><legend>Loại văn bản</legend>
       ${cat.loai.map((l) => optionRow('checkbox', 'loai', l.id, typeName(l.id))).join('')}</fieldset>
+    <fieldset class="fgroup" id="f-hl"><legend>Tình trạng hiệu lực</legend>
+      ${VALIDITY.map((v) => optionRow('checkbox', 'hl', v.id, v.name)).join('')}</fieldset>
     <fieldset class="fgroup" id="f-nhom"><legend>Lĩnh vực</legend>
       ${cat.nhom.map((g) => optionRow('checkbox', 'nhom', g.id, g.name)).join('')}</fieldset>
     <fieldset class="fgroup" id="f-nam"><legend>Năm ban hành</legend>
@@ -195,6 +202,7 @@ function continueStrip(docs) {
     <article class="card">
       <div class="code">${esc(doc.soHieu)}</div>
       <h3>${esc(doc.ten)}</h3>
+      ${badgeHtml(doc)}
       ${progressBar(p.percent)}
       <div class="card-foot">
         <span>Trang ${p.currentPage}/${p.total} · ${p.percent}% · ${timeAgo(p.lastRead)}</span>
@@ -212,7 +220,7 @@ function rowsHtml(items, tokens) {
       <tr data-href="${docHref(doc)}" data-id="${esc(doc.id)}">
         <td class="num">${esc(doc.stt)}</td>
         <th scope="row"><a href="${docHref(doc)}">${highlight(doc.soHieu, tokens, esc)}</a>${offButton(doc)}</th>
-        <td>${highlight(doc.ten, tokens, esc)}${p.notes ? ` <span class="nbadge" title="${p.notes} ghi chú / vùng tô sáng">✎ ${p.notes}</span>` : ''}</td>
+        <td>${highlight(doc.ten, tokens, esc)}${p.notes ? ` <span class="nbadge" title="${p.notes} ghi chú / vùng tô sáng">✎ ${p.notes}</span>` : ''}${badgeHtml(doc)}</td>
         <td>${highlight(doc.nhomTen, tokens, esc)}</td>
         <td class="num">${highlight(doc.nam ?? '—', tokens, esc)}</td>
         <td class="num">${p.total}</td>
@@ -232,6 +240,7 @@ function chipsHtml(s, cat) {
   if (s.off) chip('off', '', 'Đã lưu offline');
   s.loai.forEach((v) => chip('loai', v, typeName(v)));
   s.nhom.forEach((v) => chip('nhom', v, cat.nhom.find((g) => g.id === v)?.name ?? v));
+  s.hl.forEach((v) => chip('hl', v, VALIDITY.find((x) => x.id === v).name));
   s.nam.forEach((v) => chip('nam', v, YEARS.find((y) => y.id === v).name));
   return chips.join('');
 }
@@ -345,6 +354,7 @@ export function renderLibrary(root, cat) {
       loai: inHits(applyFilters(items, s, metaTokens, 'loai')),
       nhom: inHits(applyFilters(items, s, metaTokens, 'nhom')),
       nam: inHits(applyFilters(items, s, metaTokens, 'nam')),
+      hl: inHits(applyFilters(items, s, metaTokens, 'hl')),
       nt: inHits(applyFilters(items, s, metaTokens, 'nt')),
       off: inHits(applyFilters(items, s, metaTokens, 'off')),
     };
@@ -354,12 +364,13 @@ export function renderLibrary(root, cat) {
       let n;
       if (key === 'st') n = id === 'all' ? list.length : list.filter((x) => x.p.status === id).length;
       else if (key === 'nam') n = list.filter((x) => YEARS.find((y) => y.id === id).test(x.doc.nam)).length;
+      else if (key === 'hl') n = list.filter((x) => validityKind(x.doc) === id).length;
       else if (key === 'nt') n = list.filter((x) => x.p.notes).length;
       else if (key === 'off') n = list.filter((x) => offline.isSaved(x.doc.id)).length;
       else n = list.filter((x) => x.doc[key] === id).length;
       el.textContent = n;
     });
-    root.querySelectorAll('.filters input[name=st], .filters input[name=loai], .filters input[name=nhom]').forEach((el) => {
+    root.querySelectorAll('.filters input[name=st], .filters input[name=loai], .filters input[name=nhom], .filters input[name=hl]').forEach((el) => {
       el.checked = el.name === 'st' ? s.st === el.value : s[el.name].includes(el.value);
     });
     root.querySelectorAll('.filters input[name=nt]').forEach((el) => { el.checked = s.nt; });
@@ -448,7 +459,7 @@ export function renderLibrary(root, cat) {
       return `<article class="ct-doc">
         <div class="ct-head"><a class="ct-code" href="${docHref(doc)}?p=${hits[0].page}&q=${qs}">${esc(doc.soHieu)}</a>
           <span class="ct-name">${esc(doc.ten)}</span>
-          <span class="muted">${hits.length} trang khớp${exact && exact < hits.length ? ` (${exact} trang đúng cả cụm)` : ''}</span></div>
+          <span class="muted">${hits.length} trang khớp${exact && exact < hits.length ? ` (${exact} trang đúng cả cụm)` : ''}</span>${badgeHtml(doc)}</div>
         <ol class="ct-hits">${(open ? hits : hits.slice(0, SHOW_HITS)).map((h) => `<li><a href="${docHref(doc)}?p=${h.page}&q=${qs}"><b class="ct-pg">Tr. ${h.page}</b><span>${FT.isOcrPage(doc.id, h.page) ? '<i class="ocr-tag" title="Trang này là ảnh scan; chữ do máy nhận dạng (OCR) nên có thể sai chữ, sai dấu">chữ nhận dạng, có thể sai</i> ' : ''}${highlight(FT.snippet(doc.id, h.page, tokens), tokens, esc)}</span></a></li>`).join('')}</ol>
         ${hits.length > SHOW_HITS ? `<button type="button" class="linkbtn" data-ctmore="${esc(doc.id)}">${open ? 'Thu gọn' : `Xem thêm ${hits.length - SHOW_HITS} trang`}</button>` : ''}
       </article>`;
@@ -497,9 +508,9 @@ export function renderLibrary(root, cat) {
     const el = e.target;
     if (el.name === 'nt') { s.nt = el.checked; update(); return; }
     if (el.name === 'off') { s.off = el.checked; update(); return; }
-    if (!['st', 'loai', 'nhom'].includes(el.name)) return;
+    if (!['st', 'loai', 'nhom', 'hl'].includes(el.name)) return;
     if (el.name === 'st') s.st = el.value;
-    else if (el.name === 'loai' || el.name === 'nhom') s[el.name] = toggle(s[el.name], el.value);
+    else s[el.name] = toggle(s[el.name], el.value);
     update();
   });
   $('#sort').addEventListener('change', (e) => { s.sort = e.target.value; update(); });

@@ -21,6 +21,7 @@ import { getLibraryHash } from './library.js';
 import { downloadFile, driveViewUrl, DriveError } from '../drive.js';
 import { createSidebar } from './reader-sidebar.js';
 import { createPanel } from './reader-panel.js';
+import { validityBar } from '../validity.js';
 import { createFind } from './reader-find.js';
 import { createNotes } from './reader-notes.js';
 import * as offline from '../offline.js';
@@ -50,6 +51,9 @@ function notFound(root, id) {
     </div>`;
   return () => {};
 }
+
+/** Tài liệu đã bấm ẩn dải cảnh báo hiệu lực (nhớ tới khi tải lại trang). */
+const closedValidBars = new Set();
 
 /**
  * @param {HTMLElement} root
@@ -111,6 +115,7 @@ export function renderReader(root, cat, id, params = {}) {
       </header>
       <div class="rprog" aria-hidden="true"><div id="posBar"></div></div>
       <div class="rsync" id="syncAlert" role="status" hidden></div>
+      ${closedValidBars.has(doc.id) ? '' : validityBar(doc, cat)}
       <div class="rfind" id="find" role="search" hidden></div>
       <div class="rbody">
         <aside class="rside" id="side" aria-label="Mục lục và ảnh thu nhỏ"></aside>
@@ -133,6 +138,7 @@ export function renderReader(root, cat, id, params = {}) {
     </div>`;
 
   const $ = (s) => root.querySelector(s);
+  $('[data-vclose]')?.addEventListener('click', () => { closedValidBars.add(doc.id); $('#validBar').remove(); });
   const viewer = $('#viewer');
   const pagesEl = $('#pages');
   const statusEl = $('#status');
@@ -295,6 +301,7 @@ export function renderReader(root, cat, id, params = {}) {
       // ---- Tiến độ (P5) ----
       if (total !== doc.soTrang) progress.setActualPages(doc.id, total); // F-07: sửa theo số trang thật
       panel = createPanel($('#panel'), {
+        cat,
         doc,
         total,
         getCurrent: () => current,

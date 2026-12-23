@@ -1,6 +1,6 @@
 {
   "phienBan": 1,
-  "taoLuc": "2026-12-22T00:07:06.312Z",
+  "taoLuc": "2026-12-23T11:39:04.521Z",
   "soTaiLieu": 40,
   "loai": [
     {
@@ -61,7 +61,17 @@
       "soTrang": 25,
       "dungLuong": 241551,
       "driveId": "1Q23CHxXyNsYCe8QGsEnCbgCvPm5hoxpo",
-      "tenFile": "001. TCVN 4055-2012 - TỔ CHỨC THI CÔNG.pdf"
+      "tenFile": "001. TCVN 4055-2012 - TỔ CHỨC THI CÔNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 4055:1985"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4055%3A2012"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-4453-1995",
@@ -77,7 +87,16 @@
       "soTrang": 39,
       "dungLuong": 458966,
       "driveId": "1n8cxOCS2byKvQ6cFOim7kCIHto5yyzT4",
-      "tenFile": "002. TCVN 4453-1995 - KẾT CẤU BÊ TÔNG VÀ BÊ TÔNG CỐT THÉP TOÀN KHỐI - THI CÔNG VÀ NGHIỆM THU.pdf"
+      "tenFile": "002. TCVN 4453-1995 - KẾT CẤU BÊ TÔNG VÀ BÊ TÔNG CỐT THÉP TOÀN KHỐI - THI CÔNG VÀ NGHIỆM THU.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "ghiChu": "Trang của Viện ghi \"Đang có kế hoạch soát xét\"; đã có dự thảo TCVN 4453 mới. Nên tra lại định kỳ.",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4453%3A1995",
+          "https://ibst.vn/upload/documents/file_upload/1755656610DU-THAO-TIEU-CHUAN.-TCVN-4453-202X.pdf"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-4447-2012",
@@ -93,7 +112,17 @@
       "soTrang": 48,
       "dungLuong": 343680,
       "driveId": "1-NahelQRaiZJ-7bI8Vj4jtgwgyZlwziA",
-      "tenFile": "003. TCVN 4447-2012 - CÔNG TÁC ĐẤT - THI CÔNG VÀ NGHIỆM THU.pdf"
+      "tenFile": "003. TCVN 4447-2012 - CÔNG TÁC ĐẤT - THI CÔNG VÀ NGHIỆM THU.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 4447:1987"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4447%3A2012"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-5575-2024",
@@ -109,7 +138,17 @@
       "soTrang": 247,
       "dungLuong": 3607523,
       "driveId": "1G091FevCUlKBwkOXk62-UKO6saDCLj5O",
-      "tenFile": "004. TCVN 5575-2024 - THIẾT KẾ KẾT CẤU THÉP.pdf"
+      "tenFile": "004. TCVN 5575-2024 - THIẾT KẾ KẾT CẤU THÉP.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 5575:2012"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5575%3A2024"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-3116-2022",
@@ -125,7 +164,17 @@
       "soTrang": 8,
       "dungLuong": 679227,
       "driveId": "1oOcFwV_6ZDpwIQ-8qW-rvn3MDhA9aJd_",
-      "tenFile": "005. TCVN 3116-2022 - BÊ TÔNG - PHƯƠNG PHÁP XÁC ĐỊNH ĐỘ CHỐNG THẤM NƯỚC - PHƯƠNG PHÁP VẾT THẤM.pdf"
+      "tenFile": "005. TCVN 3116-2022 - BÊ TÔNG - PHƯƠNG PHÁP XÁC ĐỊNH ĐỘ CHỐNG THẤM NƯỚC - PHƯƠNG PHÁP VẾT THẤM.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 3116:1993"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+3116%3A2022"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9362-2012",
@@ -141,7 +190,26 @@
       "soTrang": 60,
       "dungLuong": 899092,
       "driveId": "1iwbIK_HAClI-USCTJF5A6HaYZ7-iTH4Q",
-      "tenFile": "006. TCVN 9362-2012 - THIẾT KẾ NỀN NHÀ VÀ CÔNG TRÌNH.pdf"
+      "tenFile": "006. TCVN 9362-2012 - THIẾT KẾ NỀN NHÀ VÀ CÔNG TRÌNH.pdf",
+      "hieuLuc": {
+        "tinhTrang": "het",
+        "thayTheBoi": [
+          {
+            "soHieu": "TCVN 9362:2026",
+            "ten": "Thiết kế nền cho nhà và công trình",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9362%3A2026"
+          }
+        ],
+        "thayTheCho": [
+          "TCXD 45:1978"
+        ],
+        "ghiChu": "Bản 2026 công bố theo Quyết định 4261/QĐ-BKHCN ngày 28/10/2026.",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9362%3A2012",
+          "https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9362-2026-Thiet-ke-nen-cho-nha-va-cong-trinh-922628.aspx"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-3105-2022",
@@ -157,7 +225,17 @@
       "soTrang": 20,
       "dungLuong": 1195746,
       "driveId": "1xtuNFB9F-eK6LPWQcJx9iuVKSOYQNegD",
-      "tenFile": "007. TCVN 3105-2022 - HỖN HỢP BÊ TÔNG VÀ BÊ TÔNG - LẤY MẪU, CHẾ TẠO VÀ BẢO DƯỠNG MẪU THỬ.pdf"
+      "tenFile": "007. TCVN 3105-2022 - HỖN HỢP BÊ TÔNG VÀ BÊ TÔNG - LẤY MẪU, CHẾ TẠO VÀ BẢO DƯỠNG MẪU THỬ.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 3105:1993"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+3105%3A2022"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9395-2012",
@@ -173,7 +251,26 @@
       "soTrang": 22,
       "dungLuong": 185296,
       "driveId": "1s7wJomiqYqhQ2QlAFeFkz6vWjmvSWdzD",
-      "tenFile": "008. TCVN 9395-2012 - CỌC KHOAN NHỒI - THI CÔNG VÀ NGHIỆM THU.pdf"
+      "tenFile": "008. TCVN 9395-2012 - CỌC KHOAN NHỒI - THI CÔNG VÀ NGHIỆM THU.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 9396:2012",
+            "ten": "Cọc khoan nhồi - Xác định tính đồng nhất của bê tông - Phương pháp xung siêu âm",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9396%3A2012"
+          },
+          {
+            "soHieu": "TCVN 9393:2026",
+            "ten": "Cọc – Các phương pháp thử tải hiện trường",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2026"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9395&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-14586-2025",
@@ -189,7 +286,17 @@
       "soTrang": 24,
       "dungLuong": 7288444,
       "driveId": "1Ez6nAJgBckZ3QtT1MzmYWTMAcrmLYC76",
-      "tenFile": "009. TCVN 14586-2025 - HỖN HỢP BÊ TÔNG - YÊU CẦU KỸ THUẬT.pdf"
+      "tenFile": "009. TCVN 14586-2025 - HỖN HỢP BÊ TÔNG - YÊU CẦU KỸ THUẬT.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 9340:2012"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+14586%3A2025"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-14334-2025",
@@ -205,7 +312,14 @@
       "soTrang": 26,
       "dungLuong": 9566832,
       "driveId": "10N3sMnpNDjH7VHVFr5gO9yR9wlMbR6O4",
-      "tenFile": "010. TCVN 14334-2025 - KẾT CẤU BÊ TÔNG KHỐI LỚN - THI CÔNG VÀ NGHIỆM THU.pdf"
+      "tenFile": "010. TCVN 14334-2025 - KẾT CẤU BÊ TÔNG KHỐI LỚN - THI CÔNG VÀ NGHIỆM THU.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+14334%3A2025"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9393-2012",
@@ -221,7 +335,26 @@
       "soTrang": 25,
       "dungLuong": 324456,
       "driveId": "14AoLpIHDpbbq9Xe4asrGpuCe8bgyBYyu",
-      "tenFile": "011. TCVN 9393-2012 - CỌC - PHƯƠNG PHÁP THỬ NGHIỆM HIỆN TRƯỜNG BẰNG TẢI TRỌNG TĨNH ÉP DỌC TRỤC.pdf"
+      "tenFile": "011. TCVN 9393-2012 - CỌC - PHƯƠNG PHÁP THỬ NGHIỆM HIỆN TRƯỜNG BẰNG TẢI TRỌNG TĨNH ÉP DỌC TRỤC.pdf",
+      "hieuLuc": {
+        "tinhTrang": "het",
+        "thayTheBoi": [
+          {
+            "soHieu": "TCVN 9393:2026",
+            "ten": "Cọc – Các phương pháp thử tải hiện trường",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2026"
+          }
+        ],
+        "thayTheCho": [
+          "TCXDVN 269:2002"
+        ],
+        "ghiChu": "Bản 2026 công bố theo Quyết định 4261/QĐ-BKHCN ngày 28/10/2026.",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2012",
+          "https://kiemdinhxaydungmiennam.com/tai-lieu/"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-6477-2016",
@@ -237,7 +370,14 @@
       "soTrang": 18,
       "dungLuong": 2246467,
       "driveId": "1Hn6ooT36vYOSpmuXbbSdaFVjQbzjrsYi",
-      "tenFile": "012. TCVN 6477-2016 - GẠCH BÊ TÔNG.pdf"
+      "tenFile": "012. TCVN 6477-2016 - GẠCH BÊ TÔNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=6477&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9377-2-2012",
@@ -253,7 +393,26 @@
       "soTrang": 10,
       "dungLuong": 188883,
       "driveId": "1sQcuZuxH7Ul0Tlhosal0MEK8b0d8vyLE",
-      "tenFile": "013. TCVN 9377-2-2012 - CÔNG TÁC HOÀN THIỆN TRONG XÂY DỰNG - PHẦN 2 - CÔNG TÁC TRÁT.pdf"
+      "tenFile": "013. TCVN 9377-2-2012 - CÔNG TÁC HOÀN THIỆN TRONG XÂY DỰNG - PHẦN 2 - CÔNG TÁC TRÁT.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 9377-1:2012",
+            "ten": "Công tác hoàn thiện trong xây dựng - Phần 1 - Công tác lát và láng",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-1%3A2012"
+          },
+          {
+            "soHieu": "TCVN 9377-3:2012",
+            "ten": "Công tác hoàn thiện - Phần 3: Công tác ốp trong xây dựng",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-3%3A2012"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9377&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-10351-2014",
@@ -269,7 +428,14 @@
       "soTrang": 19,
       "dungLuong": 458828,
       "driveId": "1WWeSZMFRbAFEIlEwDspU7nVpuiuFGoF6",
-      "tenFile": "014. TCVN 10351-2014 - THÉP TẤM CÁN NÓNG - DUNG SAI KÍCH THƯỚC VÀ HÌNH DẠNG HÌNH HỌC.pdf"
+      "tenFile": "014. TCVN 10351-2014 - THÉP TẤM CÁN NÓNG - DUNG SAI KÍCH THƯỚC VÀ HÌNH DẠNG HÌNH HỌC.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=10351&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-4085-2025",
@@ -285,7 +451,17 @@
       "soTrang": 26,
       "dungLuong": 10469723,
       "driveId": "1gbSF2Fe64s9gWmib61sMLqeqN8YnWpyz",
-      "tenFile": "015. TCVN 4085-2025 - KẾT CẤU KHỐI XÂY - THI CÔNG - YÊU CẦU KỸ THUẬT.pdf"
+      "tenFile": "015. TCVN 4085-2025 - KẾT CẤU KHỐI XÂY - THI CÔNG - YÊU CẦU KỸ THUẬT.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 4085:2011"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4085%3A2025"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-5573-2025",
@@ -301,7 +477,17 @@
       "soTrang": 97,
       "dungLuong": 37025082,
       "driveId": "1s-UFm4U1NnKVinTagkE7LhroFczF6yVA",
-      "tenFile": "016. TCVN 5573-2025 - THIẾT KẾ KẾT CẤU KHỐI XÂY.pdf"
+      "tenFile": "016. TCVN 5573-2025 - THIẾT KẾ KẾT CẤU KHỐI XÂY.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 5573:2011"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5573%3A2025"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-8790-2011",
@@ -317,7 +503,17 @@
       "soTrang": 16,
       "dungLuong": 728405,
       "driveId": "168oxHDfEaI5c1mdrNbZR46a8VpQBY9vq",
-      "tenFile": "017. TCVN 8790-2011 - SƠN BẢO VỆ KẾT CẤU THÉP - QUY TRÌNH THI CÔNG VÀ NGHIỆM THU.pdf"
+      "tenFile": "017. TCVN 8790-2011 - SƠN BẢO VỆ KẾT CẤU THÉP - QUY TRÌNH THI CÔNG VÀ NGHIỆM THU.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "22 TCN 253:1998"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+8790%3A2011"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-12705-5-2019",
@@ -333,7 +529,29 @@
       "soTrang": 35,
       "dungLuong": 12914026,
       "driveId": "1V3OYwuz2120WfoR3wke-yj9ypFV_DItb",
-      "tenFile": "018. TCVN 12705-5-2019 - SƠN VÀ VECNI - BẢO VỆ CHỐNG ĂN MÒN KẾT CẤU THÉP BẰNG CÁC HỆ SƠN PHỦ - PHẦN 5 - CÁC HỆ SƠN BẢO VỆ.pdf"
+      "tenFile": "018. TCVN 12705-5-2019 - SƠN VÀ VECNI - BẢO VỆ CHỐNG ĂN MÒN KẾT CẤU THÉP BẰNG CÁC HỆ SƠN PHỦ - PHẦN 5 - CÁC HỆ SƠN BẢO VỆ.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 8789:2011"
+        ],
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 12705-6:2019",
+            "ten": "Sơn và vecni - Bảo vệ chống ăn mòn kết cấu thép - Phần 6 - Các phương pháp thử trong phòng thí nghiệm",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-6%3A2019"
+          },
+          {
+            "soHieu": "TCVN 12705-7:2021",
+            "ten": "Sơn bảo vệ kết cấu thép - Phần 7: Thi công",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-7%3A2021"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-5%3A2019"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-12705-6-2019",
@@ -349,7 +567,29 @@
       "soTrang": 21,
       "dungLuong": 3124891,
       "driveId": "1HE964mP8CGitQ9wcir9qrJqXBQ9-N8CX",
-      "tenFile": "019. TCVN 12705-6-2019 - SƠN VÀ VECNI - BẢO VỆ CHỐNG ĂN MÒN KẾT CẤU THÉP - PHẦN 6 - CÁC PHƯƠNG PHÁP THỬ TRONG PHÒNG THÍ NGHIỆM.pdf"
+      "tenFile": "019. TCVN 12705-6-2019 - SƠN VÀ VECNI - BẢO VỆ CHỐNG ĂN MÒN KẾT CẤU THÉP - PHẦN 6 - CÁC PHƯƠNG PHÁP THỬ TRONG PHÒNG THÍ NGHIỆM.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 8789:2011"
+        ],
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 12705-5:2019",
+            "ten": "Sơn và vecni - Bảo vệ chống ăn mòn kết cấu thép bằng các hệ sơn phủ - Phần 5 - Các hệ sơn bảo vệ",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-5%3A2019"
+          },
+          {
+            "soHieu": "TCVN 12705-7:2021",
+            "ten": "Sơn bảo vệ kết cấu thép - Phần 7: Thi công",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-7%3A2021"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+12705-6%3A2019"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9760-2013",
@@ -365,7 +605,14 @@
       "soTrang": 39,
       "dungLuong": 804795,
       "driveId": "1jnXPXK0e8HPusaZxNqWWtiM2TOQaZV3e",
-      "tenFile": "020. TCVN 9760-2013 - SƠN VÀ VECNI - XÁC ĐỊNH ĐỘ DÀY MÀNG.pdf"
+      "tenFile": "020. TCVN 9760-2013 - SƠN VÀ VECNI - XÁC ĐỊNH ĐỘ DÀY MÀNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9760&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "qcvn-18-2021",
@@ -381,7 +628,19 @@
       "soTrang": 118,
       "dungLuong": 34590362,
       "driveId": "1OZkV8yWBdbnIi2-CdwrpdyCdTqsEUT7S",
-      "tenFile": "021. QCVN 18-2021 - AN TOÀN TRONG THI CÔNG XÂY DỰNG.pdf"
+      "tenFile": "021. QCVN 18-2021 - AN TOÀN TRONG THI CÔNG XÂY DỰNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "QCVN 18:2014/BXD"
+        ],
+        "ghiChu": "Không tìm thấy bản thay thế hay sửa đổi. Thông tư 42/2026/TT-BXD (tháng 6/2026) vẫn viện dẫn quy chuẩn này.",
+        "nguon": [
+          "https://luatvietnam.vn/lao-dong/thong-tu-42-2026-tt-bxd-sua-doi-quy-trinh-kiem-dinh-an-toan-trong-xay-dung-438971-d1.html",
+          "https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-16-2021-TT-BXD-Quy-chuan-ky-thuat-An-toan-trong-thi-cong-xay-dung-499054.aspx"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-2097-2015",
@@ -397,7 +656,17 @@
       "soTrang": 19,
       "dungLuong": 2609843,
       "driveId": "1lz5mLrV65NLToEe7r-NI2OPqtvGCNSvx",
-      "tenFile": "022. TCVN 2097-2015 - SƠN VÀ VECNI - PHÉP THỬ CẮT Ô.pdf"
+      "tenFile": "022. TCVN 2097-2015 - SƠN VÀ VECNI - PHÉP THỬ CẮT Ô.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 2097:1993"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+2097%3A2015"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "vbhn-03-bxd",
@@ -414,7 +683,23 @@
       "soTrang": 96,
       "dungLuong": 931184,
       "driveId": "1YnTlOx0dONlkivR__6O-tjC1ZgmlQvwB",
-      "tenFile": "023. VBHN 03-BXD - QUY ĐỊNH CHI TIẾT MỘT SỐ NỘI DUNG VỀ QUẢN LÝ CHẤT LƯỢNG, THI CÔNG XÂY DỰNG VÀ BẢO TRÌ CÔNG TRÌNH XÂY DỰNG.pdf"
+      "tenFile": "023. VBHN 03-BXD - QUY ĐỊNH CHI TIẾT MỘT SỐ NỘI DUNG VỀ QUẢN LÝ CHẤT LƯỢNG, THI CÔNG XÂY DỰNG VÀ BẢO TRÌ CÔNG TRÌNH XÂY DỰNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "het",
+        "thayTheBoi": [
+          {
+            "soHieu": "207/2026/NĐ-CP",
+            "ten": "Quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng",
+            "nguon": "https://qlda.gxd.vn/van-ban/chat-luong/nghi-dinh-207-2026"
+          }
+        ],
+        "ghiChu": "Tên văn bản hợp nhất này trùng tên Nghị định 06/2021/NĐ-CP. Nghị định 06/2021 và các bản sửa đổi hết hiệu lực từ 01/7/2026 theo Điều 52 Nghị định 207/2026. Công trình khởi công trước ngày đó: xem điều khoản chuyển tiếp (Điều 53).",
+        "nguon": [
+          "https://moc.gov.vn/vn/Pages/ChiTietVanBan.aspx?vID=4838&TypeVB=2",
+          "https://qlda.gxd.vn/van-ban/chat-luong/nghi-dinh-207-2026"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "nd-207-2026-nd-cp",
@@ -430,7 +715,26 @@
       "soTrang": 100,
       "dungLuong": 21338022,
       "driveId": "1V6VBqIzBH4-YyP1CJ5B8QstzJXHYipgF",
-      "tenFile": "024. NĐ 207-2026-NĐ-CP - QUY ĐỊNH VỀ QUẢN LÝ CHẤT LƯỢNG, THI CÔNG XÂY DỰNG VÀ BẢO TRÌ CÔNG TRÌNH XÂY DỰNG.pdf"
+      "tenFile": "024. NĐ 207-2026-NĐ-CP - QUY ĐỊNH VỀ QUẢN LÝ CHẤT LƯỢNG, THI CÔNG XÂY DỰNG VÀ BẢO TRÌ CÔNG TRÌNH XÂY DỰNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "06/2021/NĐ-CP"
+        ],
+        "lienQuan": [
+          {
+            "soHieu": "32/2026/TT-BXD",
+            "ten": "Quy định chi tiết Nghị định 207/2026/NĐ-CP",
+            "nguon": "https://luatvietnam.vn/xay-dung/thong-tu-32-2026-tt-bxd-quy-dinh-chi-tiet-nghi-dinh-207-2026-nd-cp-ve-quan-ly-chat-luong-xay-dung-438345-d1.html"
+          }
+        ],
+        "ghiChu": "Hiệu lực từ 01/7/2026.",
+        "nguon": [
+          "https://qlda.gxd.vn/van-ban/chat-luong/nghi-dinh-207-2026",
+          "https://dulieuphapluat.vn/van-ban/xay-dung-van-ban/nghi-dinh-2072026nd-cp-huong-dan-luat-xay-dung-ve-quan-ly-chat-luong-thi-cong-xay-dung-va-bao-tri-cong-trinh-xay-dung-1257980.html"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "qcvn-07-2023",
@@ -446,7 +750,23 @@
       "soTrang": 137,
       "dungLuong": 16920106,
       "driveId": "1GdwzZ6VEpgCLWWDi2LJTetdYkqzYuAdz",
-      "tenFile": "025. QCVN 07-2023 - HỆ THỐNG CÔNG TRÌNH HẠ TẦNG KỸ THUẬT.pdf"
+      "tenFile": "025. QCVN 07-2023 - HỆ THỐNG CÔNG TRÌNH HẠ TẦNG KỸ THUẬT.pdf",
+      "hieuLuc": {
+        "tinhTrang": "sua-doi",
+        "suaDoiBoi": [
+          {
+            "soHieu": "Sửa đổi 1:2025 QCVN 07:2023/BXD",
+            "ten": "Hệ thống công trình hạ tầng kỹ thuật",
+            "nguon": "https://luatvietnam.vn/xay-dung/thong-tu-42-2025-tt-bxd-sua-doi-qcvn-072023-bxd-ve-he-thong-cong-trinh-ha-tang-ky-thuat-421205-d1.html"
+          }
+        ],
+        "ghiChu": "Còn hiệu lực, nhưng đã được sửa đổi theo Thông tư 42/2025/TT-BXD, áp dụng từ 23/01/2026. Phần không nêu trong bản sửa đổi vẫn theo bản 2023.",
+        "nguon": [
+          "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/81-vbhn-bxd.signed.pdf",
+          "https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-07-2023-BXD-SD1-2025-He-thong-cong-trinh-ha-tang-ky-thuat-922140.aspx?tab=7"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9396-2012",
@@ -462,7 +782,21 @@
       "soTrang": 12,
       "dungLuong": 413483,
       "driveId": "1opw_agKPUEPY75_RILpYVUpdJQ0QtXIM",
-      "tenFile": "026. TCVN 9396-2012 - CỌC KHOAN NHỒI - XÁC ĐỊNH TÍNH ĐỒNG NHẤT CỦA BÊ TÔNG - PHƯƠNG PHÁP XUNG SIÊU ÂM.pdf"
+      "tenFile": "026. TCVN 9396-2012 - CỌC KHOAN NHỒI - XÁC ĐỊNH TÍNH ĐỒNG NHẤT CỦA BÊ TÔNG - PHƯƠNG PHÁP XUNG SIÊU ÂM.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 9395:2012",
+            "ten": "Cọc khoan nhồi - Thi công và nghiệm thu",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9395%3A2012"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9396&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-5637-1991",
@@ -478,7 +812,14 @@
       "soTrang": 11,
       "dungLuong": 107615,
       "driveId": "1pihJtuPt_qIwLttp2RudN8mTd2DH7hQN",
-      "tenFile": "027. TCVN 5637-1991 - QUẢN LÝ CHẤT LƯỢNG XÂY LẮP CÔNG TRÌNH XÂY DỰNG.pdf"
+      "tenFile": "027. TCVN 5637-1991 - QUẢN LÝ CHẤT LƯỢNG XÂY LẮP CÔNG TRÌNH XÂY DỰNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5637%3A1991"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-8264-2009",
@@ -510,7 +851,17 @@
       "soTrang": 19,
       "dungLuong": 2210926,
       "driveId": "116tCFmr2WB2dVqAdYUvAK_o5c-HyrEee",
-      "tenFile": "029. TCVN 9334-2012 - BÊ TÔNG NẶNG - XÁC ĐỊNH CƯỜNG ĐỘ NÉN BẰNG SÚNG BẬT NẨY.pdf"
+      "tenFile": "029. TCVN 9334-2012 - BÊ TÔNG NẶNG - XÁC ĐỊNH CƯỜNG ĐỘ NÉN BẰNG SÚNG BẬT NẨY.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCXDVN 162:2004"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9334%3A2012"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9381-2012",
@@ -526,7 +877,17 @@
       "soTrang": 33,
       "dungLuong": 4380859,
       "driveId": "1h23EfK2LejXgWkYVi_lZkkGthergjjHS",
-      "tenFile": "030. TCVN 9381-2012 - HƯỚNG DẪN ĐÁNH GIÁ MỨC ĐỘ NGUY HIỂM CỦA KẾT CẤU NHÀ.pdf"
+      "tenFile": "030. TCVN 9381-2012 - HƯỚNG DẪN ĐÁNH GIÁ MỨC ĐỘ NGUY HIỂM CỦA KẾT CẤU NHÀ.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCXDVN 373:2006"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9381%3A2012"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-5574-2018",
@@ -542,7 +903,17 @@
       "soTrang": 193,
       "dungLuong": 8982065,
       "driveId": "1eHyTnr9IqGOfDX9XXpEYY57mA8g1Tzw_",
-      "tenFile": "031. TCVN 5574-2018 - THIẾT KẾ KẾT CẤU BÊ TÔNG VÀ BÊ TÔNG CỐT THÉP.pdf"
+      "tenFile": "031. TCVN 5574-2018 - THIẾT KẾ KẾT CẤU BÊ TÔNG VÀ BÊ TÔNG CỐT THÉP.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 5574:2012"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5574%3A2018"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9377-1-2012",
@@ -558,7 +929,26 @@
       "soTrang": 25,
       "dungLuong": 599017,
       "driveId": "1nGOECE-wfeUFUZi6W7eEYC_F1WewvyY_",
-      "tenFile": "032. TCVN 9377-1-2012 - CÔNG TÁC HOÀN THIỆN TRONG XÂY DỰNG - PHẦN 1 - CÔNG TÁC LÁT VÀ LÁNG.pdf"
+      "tenFile": "032. TCVN 9377-1-2012 - CÔNG TÁC HOÀN THIỆN TRONG XÂY DỰNG - PHẦN 1 - CÔNG TÁC LÁT VÀ LÁNG.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 9377-2:2012",
+            "ten": "Công tác hoàn thiện trong xây dựng - Phần 2 - Công tác trát",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-2%3A2012"
+          },
+          {
+            "soHieu": "TCVN 9377-3:2012",
+            "ten": "Công tác hoàn thiện - Phần 3: Công tác ốp trong xây dựng",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9377-3%3A2012"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9377&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-1651-1-2018",
@@ -574,7 +964,21 @@
       "soTrang": 12,
       "dungLuong": 1412020,
       "driveId": "1B2Z6CZxdqFOZLk27dklpDYarlAdtaQ_R",
-      "tenFile": "033. TCVN 1651-1-2018 - THÉP CỐT BÊ TÔNG - PHẦN 1 - THÉP THANH TRÒN TRƠN.pdf"
+      "tenFile": "033. TCVN 1651-1-2018 - THÉP CỐT BÊ TÔNG - PHẦN 1 - THÉP THANH TRÒN TRƠN.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 1651-2:2018",
+            "ten": "Thép cốt bê tông - Phần 2: Thép thanh vằn",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+1651-2%3A2018"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=1651&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-5718-1993",
@@ -590,7 +994,14 @@
       "soTrang": 6,
       "dungLuong": 226311,
       "driveId": "1lfJWBu5f7MZrdU1xEpVZzlIxQWHxZ3_H",
-      "tenFile": "034. TCVN 5718-1993 - MÁI VÀ SÀN BÊ TÔNG CỐT THÉP TRONG CÔNG TRÌNH XÂY DỰNG - YÊU CẦU KỸ THUẬT CHỐNG THẤM NƯỚC.pdf"
+      "tenFile": "034. TCVN 5718-1993 - MÁI VÀ SÀN BÊ TÔNG CỐT THÉP TRONG CÔNG TRÌNH XÂY DỰNG - YÊU CẦU KỸ THUẬT CHỐNG THẤM NƯỚC.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+5718%3A1993"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-7505-2005",
@@ -606,7 +1017,14 @@
       "soTrang": 67,
       "dungLuong": 22739318,
       "driveId": "1_eNkkmaQE6tvuJxIc9a4N81jHnd1v3EF",
-      "tenFile": "035. TCVN 7505-2005 - QUY PHẠM SỬ DỤNG KÍNH TRONG XÂY DỰNG - LỰA CHỌN VÀ LẮP ĐẶT.pdf"
+      "tenFile": "035. TCVN 7505-2005 - QUY PHẠM SỬ DỤNG KÍNH TRONG XÂY DỰNG - LỰA CHỌN VÀ LẮP ĐẶT.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=7505&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-7201-2015",
@@ -638,7 +1056,17 @@
       "soTrang": 75,
       "dungLuong": 20729459,
       "driveId": "1nWKVMoG5X2paKV13POtDujnY-0VGCFJ3",
-      "tenFile": "037. TCVN 9360-2024 - QUY TRÌNH XÁC ĐỊNH ĐỘ LÚN CÔNG TRÌNH BẰNG PHƯƠNG PHÁP ĐO CAO HÌNH HỌC.pdf"
+      "tenFile": "037. TCVN 9360-2024 - QUY TRÌNH XÁC ĐỊNH ĐỘ LÚN CÔNG TRÌNH BẰNG PHƯƠNG PHÁP ĐO CAO HÌNH HỌC.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCVN 9360:2012"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9360%3A2024"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9355-2012",
@@ -654,7 +1082,23 @@
       "soTrang": 21,
       "dungLuong": 414158,
       "driveId": "1r2SsykIEwnJxVrh_02VBI0YK3ivgHA93",
-      "tenFile": "038. TCVN 9355-2012 - GIA CỐ NỀN ĐẤT YẾU BẰNG BẤC THẤM THOÁT NƯỚC.pdf"
+      "tenFile": "038. TCVN 9355-2012 - GIA CỐ NỀN ĐẤT YẾU BẰNG BẤC THẤM THOÁT NƯỚC.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 9355:2013",
+            "ten": "Gia cố nền đất yếu bằng bấc thấm - Thiết kế, thi công và nghiệm thu",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9355%3A2013"
+          }
+        ],
+        "ghiChu": "Có hai bản cùng còn hiệu lực: 9355:2012 (bản anh đang có) và 9355:2013 \"Gia cố nền đất yếu bằng bấc thấm - Thiết kế, thi công và nghiệm thu\". Kiểm tra hồ sơ dự án viện dẫn bản nào.",
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9355%3A2012",
+          "https://tieuchuan.vsqi.gov.vn/tim-kiem?si=9355&tt=A"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9361-2012",
@@ -670,7 +1114,17 @@
       "soTrang": 67,
       "dungLuong": 467699,
       "driveId": "1KbECY_zOpKiewBs-95u9GAzB_ZQmes_R",
-      "tenFile": "039. TCVN 9361-2012 - CÔNG TÁC NỀN MÓNG - THI CÔNG VÀ NGHIỆM THU.pdf"
+      "tenFile": "039. TCVN 9361-2012 - CÔNG TÁC NỀN MÓNG - THI CÔNG VÀ NGHIỆM THU.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCXDVN 79:1980"
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9361%3A2012"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     },
     {
       "id": "tcvn-9394-2012",
@@ -686,7 +1140,24 @@
       "soTrang": 24,
       "dungLuong": 674730,
       "driveId": "1jKFn6MqwgLAF2qGw6WcXGbPj2tXL03oI",
-      "tenFile": "040. TCVN 9394-2012 - ĐÓNG VÀ ÉP CỌC - THI CÔNG VÀ NGHIỆM THU.pdf"
+      "tenFile": "040. TCVN 9394-2012 - ĐÓNG VÀ ÉP CỌC - THI CÔNG VÀ NGHIỆM THU.pdf",
+      "hieuLuc": {
+        "tinhTrang": "con",
+        "thayTheCho": [
+          "TCXDVN 286:2003"
+        ],
+        "lienQuan": [
+          {
+            "soHieu": "TCVN 9393:2026",
+            "ten": "Cọc – Các phương pháp thử tải hiện trường",
+            "nguon": "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9393%3A2026"
+          }
+        ],
+        "nguon": [
+          "https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+9394%3A2012"
+        ],
+        "ngayTra": "2026-12-23"
+      }
     }
   ]
 }
