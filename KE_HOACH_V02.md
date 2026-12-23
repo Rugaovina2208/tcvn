@@ -198,8 +198,8 @@ Mức ưu tiên: **A** = bắt buộc cho V02 · **B** = nên có (làm nếu c�
 **P9 — Kiểm thử**
 - ☑ Phiếu thử `KIEM_THU_V02.md` (Claude soạn): máy tính + iPhone, đồng bộ 2 máy, tìm nội dung, ghi chú, offline (tắt mạng / chế độ máy bay).
 - ☑ Claude tự thử trên bản web thật: 59 mục, đều đạt.
-- ☐ Anh thử theo phiếu (15 bước, khoảng 20 phút); ghi lỗi vào mục 5; Claude sửa.
-- ☐ Commit + push.
+- ☑ Anh thử theo phiếu: 15 bước đều đạt (bước 14 có lỗi, đã sửa và thử lại).
+- ☑ Commit + push.
 
 **P10 — Phát hành V02**
 - ☐ README: đăng nhập / đồng bộ, tìm nội dung, ghi chú, cài ứng dụng & offline.
@@ -251,5 +251,5 @@ Giả định như V01: 1 phần mỗi ngày làm việc. (V01 thực tế xong 
 | 23/12/2026 | P6 (sửa) | Anh thử 2 máy: ghi chú không hiện trên iPhone. Dựng lại được 2 lỗi: (1) tab mở sẵn không tự tải thay đổi từ Drive; (2) phiên Google hết hạn (~1 giờ) mà webapp vẫn báo "Đã đồng bộ", điện thoại chỉ có chấm đỏ nhỏ. Sửa: tải về khi quay lại tab + mỗi phút khi đang xem; dải nhắc "Đăng nhập lại" trong Trình đọc; Thư viện trên điện thoại hiện chữ "Đăng nhập lại". Đã thử với Drive giả lập | Xong (anh đã thử 2 máy, đúng) |
 | 23/12/2026 | P7 | Cài được như ứng dụng (biểu tượng, manifest); service worker tự viết (tạo lúc build, có mã kiểm tra từng file) giữ webapp trong máy; nút ⤓ / ✓ lưu, xoá từng tài liệu; tự giữ 5 tài liệu vừa mở (≤ 100 MB); lọc "Đã lưu offline" (`off=1`); khung dung lượng + xoá tất cả; báo mất mạng; báo "Có phiên bản mới — Tải lại". Trình đọc ưu tiên bản trong máy → đỡ tải lại từ Google. Đã thử trên bản build với **máy chủ tắt hẳn**: mở được Thư viện, tài liệu có chữ + bản scan, ghi tiến độ, tìm trong nội dung; cập nhật phiên bản không mất bản đã lưu. Anh đã thử trên iPhone: đúng | Xong |
 | 23/12/2026 | P8 | Anh chốt chuyển C-06 (văn bản thay thế / liên quan) sang V03 | Chuyển V03 |
-| 23/12/2026 | P9 | Claude tự thử trên bản web thật bằng Edge (chuột, phím, ngón tay mô phỏng; 2 máy với Google Drive giả lập): 59 mục, đều đạt, không thấy lỗi chức năng. Sửa chữ: đã bật đồng bộ mà vẫn ghi "Tiến độ chỉ lưu trên trình duyệt này". Soạn phiếu thử `KIEM_THU_V02.md` cho phần cần máy thật | Chờ anh thử theo phiếu |
+| 23/12/2026 | P9 | Claude tự thử trên bản web thật bằng Edge (chuột, phím, ngón tay mô phỏng; 2 máy với Google Drive giả lập): 59 mục, đều đạt, không thấy lỗi chức năng. Sửa chữ: đã bật đồng bộ mà vẫn ghi "Tiến độ chỉ lưu trên trình duyệt này". Soạn phiếu thử `KIEM_THU_V02.md` cho phần cần máy thật | Xong: anh thử 15 bước, đạt hết |
 | 23/12/2026 | P9 | Anh báo lỗi bước 14: ghi chú viết lúc máy bay không sang máy tính. Dựng 6 trường hợp có mạng lại, bản cũ hỏng 4: yêu cầu bị treo chặn các lần gửi sau; máy vẫn báo "mất mạng" dù đã có mạng; phần đăng nhập Google chưa tải sẵn (iPhone dễ chặn cửa sổ). Đã sửa `src/sync.js`, thêm dòng "chưa gửi lên Drive" ở ô ☁ | Đã sửa, anh thử lại trên iPhone: đã sang |

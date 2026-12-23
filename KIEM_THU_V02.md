@@ -24,31 +24,31 @@ Dùng **TCVN 5718:1993** (6 trang, có chữ) và **TCVN 1651-1:2018** (12 trang
 
 | # | Làm gì | Kết quả đúng | Đạt |
 |---|---|---|---|
-| 1 | Thư viện: tích **Tìm trong nội dung**, gõ `lop be tong bao ve`. Bấm một kết quả của TCVN 5574. | Có đoạn trích tô vàng kèm số trang. Bấm vào thì mở đúng trang, từ khoá được tô sẵn. | ☐ |
-| 2 | Trong tài liệu: **Ctrl+F**, gõ một từ, bấm **Enter** vài lần. | Nhảy lần lượt qua các chỗ khớp, có số đếm kiểu "3 / 17". | ☐ |
-| 3 | Mở TCVN 5718. Bôi một dòng chữ, chọn màu. Bấm vào vùng tô, viết ghi chú, **Lưu**. | Vùng tô đúng dòng chữ, có dấu ✎ nhỏ. Ghi chú hiện ở bảng bên phải. | ☐ |
-| 4 | Bôi một dòng chữ, **Ctrl+C**, dán vào Word. | Chữ dán ra đọc được, đúng dấu tiếng Việt. | ☐ |
-| 5 | Bảng bên phải → **Ghi chú** → **Xuất văn bản**. Mở file `.txt` tải về. | Có số trang, đoạn đã tô, ghi chú; đúng dấu tiếng Việt. | ☐ |
-| 6 | Nút **toàn màn hình** (hoặc phím **F**), rồi **Esc**. | Bật / tắt được. | ☐ |
+| 1 | Thư viện: tích **Tìm trong nội dung**, gõ `lop be tong bao ve`. Bấm một kết quả của TCVN 5574. | Có đoạn trích tô vàng kèm số trang. Bấm vào thì mở đúng trang, từ khoá được tô sẵn. | ☑ |
+| 2 | Trong tài liệu: **Ctrl+F**, gõ một từ, bấm **Enter** vài lần. | Nhảy lần lượt qua các chỗ khớp, có số đếm kiểu "3 / 17". | ☑ |
+| 3 | Mở TCVN 5718. Bôi một dòng chữ, chọn màu. Bấm vào vùng tô, viết ghi chú, **Lưu**. | Vùng tô đúng dòng chữ, có dấu ✎ nhỏ. Ghi chú hiện ở bảng bên phải. | ☑ |
+| 4 | Bôi một dòng chữ, **Ctrl+C**, dán vào Word. | Chữ dán ra đọc được, đúng dấu tiếng Việt. | ☑ |
+| 5 | Bảng bên phải → **Ghi chú** → **Xuất văn bản**. Mở file `.txt` tải về. | Có số trang, đoạn đã tô, ghi chú; đúng dấu tiếng Việt. | ☑ |
+| 6 | Nút **toàn màn hình** (hoặc phím **F**), rồi **Esc**. | Bật / tắt được. | ☑ |
 
 ### iPhone
 
 | # | Làm gì | Kết quả đúng | Đạt |
 |---|---|---|---|
-| 7 | Mở TCVN 5718 trên iPhone. | Thấy ghi chú vừa viết ở bước 3 (chờ tối đa 1 phút). | ☐ |
-| 8 | Chạm giữ vào chữ để bôi, chọn màu ở thanh hiện ra. | Tô được. Menu "Sao chép" của iPhone không che mất thanh màu. | ☐ |
-| 9 | Mở TCVN 1651-1 (bản scan). Bấm **✎**, kéo ngón tay khoanh một bảng, viết ghi chú, **Lưu**. | Trang không bị trôi lúc khoanh. Bàn phím không che ô ghi chú. | ☐ |
-| 10 | Chụm / xoè 2 ngón. | Phóng to, thu nhỏ mượt; vùng khoanh vẫn đúng chỗ. | ☐ |
-| 11 | Quay lại máy tính, mở TCVN 1651-1. | Thấy vùng khoanh và ghi chú từ iPhone. | ☐ |
+| 7 | Mở TCVN 5718 trên iPhone. | Thấy ghi chú vừa viết ở bước 3 (chờ tối đa 1 phút). | ☑ |
+| 8 | Chạm giữ vào chữ để bôi, chọn màu ở thanh hiện ra. | Tô được. Menu "Sao chép" của iPhone không che mất thanh màu. | ☑ |
+| 9 | Mở TCVN 1651-1 (bản scan). Bấm **✎**, kéo ngón tay khoanh một bảng, viết ghi chú, **Lưu**. | Trang không bị trôi lúc khoanh. Bàn phím không che ô ghi chú. | ☑ |
+| 10 | Chụm / xoè 2 ngón. | Phóng to, thu nhỏ mượt; vùng khoanh vẫn đúng chỗ. | ☑ |
+| 11 | Quay lại máy tính, mở TCVN 1651-1. | Thấy vùng khoanh và ghi chú từ iPhone. | ☑ |
 
 ### Mất mạng rồi có mạng lại (iPhone)
 
 | # | Làm gì | Kết quả đúng | Đạt |
 |---|---|---|---|
-| 12 | Thư viện: bấm **⤓** ở TCVN 5718, chờ thành **✓**. Bật **chế độ máy bay**, đóng hẳn ứng dụng, mở lại. | Có dải "Đang mất mạng". TCVN 5718 vẫn mở được. | ☐ |
-| 13 | Vẫn đang máy bay: thêm một ghi chú mới. | Lưu bình thường. | ☐ |
+| 12 | Thư viện: bấm **⤓** ở TCVN 5718, chờ thành **✓**. Bật **chế độ máy bay**, đóng hẳn ứng dụng, mở lại. | Có dải "Đang mất mạng". TCVN 5718 vẫn mở được. | ☑ |
+| 13 | Vẫn đang máy bay: thêm một ghi chú mới. | Lưu bình thường. | ☑ |
 | 14 | Tắt chế độ máy bay, chờ 1 phút. Nếu thấy **Đăng nhập lại** thì bấm. Xem trên máy tính. | Ghi chú viết lúc mất mạng hiện trên máy tính. | ☑ |
-| 15 | Máy tính: xoá các ghi chú thử. Xem lại iPhone sau 1 phút. | Ghi chú biến mất ở iPhone, không tự hiện lại. | ☐ |
+| 15 | Máy tính: xoá các ghi chú thử. Xem lại iPhone sau 1 phút. | Ghi chú biến mất ở iPhone, không tự hiện lại. | ☑ |
 
 ---
 
