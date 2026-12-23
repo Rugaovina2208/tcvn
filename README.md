@@ -124,4 +124,4 @@ Làm trên máy tính có thư mục dự án (cần Node.js):
 - Triển khai: GitHub Actions (`.github/workflows/deploy.yml`) tự build và đưa lên GitHub Pages mỗi lần `git push` lên nhánh `main`.
 - Mã nguồn: `src/` (Vite + JavaScript thuần), PDF.js bản *legacy* (chạy được cả trên iPhone / trình duyệt trong Zalo).
 - Đăng nhập Google: `VITE_GOOGLE_CLIENT_ID` (cùng chỗ với API key); *Authorized JavaScript origins* chỉ gồm `http://localhost:5173` và `https://rugaovina2208.github.io`.
-- Kế hoạch và nhật ký lỗi: `KE_HOACH_V02.md` (cũ: `KE_HOACH_V01.md`); phiếu thử: `KIEM_THU_V02.md` (cũ: `KIEM_THU_V01.md`).
+- Kế hoạch và nhật ký lỗi: `KE_HOACH_V03.md` (cũ: `KE_HOACH_V02.md`, `KE_HOACH_V01.md`); phiếu thử: `KIEM_THU_V02.md` (cũ: `KIEM_THU_V01.md`).
