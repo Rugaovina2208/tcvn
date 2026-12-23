@@ -173,7 +173,7 @@ function sidebar(cat) {
     </fieldset>
     <section class="backup" aria-labelledby="bk-h">
       <h2 id="bk-h">Sao lưu tiến độ</h2>
-      <p class="muted">Tiến độ chỉ lưu trên trình duyệt này. Xoá dữ liệu trình duyệt hoặc đổi máy sẽ mất — hãy xuất file sao lưu thỉnh thoảng.</p>
+      <p class="muted">${sync.info().enabled ? 'Tiến độ và ghi chú đang tự đồng bộ qua Google Drive của bạn. Vẫn nên xuất file sao lưu thỉnh thoảng cho chắc.' : 'Tiến độ chỉ lưu trên trình duyệt này. Xoá dữ liệu trình duyệt hoặc đổi máy sẽ mất — hãy xuất file sao lưu thỉnh thoảng.'}</p>
       <div class="bk-actions">
         <button type="button" class="btn ghost" data-backup="export">Xuất file sao lưu</button>
         <button type="button" class="btn ghost" data-backup="import">Nhập file sao lưu</button>

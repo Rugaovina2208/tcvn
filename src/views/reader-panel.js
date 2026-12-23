@@ -6,6 +6,7 @@ import { esc, timeAgo } from '../util.js';
 import * as progress from '../progress.js';
 import { driveViewUrl } from '../drive.js';
 import * as offline from '../offline.js';
+import * as sync from '../sync.js';
 import { toggleOffline, mb } from './offline-ui.js';
 
 const dateTime = (iso) =>
@@ -57,7 +58,7 @@ export function createPanel(el, { doc, total, getCurrent, goTo, onPick, onNotesC
     <section class="psec pfoot">
       <label class="pcheck"><input type="checkbox" id="p-auto" /> Tự động ghi nhận trang đã xem</label>
       <p class="muted">Trang hiện trên màn hình từ 5 giây trở lên được tính là đã xem.</p>
-      <p class="muted">Tiến độ lưu trên trình duyệt này — nhớ xuất file sao lưu ở Thư viện.</p>
+      <p class="muted">${sync.info().enabled ? 'Tiến độ lưu trên máy này và tự đồng bộ qua Google Drive của bạn.' : 'Tiến độ lưu trên trình duyệt này — nhớ xuất file sao lưu ở Thư viện.'}</p>
       ${doc.driveId ? `<a class="linkbtn drive-link" href="${driveViewUrl(doc.driveId)}" target="_blank" rel="noopener">Mở file trên Google Drive ↗</a>` : ''}
       <button type="button" class="linkbtn danger" data-pact="reset">Đặt lại tiến độ tài liệu này</button>
     </section>`;
