@@ -11,10 +11,7 @@
 // Mỗi khi đổi trang còn phát sự kiện `reader:pagechange` trên document
 //   detail = { docId, page, total }
 
-// Dùng bản "legacy" của PDF.js: chạy được cả trên trình duyệt cũ hơn (iPhone/iPad chưa cập nhật iOS,
-// trình duyệt trong Zalo/Messenger). Bản thường chỉ chạy trên trình duyệt rất mới → trên iPhone trang bị trắng.
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import { openPdf, TextLayer } from '../pdf.js';
 import { esc } from '../util.js';
 import * as progress from '../progress.js';
 import { getBack } from '../back.js';
@@ -28,9 +25,6 @@ import * as offline from '../offline.js';
 import { mountSyncAlert } from './sync-ui.js';
 import { fromTcvn3 } from '../pagetext.js';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-
-const ASSETS = `${import.meta.env.BASE_URL}pdfjs/`;
 const CSS_UNITS = 96 / 72; // 100% = đúng kích thước thật của trang giấy trên màn hình
 const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 const PAGE_GAP = 16;
@@ -259,14 +253,7 @@ export function renderReader(root, cat, id, params = {}) {
       }
       if (destroyed) return;
       showMessage('Đang mở tài liệu…');
-      loadingTask = pdfjsLib.getDocument({
-        data,
-        cMapUrl: `${ASSETS}cmaps/`,
-        cMapPacked: true,
-        standardFontDataUrl: `${ASSETS}standard_fonts/`,
-        wasmUrl: `${ASSETS}wasm/`,
-        iccUrl: `${ASSETS}iccs/`,
-      });
+      loadingTask = openPdf(data);
       try {
         pdf = await loadingTask.promise;
       } catch (e) {
@@ -451,7 +438,7 @@ export function renderReader(root, cat, id, params = {}) {
       const div = document.createElement('div');
       div.className = 'textLayer';
       div.style.setProperty('--total-scale-factor', String(vp.scale));
-      entry.textLayer = new pdfjsLib.TextLayer({ textContentSource: textContent, container: div, viewport: vp });
+      entry.textLayer = new TextLayer({ textContentSource: textContent, container: div, viewport: vp });
       entry.textDiv = div;
       pageEls[n - 1].append(div);
       await entry.textLayer.render();

@@ -648,3 +648,12 @@ body.no-scroll { overflow: hidden; }
   .nb-link { min-height: 36px; padding: 0 12px; font-size: 13px; }
   .nb-doc { padding: 12px; }
 }
+
+/* ---------- Xuất Word (V03-P5) ---------- */
+.wd { display: flex; flex-direction: column; gap: 8px; }
+.wd-row, .wd-msg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; }
+.wd .btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.wd .btn:disabled { opacity: 0.6; cursor: default; }
+.wd-img { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+.wd-img input { width: 18px; height: 18px; accent-color: var(--green); }
+.wd-warn { color: var(--amber-text); font-weight: 600; }

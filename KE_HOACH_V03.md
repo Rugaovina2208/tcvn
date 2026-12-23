@@ -159,10 +159,10 @@ P2 không phụ thuộc phần nào nên làm lúc nào cũng được, nhưng p
 - ☑ Commit + push.
 
 **P5 — Xuất Word**
-- ☐ Nút "Xuất Word" xuất đúng phần đang lọc; file tạo ngay trên máy.
-- ☐ (B) Chèn ảnh vùng khoanh.
+- ☑ Nút "Xuất Word" xuất đúng phần đang lọc; file tạo ngay trên máy.
+- ☑ (B) Chèn ảnh vùng khoanh.
 - ☐ Anh mở thử bằng Word trên máy tính: đúng dấu, dán được vào báo cáo.
-- ☐ Commit + push.
+- ☑ Commit + push.
 
 **P6 — Bộ tài liệu**
 - ☐ Anh xuất file sao lưu trước khi thử.
@@ -235,3 +235,4 @@ Mỗi ngày làm việc 1 phần, là mức an toàn (V01 xong trong 1 ngày, V0
 | 23/12/2026 | P2 | Tra 40 số hiệu (TCVN: trang Viện Tiêu chuẩn Chất lượng VN; còn lại: Bộ Xây dựng, Cổng Chính phủ, trang pháp luật). 4 dòng hết hiệu lực (9362:2012, 9393:2012, 8264:2009, 03/VBHN-BXD), 1 chưa rõ (7201:2015), 1 đã sửa đổi (QCVN 07:2023), 2 còn hiệu lực nhưng cần chú ý, 32 còn hiệu lực. Mọi dòng trong `data/hieu-luc.json` đang để `duyet: false` | Xong: anh duyệt 38 dòng, trừ 028 và 036 |
 | 23/12/2026 | P3 | Nhãn đỏ (9362, 9393, 03/VBHN-BXD), nhãn vàng (QCVN 07:2023), dải cảnh báo ở Trình đọc, mục Hiệu lực + Văn bản liên quan, bộ lọc hiệu lực, `npm run catalog` kiểm tra `hieu-luc.json`. Tài liệu chưa duyệt (028, 036) ghi "Chưa có thông tin đã kiểm tra" | Đã thử máy tính, điện thoại (giả lập), mất mạng |
 | 23/12/2026 | P4 | Trang `#/ghi-chu`: gom tô sáng, vùng khoanh, dấu trang của mọi tài liệu; tìm không dấu, lọc màu / loại / tài liệu / lĩnh vực; bấm mở đúng vùng; đặt tên màu (lưu trên từng máy, có trong file sao lưu). Kiểm thử nay lấy PDF từ `D:\TCVN`, không tải Google Drive | Đã thử máy tính, điện thoại (giả lập), mất mạng, 1.500 ghi chú |
+| 23/12/2026 | P5 | Nút "Xuất Word" ở trang Ghi chú: xuất đúng phần đang lọc, bảng Trang / Trích dẫn / Ghi chú theo từng tài liệu, kèm ảnh vùng khoanh và cảnh báo hiệu lực; tạo ngay trên máy, không dùng dịch vụ ngoài. iPhone: mở bảng Chia sẻ | Word trên máy mở được file thử, đúng dấu. Chờ anh mở thử file từ ghi chú thật |

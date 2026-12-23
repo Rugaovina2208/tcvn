@@ -7,6 +7,8 @@ import { tokenize, highlight } from '../search.js';
 import { badgeHtml } from '../validity.js';
 import { getLibraryHash } from './library.js';
 import { setBack } from '../back.js';
+import { mountWord } from './word-ui.js';
+import { filterText } from '../note-word.js';
 import { COLOR_NAMES, KINDS, collect, emptyFilter, filterFromHash, filterItems, groupByDoc, hasFilter, hashFromFilter, itemHref } from '../notebook.js';
 
 const COLORS = progress.NOTE_COLORS;
@@ -37,11 +39,13 @@ export function renderNotebook(root, cat) {
           <div class="nb-namegrid">${COLORS.map((c) => `<label><i class="ncol nc-${c}"></i><span>${COLOR_NAMES[c]}</span><input data-cname="${c}" maxlength="40" autocomplete="off" aria-label="Tên cho màu ${COLOR_NAMES[c]}" /></label>`).join('')}</div>
         </details>
       </div>
+      <div class="wd" id="nbWord"></div>
       <div id="nbList"></div>
     </main>`;
 
   const $ = (s) => root.querySelector(s);
   const input = $('#nbq');
+  const word = mountWord($('#nbWord'), () => ({ items: filterItems(all, f), filter: filterText(f, cat, progress.getColorNames()), names: progress.getColorNames() }));
 
   function options(el, first, list, value) {
     el.innerHTML = `<option value="">${first}</option>${list.map(([id, name, n]) => `<option value="${esc(id)}">${esc(name)} (${n})</option>`).join('')}`;
@@ -86,6 +90,7 @@ export function renderNotebook(root, cat) {
             <ul>${items.map((x) => itemHtml(x, tokens, names)).join('')}</ul></section>`).join('')
           + (shown.length > limit ? `<button type="button" class="btn ghost" data-nbmore>Hiện thêm (còn ${shown.length - limit} mục)</button>` : '');
 
+    word.refresh();
     const h = hashFromFilter(f);
     setBack(h, 'Ghi chú');
     if (location.hash !== h) history.replaceState(null, '', h);
@@ -130,5 +135,5 @@ export function renderNotebook(root, cat) {
 
   fillNames();
   update();
-  return () => window.removeEventListener('tcvn:synced', onSynced);
+  return () => { window.removeEventListener('tcvn:synced', onSynced); word.destroy(); };
 }
