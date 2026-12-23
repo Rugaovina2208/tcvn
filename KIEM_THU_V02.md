@@ -56,7 +56,7 @@ Dùng **TCVN 5718:1993** (6 trang, có chữ) và **TCVN 1651-1:2018** (12 trang
 
 | # | Bước | Máy | Đã làm gì | Thấy gì (nên kèm ảnh) |
 |---|---|---|---|---|
-| 1 |  |  |  |  |
+| 1 | 14 | iPhone → máy tính | Viết ghi chú lúc bật chế độ máy bay, rồi tắt | Ghi chú không sang máy tính. Claude đã sửa phần gửi lại khi có mạng (23/12/2026), **chờ thử lại** |
 | 2 |  |  |  |  |
 | 3 |  |  |  |  |
 
@@ -73,7 +73,8 @@ Chạy trên **bản web thật** bằng Microsoft Edge với chuột, phím và
 - **Hai máy (Google Drive giả lập):** ghi chú qua lại, một máy sửa lúc mất mạng trong khi máy kia thêm mới,
   xoá không sống lại, đang gõ dở mà dữ liệu mới về, phiên Google hết hạn.
 
-Không tìm thấy lỗi chức năng. Sửa một chỗ chữ sai: đã bật đồng bộ mà vẫn ghi "Tiến độ chỉ lưu trên trình duyệt này".
+Lần thử đầu không thấy lỗi chức năng, nhưng anh thử máy thật thì gặp lỗi ở bước 14 (mục C). Claude đã dựng thêm 6 trường hợp
+"mất mạng rồi có mạng lại": bản cũ hỏng 4, bản sửa đạt cả 6. Sửa một chỗ chữ sai: đã bật đồng bộ mà vẫn ghi "Tiến độ chỉ lưu trên trình duyệt này".
 
 **Chưa tự thử được:** Safari / iPhone thật (bôi chữ bằng chạm giữ, bàn phím che ô ghi chú), tài khoản Google thật,
 dán chữ vào Word.

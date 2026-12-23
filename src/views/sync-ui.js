@@ -21,7 +21,7 @@ const HINT = {
   synced: 'Tiến độ trên máy này đã khớp với Google Drive của bạn.',
   syncing: 'Đang khớp tiến độ với Google Drive…',
   pending: 'Có thay đổi mới, sẽ tự gửi lên Drive sau ít giây.',
-  offline: 'Máy đang mất mạng. Tiến độ vẫn lưu trên máy này và sẽ tự gửi lên Drive khi có mạng.',
+  offline: 'Chưa kết nối được Google. Tiến độ, ghi chú vẫn lưu trên máy này và sẽ tự gửi lên Drive khi có mạng.',
   login: 'Phiên đăng nhập Google đã hết hạn (Google chỉ cho dùng khoảng 1 giờ). Bấm "Đăng nhập lại" — thường chỉ chớp cửa sổ rồi tự đóng. Trong lúc chờ, tiến độ vẫn lưu trên máy này.',
   error: 'Chưa đồng bộ được. Tiến độ vẫn lưu trên máy này.',
 };
@@ -51,6 +51,7 @@ export function mountSync(el) {
       <div class="sync-pop" id="sync-pop" role="dialog" aria-label="Đồng bộ tiến độ" ${open ? '' : 'hidden'}>
         ${i.enabled
           ? `<p class="sync-acc"><b>${esc(i.name || 'Tài khoản Google')}</b>${i.email ? `<br><span class="muted">${esc(i.email)}</span>` : ''}</p>
+             ${i.unsent && s !== 'syncing' ? '<p class="sync-unsent"><b>Có thay đổi trên máy này chưa gửi lên Drive.</b></p>' : ''}
              <p class="muted">${esc(HINT[s])}${i.error && s !== 'login' ? `<br>Chi tiết: ${esc(i.error)}` : ''}</p>
              <p class="muted">${i.lastSyncAt ? `Lần đồng bộ gần nhất: ${timeAgo(i.lastSyncAt)}, lúc ${new Date(i.lastSyncAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}.` : 'Chưa đồng bộ lần nào.'}</p>
              <div class="sync-acts">
@@ -126,7 +127,7 @@ export function mountSyncAlert(el) {
     sync.preload();
     const iab = login && sync.inAppBrowser();
     el.innerHTML = `<span>${login
-      ? `<b>Đang ngừng đồng bộ</b> — phiên Google đã hết hạn. ${iab ? 'Hãy mở trang này bằng Safari / Chrome để đăng nhập lại.' : 'Đăng nhập lại để nhận ghi chú, tiến độ từ máy khác.'}`
+      ? `<b>Đang ngừng đồng bộ</b> — phiên Google đã hết hạn. ${iab ? 'Hãy mở trang này bằng Safari / Chrome để đăng nhập lại.' : i.unsent ? 'Ghi chú, tiến độ mới trên máy này <b>chưa gửi đi</b>: hãy đăng nhập lại.' : 'Đăng nhập lại để nhận ghi chú, tiến độ từ máy khác.'}`
       : `<b>Chưa đồng bộ được.</b> ${esc(i.error)}`}</span>
       ${iab ? '' : `<button type="button" class="btn" data-sa="${login ? 'login' : 'now'}">${login ? 'Đăng nhập lại' : 'Thử lại'}</button>`}
       <button type="button" class="ib" data-sa="close" aria-label="Ẩn thông báo">✕</button>`;

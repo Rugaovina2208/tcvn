@@ -395,6 +395,7 @@ body.no-scroll { overflow: hidden; }
 .sync-acts .btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
 .sync-small { font-size: 12px; }
 .sync-err { color: #a40e26; }
+.sync-unsent { color: var(--amber-text); }
 @media (max-width: 899px) {
   .sync-btn { min-height: 36px; padding: 0 10px; font-size: 13px; }
   /* khung đồng bộ trải ngang màn hình, ngay dưới thanh trên */

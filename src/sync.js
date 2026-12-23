@@ -23,6 +23,9 @@ const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const EVERY_MS = 3 * 60_000; // đồng bộ định kỳ khi có thay đổi
 const PULL_MS = 60_000; // đang xem: hỏi Drive xem máy khác có gì mới
 const BACK_MS = 5_000; // quay lại tab: hỏi ngay, trừ khi vừa hỏi xong
+const RETRY_MS = 14_000; // lần trước không có mạng: thử lại sớm
+const TIMEOUT_MS = 25_000; // một yêu cầu treo quá lâu thì bỏ, để lần sau còn gửi được
+const AUTH_TIMEOUT_MS = 120_000; // cửa sổ đăng nhập không trả lời
 const DEBOUNCE_MS = 20_000; // sau một thay đổi, chờ chút rồi mới gửi (gom nhiều trang)
 
 export const available = () => Boolean(CLIENT_ID);
@@ -44,7 +47,7 @@ export function inAppBrowser(ua = navigator.userAgent) {
 }
 
 // ---------- Trạng thái (lưu trên máy) ----------
-// { enabled, name, email, fileId, lastSyncAt, token, tokenExp }
+// { enabled, name, email, fileId, lastSyncAt, token, tokenExp, unsent }  unsent: có thay đổi chưa gửi lên Drive
 function readState() {
   try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; }
 }
@@ -61,12 +64,15 @@ let dirty = false;
 const listeners = new Set();
 export function onStatus(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 function setStatus(s, err = '') {
+  // Tải sẵn phần đăng nhập TRƯỚC khi người dùng bấm: tải sau khi bấm thì iPhone chặn cửa sổ Google
+  // (hay gặp khi mở webapp lúc mất mạng rồi mới có mạng lại).
+  if (s === 'login') preload();
   status = s;
   lastError = err;
   listeners.forEach((fn) => fn(info()));
 }
 export function info() {
-  return { status, error: lastError, enabled: Boolean(st.enabled), name: st.name || '', email: st.email || '', lastSyncAt: st.lastSyncAt || null, dirty };
+  return { status, error: lastError, enabled: Boolean(st.enabled), name: st.name || '', email: st.email || '', lastSyncAt: st.lastSyncAt || null, dirty, unsent: Boolean(st.unsent) };
 }
 
 const tokenValid = () => st.token && st.tokenExp && Date.now() < st.tokenExp - 60_000;
@@ -91,7 +97,13 @@ let tokenClient = null;
 let pendingAuth = null;
 function requestToken(prompt) {
   return new Promise((resolve, reject) => {
-    pendingAuth = { resolve, reject };
+    const p = { resolve, reject };
+    pendingAuth = p;
+    setTimeout(() => {
+      if (pendingAuth !== p) return;
+      pendingAuth = null;
+      reject(new Error('Cửa sổ đăng nhập Google không trả lời. Hãy bấm Đăng nhập lại.'));
+    }, AUTH_TIMEOUT_MS);
     tokenClient.requestAccessToken({ prompt, login_hint: st.email || undefined });
   });
 }
@@ -153,11 +165,22 @@ export function signOut() {
 
 class AuthError extends Error {}
 
+let inFlight = null; // AbortController của lần đồng bộ đang chạy
+
+/** Có mạng thật không? iPhone có lúc báo "mất mạng" dù đã có mạng lại, nên phải hỏi thử. */
+async function reachable() {
+  if (navigator.onLine !== false) return true;
+  try {
+    await fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: inFlight?.signal });
+    return true;
+  } catch { return false; }
+}
+
 async function api(url, opts = {}) {
   if (!tokenValid()) throw new AuthError('Phiên đăng nhập Google đã hết hạn.');
   let res;
   try {
-    res = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${st.token}`, ...(opts.headers || {}) } });
+    res = await fetch(url, { signal: inFlight?.signal, ...opts, headers: { Authorization: `Bearer ${st.token}`, ...(opts.headers || {}) } });
   } catch {
     throw new TypeError('offline');
   }
@@ -194,8 +217,9 @@ async function download(id) {
 
 async function upload(data, id) {
   const body = JSON.stringify(data);
+  const small = new Blob([body]).size < 60_000; // keepalive chỉ cho 64 KB (tính theo byte: chữ có dấu chiếm 2–3 byte)
   if (id) {
-    await api(`${UPLOAD}/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60_000 });
+    await api(`${UPLOAD}/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body, keepalive: small });
     return id;
   }
   const boundary = `tcvn${Date.now()}`;
@@ -219,16 +243,22 @@ let applying = false; // đang ghi dữ liệu từ Drive vào máy → không t
 /** Đồng bộ ngay. Trả về { changedHere, changedThere }. */
 export function syncNow() {
   if (!st.enabled) return Promise.resolve(null);
-  running ??= doSync().finally(() => { running = null; });
+  if (!running) {
+    const ctl = new AbortController();
+    inFlight = ctl;
+    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+    running = doSync().finally(() => { clearTimeout(timer); running = null; inFlight = null; });
+  }
   return running;
 }
 
 async function doSync() {
-  // Mất mạng xét trước: đang ở công trường không có mạng thì nhắc đăng nhập lại cũng vô ích
-  if (navigator.onLine === false) { setStatus('offline'); return null; }
-  if (!tokenValid()) { setStatus('login'); return null; }
-  setStatus('syncing');
   lastTry = Date.now();
+  // Mất mạng xét trước: đang ở công trường không có mạng thì nhắc đăng nhập lại cũng vô ích
+  if (!tokenValid()) { setStatus((await reachable()) ? 'login' : 'offline'); return null; }
+  // Máy báo mất mạng thì vẫn thử gửi (có thể báo sai), chỉ là không hiện "Đang đồng bộ…"
+  if (navigator.onLine !== false) setStatus('syncing');
+  else if (status !== 'offline') setStatus('offline');
   dirty = false;
   try {
     let id = await findFile();
@@ -244,14 +274,14 @@ async function doSync() {
     }
     const changedThere = !remote || canon(merged) !== canon(remote);
     if (changedThere) await upload(merged, id);
-    writeState({ lastSyncAt: new Date().toISOString() });
+    writeState({ lastSyncAt: new Date().toISOString(), unsent: dirty });
     setStatus(dirty ? 'pending' : 'synced');
     if (changedHere) window.dispatchEvent(new CustomEvent('tcvn:synced', { detail: { changedHere } }));
     return { changedHere, changedThere };
   } catch (e) {
     dirty = true;
     if (e instanceof AuthError) setStatus('login', e.message);
-    else if (e instanceof TypeError) setStatus('offline');
+    else if (e instanceof TypeError || e?.name === 'AbortError') setStatus('offline');
     else setStatus('error', e.message);
     return null;
   }
@@ -277,9 +307,13 @@ let lastTry = 0;
 /** Tải thay đổi của máy khác về nếu lần hỏi Drive gần nhất đã quá `minAge` ms; phiên hết hạn thì báo ngay. */
 function refresh(minAge) {
   if (!st.enabled || pendingAuth || document.visibilityState === 'hidden') return;
-  if (navigator.onLine === false) { if (status !== 'offline') setStatus('offline'); return; }
-  if (!tokenValid()) { if (status !== 'login') setStatus('login'); return; }
-  if (Date.now() - lastTry >= minAge) syncNow();
+  if (!tokenValid() && status === 'login') return; // đã nhắc rồi, chờ người dùng bấm
+  const age = Date.now() - lastTry;
+  if (!tokenValid() && status !== 'offline') { syncNow(); return; }
+  if (age < (status === 'offline' ? Math.min(minAge, RETRY_MS) : minAge)) return;
+  // Vừa quay lại ứng dụng mà lần trước còn treo (iPhone tạm dừng ứng dụng giữa chừng) → bỏ, làm lại
+  if (running && (minAge === 0 || (minAge <= BACK_MS && age > BACK_MS))) { inFlight?.abort(); running.finally(() => syncNow()); return; }
+  syncNow();
 }
 
 let attached = false;
@@ -290,6 +324,7 @@ function attach() {
   progress.subscribe(() => {
     if (applying || !st.enabled) return;
     dirty = true;
+    if (!st.unsent) writeState({ unsent: true });
     if (status === 'synced') setStatus('pending');
     scheduleSoon();
   });
@@ -301,7 +336,7 @@ function attach() {
   window.addEventListener('focus', () => refresh(BACK_MS));
   setInterval(() => refresh(PULL_MS), 15_000);
   window.addEventListener('pagehide', () => { if (dirty) syncNow(); });
-  window.addEventListener('online', () => syncNow());
+  window.addEventListener('online', () => { preload(); refresh(0); });
   window.addEventListener('offline', () => { if (st.enabled) setStatus('offline'); });
   setInterval(() => { if (dirty && st.enabled) syncNow(); }, EVERY_MS);
 }
